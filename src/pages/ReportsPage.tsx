@@ -11,13 +11,24 @@ import {
   exportAttendanceOfficial,
   exportExtracurricularOfficial,
   exportGradesOfficial,
-  exportJournalsOfficial,
   exportRemindersOfficial,
   exportScheduleOfficial,
   exportStudentsOfficial,
   exportVersionHistoryOfficial,
   formatTodayIndonesian,
 } from '../utils/exportOfficial';
+import {
+  BULAN_INDONESIA,
+  buildEffectiveReportMeta,
+  exportTerusanLaporanExcel,
+  exportTerusanLaporanPDF,
+} from '../utils/journalTerusan';
+import {
+  exportLabuExcel,
+  exportLabuPDF,
+  makeLabuMonthKey,
+} from '../utils/labuUtils';
+import { createDefaultReportSettings } from '../data/defaultData';
 import { BrandLogo } from '../components/BrandLogo';
 
 interface ReportsPageProps {
@@ -28,6 +39,7 @@ type ReportModule =
   | 'attendance'
   | 'grades'
   | 'journal'
+  | 'labu'
   | 'schedule'
   | 'students'
   | 'extracurricular'
@@ -114,18 +126,72 @@ export const ReportsPage: React.FC<ReportsPageProps> = ({ db }) => {
         });
         break;
       }
-      case 'journal':
-        exportJournalsOfficial({
-          format,
-          categoryFilter: journalFilter,
-          branding: db.branding,
-          profile: db.profile,
-          journals: db.journals,
-          startDate,
-          endDate,
-          options: opts,
-        });
+      case 'journal': {
+        const [yStr, mStr] = startDate.split('-');
+        const yr = Number(yStr) || new Date().getFullYear();
+        const mIdx = (Number(mStr) || 1) - 1;
+        const meta = buildEffectiveReportMeta(db.journalReportMeta, db.profile, db.branding);
+        const effSettings = {
+          ...(db.journalSettings || createDefaultReportSettings('landscape')),
+          paperSize,
+          orientation,
+        };
+        if (format === 'pdf') {
+          exportTerusanLaporanPDF({
+            year: yr,
+            monthIndex: mIdx,
+            journals: db.journals,
+            meta,
+            attendances: db.attendances,
+            settings: effSettings,
+            branding: db.branding,
+            categoryFilter: journalFilter,
+          });
+        } else {
+          exportTerusanLaporanExcel({
+            year: yr,
+            monthIndex: mIdx,
+            journals: db.journals,
+            meta,
+            attendances: db.attendances,
+            settings: effSettings,
+          });
+        }
         break;
+      }
+      case 'labu': {
+        const [yStr, mStr] = startDate.split('-');
+        const yr = Number(yStr) || new Date().getFullYear();
+        const mIdx = (Number(mStr) || 1) - 1;
+        const meta = buildEffectiveReportMeta(db.journalReportMeta, db.profile, db.branding);
+        const effSettings = {
+          ...(db.labuSettings || createDefaultReportSettings('landscape')),
+          paperSize,
+          orientation,
+        };
+        const extra = db.labuMonthlyExtras?.[makeLabuMonthKey(yr, mIdx)];
+        if (format === 'pdf') {
+          exportLabuPDF({
+            year: yr,
+            monthIndex: mIdx,
+            entries: db.labuEntries || [],
+            extra,
+            meta,
+            settings: effSettings,
+            branding: db.branding,
+          });
+        } else {
+          exportLabuExcel({
+            year: yr,
+            monthIndex: mIdx,
+            entries: db.labuEntries || [],
+            extra,
+            meta,
+            settings: effSettings,
+          });
+        }
+        break;
+      }
       case 'schedule':
         exportScheduleOfficial({
           format,
@@ -183,12 +249,17 @@ export const ReportsPage: React.FC<ReportsPageProps> = ({ db }) => {
     { id: 'attendance', label: 'Absensi KBM' },
     { id: 'grades', label: 'Daftar Nilai' },
     { id: 'journal', label: 'Jurnal Mengajar' },
+    { id: 'labu', label: 'Labu (Bulanan)' },
     { id: 'schedule', label: 'Jadwal Mengajar' },
     { id: 'students', label: 'Data Siswa' },
     { id: 'extracurricular', label: 'Ekskul & Les' },
     { id: 'reminders', label: 'Catatan & Pengingat' },
     { id: 'versions', label: 'Riwayat Versi' },
   ];
+
+  const [previewYearStr, previewMonthStr] = startDate.split('-');
+  const previewMonthLabel =
+    BULAN_INDONESIA[(Number(previewMonthStr) || 1) - 1] || '';
 
   const previewTitle =
     moduleType === 'attendance'
@@ -199,19 +270,21 @@ export const ReportsPage: React.FC<ReportsPageProps> = ({ db }) => {
         ? 'DAFTAR NILAI SANTRI'
         : moduleType === 'journal'
           ? journalFilter === 'non_class'
-            ? 'JURNAL KEGIATAN GURU (NON KELAS)'
+            ? `JURNAL KEGIATAN GURU (NON KELAS) · ${previewMonthLabel} ${previewYearStr}`
             : journalFilter === 'in_class'
-              ? 'JURNAL MENGAJAR GURU (DI KELAS)'
-              : 'JURNAL MENGAJAR & KEGIATAN GURU'
-          : moduleType === 'schedule'
-            ? 'JADWAL MENGAJAR GURU'
-            : moduleType === 'students'
-              ? 'DAFTAR DATA SANTRI / SISWA'
-              : moduleType === 'extracurricular'
-                ? 'LAPORAN EKSTRAKURIKULER & LES'
-                : moduleType === 'reminders'
-                  ? 'DAFTAR CATATAN & PENGINGAT GURU'
-                  : 'RIWAYAT VERSI & PEMBARUAN APLIKASI';
+              ? `JURNAL MENGAJAR GURU (DI KELAS) · ${previewMonthLabel} ${previewYearStr}`
+              : `JURNAL MENGAJAR & LAPORAN KINERJA HARIAN · ${previewMonthLabel} ${previewYearStr}`
+          : moduleType === 'labu'
+            ? `LAPORAN BULANAN (LABU) · ${previewMonthLabel} ${previewYearStr}`
+            : moduleType === 'schedule'
+              ? 'JADWAL MENGAJAR GURU'
+              : moduleType === 'students'
+                ? 'DAFTAR DATA SANTRI / SISWA'
+                : moduleType === 'extracurricular'
+                  ? 'LAPORAN EKSTRAKURIKULER & LES'
+                  : moduleType === 'reminders'
+                    ? 'DAFTAR CATATAN & PENGINGAT GURU'
+                    : 'RIWAYAT VERSI & PEMBARUAN APLIKASI';
 
   return (
     <div className="space-y-5">
@@ -381,7 +454,7 @@ export const ReportsPage: React.FC<ReportsPageProps> = ({ db }) => {
               </div>
             )}
 
-            {(moduleType === 'attendance' || moduleType === 'journal') && (
+            {(moduleType === 'attendance' || moduleType === 'journal' || moduleType === 'labu') && (
               <div className="space-y-2.5 pt-2 border-t border-slate-100">
                 <label className="block text-xs font-semibold text-slate-600">Rentang Tanggal</label>
                 <div className="grid grid-cols-2 gap-3">

@@ -6,10 +6,15 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { registerSW } from 'virtual:pwa-register';
 import { AppMode, NavTab, ScheduleItem } from './types';
-import { getTodayDayOfWeek } from './data/defaultData';
+import { createDefaultReportSettings, getTodayDayOfWeek } from './data/defaultData';
 import { useAppStore } from './hooks/useAppStore';
 import { buildAlarmSpeechText, sendBrowserNotification } from './utils/audioAlarm';
 import { runGitHubSync } from './utils/githubSync';
+import {
+  reconcileJournalsWithLabu,
+  reconcileLabuWithJournals,
+  refreshLabuCountsFromStudentsAndAttendance,
+} from './utils/labuUtils';
 import { Layout } from './components/Layout';
 import { AlarmModal } from './components/AlarmModal';
 import { OnboardingModal } from './components/OnboardingModal';
@@ -19,6 +24,7 @@ import { StudentsPage } from './pages/StudentsPage';
 import { AttendancePage } from './pages/AttendancePage';
 import { GradesPage } from './pages/GradesPage';
 import { JournalPage } from './pages/JournalPage';
+import { LabuPage } from './pages/LabuPage';
 import { ExtracurricularPage } from './pages/ExtracurricularPage';
 import { RemindersPage } from './pages/RemindersPage';
 import { ReportsPage } from './pages/ReportsPage';
@@ -198,14 +204,36 @@ export default function App() {
         {activeTab === 'students' && (
           <StudentsPage
             db={db}
-            onUpdateStudents={(students) => updateDb((prev) => ({ ...prev, students }))}
+            onUpdateStudents={(students) =>
+              updateDb((prev) => ({
+                ...prev,
+                students,
+                labuEntries: refreshLabuCountsFromStudentsAndAttendance({
+                  labuEntries: prev.labuEntries || [],
+                  classes: prev.classes,
+                  students,
+                  attendances: prev.attendances,
+                }),
+              }))
+            }
           />
         )}
 
         {activeTab === 'attendance' && (
           <AttendancePage
             db={db}
-            onUpdateAttendances={(attendances) => updateDb((prev) => ({ ...prev, attendances }))}
+            onUpdateAttendances={(attendances) =>
+              updateDb((prev) => ({
+                ...prev,
+                attendances,
+                labuEntries: refreshLabuCountsFromStudentsAndAttendance({
+                  labuEntries: prev.labuEntries || [],
+                  classes: prev.classes,
+                  students: prev.students,
+                  attendances,
+                }),
+              }))
+            }
             onOpenStudents={() => setActiveTab('students')}
           />
         )}
@@ -220,9 +248,140 @@ export default function App() {
         {activeTab === 'journal' && (
           <JournalPage
             db={db}
-            onUpdateJournals={(journals) => updateDb((prev) => ({ ...prev, journals }))}
+            onUpdateJournals={(journals) =>
+              updateDb((prev) => {
+                const synced = reconcileLabuWithJournals({
+                  journals,
+                  existingLabuEntries: prev.labuEntries || [],
+                  existingExtras: prev.labuMonthlyExtras || {},
+                  schedules: prev.schedules,
+                  classes: prev.classes,
+                  students: prev.students,
+                  attendances: prev.attendances,
+                  defaultAcademicYear: prev.profile.academicYear,
+                });
+                return {
+                  ...prev,
+                  journals,
+                  labuEntries: synced.labuEntries,
+                  labuMonthlyExtras: synced.labuMonthlyExtras,
+                };
+              })
+            }
             onUpdateNonClassTypes={(nonClassTypes) =>
               updateDb((prev) => ({ ...prev, nonClassTypes }))
+            }
+            onSaveImportedJournals={({
+              nextJournals,
+              nextClasses,
+              nextNonClassTypes,
+              nextMeta,
+            }) =>
+              updateDb((prev) => {
+                const synced = reconcileLabuWithJournals({
+                  journals: nextJournals,
+                  existingLabuEntries: prev.labuEntries || [],
+                  existingExtras: prev.labuMonthlyExtras || {},
+                  schedules: prev.schedules,
+                  classes: nextClasses,
+                  students: prev.students,
+                  attendances: prev.attendances,
+                  defaultAcademicYear: prev.profile.academicYear,
+                });
+                return {
+                  ...prev,
+                  journals: nextJournals,
+                  classes: nextClasses,
+                  nonClassTypes: nextNonClassTypes,
+                  journalReportMeta: nextMeta,
+                  labuEntries: synced.labuEntries,
+                  labuMonthlyExtras: synced.labuMonthlyExtras,
+                };
+              })
+            }
+            onUpdateReportMeta={(journalReportMeta) =>
+              updateDb((prev) => ({ ...prev, journalReportMeta }))
+            }
+            onUpdateJournalSettings={(journalSettings) =>
+              updateDb((prev) => ({ ...prev, journalSettings }))
+            }
+            onSyncJournalReminder={(reminder) =>
+              updateDb((prev) => {
+                const exists = prev.reminders.some((r) => r.id === reminder.id);
+                return {
+                  ...prev,
+                  reminders: exists
+                    ? prev.reminders.map((r) => (r.id === reminder.id ? reminder : r))
+                    : [reminder, ...prev.reminders],
+                };
+              })
+            }
+          />
+        )}
+
+        {activeTab === 'labu' && (
+          <LabuPage
+            db={db}
+            onUpdateLabuEntries={(labuEntries) =>
+              updateDb((prev) => ({
+                ...prev,
+                labuEntries,
+                journals: reconcileJournalsWithLabu({
+                  labuEntries,
+                  existingJournals: prev.journals,
+                }),
+              }))
+            }
+            onUpdateLabuExtra={(monthKey, nextExtra) =>
+              updateDb((prev) => ({
+                ...prev,
+                labuMonthlyExtras: {
+                  ...(prev.labuMonthlyExtras || {}),
+                  [monthKey]: nextExtra,
+                },
+              }))
+            }
+            onSaveImportedLabu={({
+              nextEntries,
+              nextExtras,
+              nextClasses,
+              nextMeta,
+              nextKopLines,
+            }) =>
+              updateDb((prev) => ({
+                ...prev,
+                labuEntries: nextEntries,
+                labuMonthlyExtras: nextExtras,
+                classes: nextClasses,
+                journals: reconcileJournalsWithLabu({
+                  labuEntries: nextEntries,
+                  existingJournals: prev.journals,
+                }),
+                journalReportMeta: nextMeta,
+                labuSettings: nextKopLines
+                  ? {
+                      ...(prev.labuSettings || createDefaultReportSettings('landscape')),
+                      kopLines: nextKopLines,
+                    }
+                  : prev.labuSettings,
+              }))
+            }
+            onApplyLabuTerusan={({ mergedEntries, mergedExtras }) =>
+              updateDb((prev) => ({
+                ...prev,
+                labuEntries: mergedEntries,
+                labuMonthlyExtras: mergedExtras,
+                journals: reconcileJournalsWithLabu({
+                  labuEntries: mergedEntries,
+                  existingJournals: prev.journals,
+                }),
+              }))
+            }
+            onUpdateReportMeta={(journalReportMeta) =>
+              updateDb((prev) => ({ ...prev, journalReportMeta }))
+            }
+            onUpdateLabuSettings={(labuSettings) =>
+              updateDb((prev) => ({ ...prev, labuSettings }))
             }
           />
         )}
@@ -287,6 +446,21 @@ export default function App() {
             ...prev,
             profile,
             classes,
+            journalReportMeta: prev.journalReportMeta
+              ? {
+                  ...prev.journalReportMeta,
+                  namaGuru:
+                    prev.journalReportMeta.namaGuru === prev.profile.fullName ||
+                    !prev.journalReportMeta.namaGuru
+                      ? profile.fullName
+                      : prev.journalReportMeta.namaGuru,
+                  pegIdGuru:
+                    prev.journalReportMeta.pegIdGuru === prev.profile.nipNiy ||
+                    !prev.journalReportMeta.pegIdGuru
+                      ? profile.nipNiy
+                      : prev.journalReportMeta.pegIdGuru,
+                }
+              : prev.journalReportMeta,
           }))
         }
       />

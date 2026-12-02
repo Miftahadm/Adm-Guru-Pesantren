@@ -1,6 +1,6 @@
 {
-  "appVersion": "1.4.0",
-  "releasedAt": "2026-11-27",
+  "appVersion": "1.6.0",
+  "releasedAt": "2026-12-02",
   "releaseTitle": "Sinkronisasi Data Pusat Pesantren Trubus Iman",
   "releaseNotes": [
     "Pembaruan data santri inti Semester Ganjil TA 2026/2027 dari pusat.",
@@ -8,7 +8,7 @@
   ],
   "apkDownloadUrl": null,
   "branding": {
-    "foundationName": "YAYASAN PENDIDIKAN ISLAM TRUBUS IMAN",
+    "foundationName": "YAYASAN SOSIAL DAN PENDIDIKAN ISLAM TRUBUS IMAN",
     "institutionName": "PONDOK PESANTREN TRUBUS IMAN",
     "address": "Jl. Padang Pangrapat, Kec. Tanah Grogot, Kab. Paser, Kalimantan Timur",
     "contactInfo": "Telp. (0543) 21000 · Website: trubusiman.ponpes.id · Email: admin@trubusiman.ponpes.id"

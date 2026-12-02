@@ -7,6 +7,7 @@ import {
   CalendarDays,
   CheckSquare,
   ChevronRight,
+  ClipboardList,
   Clock,
   Cloud,
   FileSpreadsheet,
@@ -400,6 +401,12 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
             </h2>
             <div className="rounded-2xl bg-white border border-slate-200/90 divide-y divide-slate-100">
               {[
+                {
+                  id: 'labu' as NavTab,
+                  title: 'Labu (Laporan Bulanan)',
+                  desc: `${(db.labuEntries || []).length} baris rekap bulanan · Impor & Terusan`,
+                  icon: ClipboardList,
+                },
                 {
                   id: 'students' as NavTab,
                   title: 'Data Santri / Siswa',

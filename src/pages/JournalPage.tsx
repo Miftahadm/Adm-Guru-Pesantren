@@ -3,23 +3,56 @@ import {
   Bell,
   BookOpen,
   Briefcase,
+  CheckCircle2,
   ChevronLeft,
   ChevronRight,
   Edit3,
+  Eye,
+  FileSpreadsheet,
+  FileText,
+  Info,
   Plus,
+  RefreshCw,
+  Settings,
   Settings2,
   Trash2,
+  Upload,
   X,
 } from 'lucide-react';
-import { AppDatabase, JournalCategory, JournalEntry } from '../types';
+import {
+  AppDatabase,
+  ClassRoom,
+  JournalCategory,
+  JournalEntry,
+  JournalReportMeta,
+  ReminderNote,
+  ReportPageSettings,
+} from '../types';
 import { DEFAULT_SUBJECTS, formatLocalDateISO } from '../data/defaultData';
-import { exportJournalsOfficial, formatIndonesianDate } from '../utils/exportOfficial';
-import { ExportButtons } from '../components/ExportButtons';
+import { formatIndonesianDate } from '../utils/exportOfficial';
+import {
+  buildEffectiveReportMeta,
+  exportTerusanLaporanExcel,
+  exportTerusanLaporanPDF,
+  getAvailableJournalMonths,
+} from '../utils/journalTerusan';
+import { TerusanModal } from '../components/TerusanModal';
+import { ReportFormatSettingsModal } from '../components/ReportFormatSettingsModal';
+import { TerusanInfoModal } from '../components/TerusanInfoModal';
 
 interface JournalPageProps {
   db: AppDatabase;
   onUpdateJournals: (next: JournalEntry[]) => void;
   onUpdateNonClassTypes: (next: string[]) => void;
+  onSaveImportedJournals: (params: {
+    nextJournals: JournalEntry[];
+    nextClasses: ClassRoom[];
+    nextNonClassTypes: string[];
+    nextMeta: JournalReportMeta;
+  }) => void;
+  onUpdateReportMeta: (nextMeta: JournalReportMeta) => void;
+  onUpdateJournalSettings: (next: ReportPageSettings) => void;
+  onSyncJournalReminder?: (reminder: ReminderNote) => void;
 }
 
 const MONTH_NAMES = [
@@ -43,6 +76,10 @@ export const JournalPage: React.FC<JournalPageProps> = ({
   db,
   onUpdateJournals,
   onUpdateNonClassTypes,
+  onSaveImportedJournals,
+  onUpdateReportMeta,
+  onUpdateJournalSettings,
+  onSyncJournalReminder,
 }) => {
   const todayISO = formatLocalDateISO();
   const [selectedDate, setSelectedDate] = useState(todayISO);
@@ -50,15 +87,31 @@ export const JournalPage: React.FC<JournalPageProps> = ({
   const [viewMonth, setViewMonth] = useState(() => new Date().getMonth());
   const [filterCategory, setFilterCategory] = useState<'all' | JournalCategory>('all');
 
+  // Terusan & Excel Import Modal state
+  const [terusanModalOpen, setTerusanModalOpen] = useState(false);
+  const [terusanInitialTab, setTerusanInitialTab] = useState<'terusan' | 'import' | 'identitas' | 'info'>('terusan');
+
+  // Pengaturan Format Kop & Preview Modal state
+  const [formatModalOpen, setFormatModalOpen] = useState(false);
+  const [formatInitialTab, setFormatInitialTab] = useState<'settings' | 'preview'>('settings');
+  const [infoModalOpen, setInfoModalOpen] = useState(false);
+
   // Entry modal state
   const [modalOpen, setModalOpen] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
+  const [entryDate, setEntryDate] = useState(todayISO);
   const [category, setCategory] = useState<JournalCategory>('in_class');
   const [classId, setClassId] = useState(db.classes[0]?.id || '');
   const [subject, setSubject] = useState(db.classes[0]?.subjects[0] || 'IPA');
   const [material, setMaterial] = useState('');
   const [nonClassType, setNonClassType] = useState(db.nonClassTypes[0] || 'Piket Guru & Kedisiplinan');
   const [location, setLocation] = useState('Lingkungan Pesantren Trubus Iman');
+  const [jamKe, setJamKe] = useState('1-2');
+  const [hasil, setHasil] = useState('Terlaksana');
+  const [volume, setVolume] = useState('1 Keg');
+  const [absensiS, setAbsensiS] = useState('');
+  const [absensiI, setAbsensiI] = useState('');
+  const [absensiA, setAbsensiA] = useState('');
   const [startTime, setStartTime] = useState('07:30');
   const [endTime, setEndTime] = useState('08:50');
   const [activity, setActivity] = useState('');
@@ -66,6 +119,7 @@ export const JournalPage: React.FC<JournalPageProps> = ({
   const [reminderEnabled, setReminderEnabled] = useState(false);
   const [reminderDate, setReminderDate] = useState(todayISO);
   const [reminderTime, setReminderTime] = useState('06:30');
+  const [syncNotice, setSyncNotice] = useState<string | null>(null);
 
   // Manage Non-Class Activity Types Modal (Add / Edit / Delete customizable non-class types)
   const [typesModalOpen, setTypesModalOpen] = useState(false);
@@ -109,14 +163,28 @@ export const JournalPage: React.FC<JournalPageProps> = ({
     setViewMonth(next.getMonth());
   };
 
+  const availableMonths = useMemo(() => getAvailableJournalMonths(db.journals), [db.journals]);
+  const viewedMonthPrefix = `${viewYear}-${String(viewMonth + 1).padStart(2, '0')}-`;
+  const viewedMonthHasJournals = useMemo(
+    () => db.journals.some((j) => j.date.startsWith(viewedMonthPrefix)),
+    [db.journals, viewedMonthPrefix]
+  );
+
   const openNewEntry = (defaultCategory: JournalCategory = 'in_class') => {
     setEditingId(null);
+    setEntryDate(selectedDate);
     setCategory(defaultCategory);
     setClassId(db.classes[0]?.id || '');
     setSubject(db.classes[0]?.subjects[0] || 'IPA');
     setMaterial('');
     setNonClassType(db.nonClassTypes[0] || 'Piket Guru & Kedisiplinan');
     setLocation('Lingkungan Pesantren Trubus Iman');
+    setJamKe('1-2');
+    setHasil('Terlaksana');
+    setVolume('1 Keg');
+    setAbsensiS('');
+    setAbsensiI('');
+    setAbsensiA('');
     setStartTime('07:30');
     setEndTime('08:50');
     setActivity('');
@@ -128,13 +196,27 @@ export const JournalPage: React.FC<JournalPageProps> = ({
   };
 
   const openEditEntry = (entry: JournalEntry) => {
+    const resolvedClass =
+      db.classes.find((c) => c.id === entry.classId) ||
+      db.classes.find(
+        (c) =>
+          entry.className &&
+          c.name.toLowerCase().trim() === entry.className.toLowerCase().trim()
+      );
     setEditingId(entry.id);
+    setEntryDate(entry.date);
     setCategory(entry.category);
-    setClassId(entry.classId || db.classes[0]?.id || '');
+    setClassId(resolvedClass?.id || db.classes[0]?.id || '');
     setSubject(entry.subject || '');
     setMaterial(entry.material || '');
     setNonClassType(entry.nonClassType || db.nonClassTypes[0] || '');
     setLocation(entry.location || '');
+    setJamKe(entry.jamKe || '');
+    setHasil(entry.hasil || 'Terlaksana');
+    setVolume(entry.volume || '1 Keg');
+    setAbsensiS(entry.absensiS ?? '');
+    setAbsensiI(entry.absensiI ?? '');
+    setAbsensiA(entry.absensiA ?? '');
     setStartTime(entry.startTime);
     setEndTime(entry.endTime);
     setActivity(entry.activity);
@@ -150,22 +232,33 @@ export const JournalPage: React.FC<JournalPageProps> = ({
     const nowIso = new Date().toISOString();
     const cls = db.classes.find((c) => c.id === classId);
     const trimmedNonClass = nonClassType.trim() || 'Kegiatan Non Kelas';
+    const finalDate = entryDate || selectedDate;
 
     // Automatically register new custom non-class activity type if typed directly
     if (category === 'non_class' && !db.nonClassTypes.includes(trimmedNonClass)) {
       onUpdateNonClassTypes([...db.nonClassTypes, trimmedNonClass]);
     }
 
+    const existing = editingId ? db.journals.find((j) => j.id === editingId) : undefined;
     const payload: JournalEntry = {
       id: editingId || `jrn_${Date.now()}`,
-      date: selectedDate,
+      date: finalDate,
       category,
-      classId: category === 'in_class' ? classId : undefined,
-      className: category === 'in_class' ? cls?.name || 'Kelas' : undefined,
+      classId: category === 'in_class' ? cls?.id || classId : undefined,
+      className:
+        category === 'in_class' ? cls?.name || existing?.className || 'Kelas' : undefined,
       subject: category === 'in_class' ? subject.trim() || 'Mata Pelajaran' : undefined,
       material: category === 'in_class' ? material.trim() : undefined,
       nonClassType: category === 'non_class' ? trimmedNonClass : undefined,
       location: category === 'non_class' ? location.trim() : undefined,
+      jamKe: jamKe.trim() || undefined,
+      hasil: hasil.trim() || 'Terlaksana',
+      volume: volume.trim() || '1 Keg',
+      absensiS: category === 'in_class' && absensiS.trim() !== '' ? absensiS.trim() : undefined,
+      absensiI: category === 'in_class' && absensiI.trim() !== '' ? absensiI.trim() : undefined,
+      absensiA: category === 'in_class' && absensiA.trim() !== '' ? absensiA.trim() : undefined,
+      ket: notes.trim() || existing?.ket,
+      sourceBatch: existing?.sourceBatch || 'manual',
       startTime,
       endTime,
       activity: activity.trim(),
@@ -173,9 +266,7 @@ export const JournalPage: React.FC<JournalPageProps> = ({
       reminderEnabled,
       reminderDate: reminderEnabled ? reminderDate : undefined,
       reminderTime: reminderEnabled ? reminderTime : undefined,
-      createdAt: editingId
-        ? db.journals.find((j) => j.id === editingId)?.createdAt || nowIso
-        : nowIso,
+      createdAt: existing?.createdAt || nowIso,
       updatedAt: nowIso,
     };
 
@@ -184,11 +275,45 @@ export const JournalPage: React.FC<JournalPageProps> = ({
     } else {
       onUpdateJournals([...db.journals, payload]);
     }
+
+    if (finalDate !== selectedDate) {
+      setSelectedDate(finalDate);
+      const [yStr, mStr] = finalDate.split('-');
+      const yNum = Number(yStr);
+      const mIdx = Number(mStr) - 1;
+      if (!Number.isNaN(yNum) && !Number.isNaN(mIdx)) {
+        setViewYear(yNum);
+        setViewMonth(mIdx);
+      }
+    }
+
+    if (reminderEnabled && reminderDate && reminderTime && onSyncJournalReminder) {
+      const remTitle =
+        category === 'in_class'
+          ? `Jurnal: ${cls?.name || 'Kelas'} · ${subject.trim() || 'Mapel'}`
+          : `Jurnal: ${trimmedNonClass}`;
+      onSyncJournalReminder({
+        id: `rem_jrn_${payload.id}`,
+        title: remTitle,
+        description: activity.trim() || notes.trim(),
+        frequency: 'once',
+        date: reminderDate,
+        time: reminderTime,
+        active: true,
+        createdAt: nowIso,
+      });
+    }
     setModalOpen(false);
+    setSyncNotice(
+      editingId
+        ? 'Perubahan Jurnal Mengajar disimpan & data Labu bulan terkait otomatis diperbarui.'
+        : 'Jurnal Mengajar ditambahkan & data Labu bulan terkait otomatis diperbarui.'
+    );
   };
 
   const handleDeleteEntry = (id: string) => {
     onUpdateJournals(db.journals.filter((j) => j.id !== id));
+    setSyncNotice('Catatan Jurnal dihapus & rekap Labu otomatis disinkronkan.');
   };
 
   // CRUD for Non-Class Activity Types
@@ -223,13 +348,28 @@ export const JournalPage: React.FC<JournalPageProps> = ({
   };
 
   const handleExport = (format: 'pdf' | 'excel') => {
-    exportJournalsOfficial({
-      format,
-      categoryFilter: filterCategory,
-      branding: db.branding,
-      profile: db.profile,
-      journals: db.journals,
-    });
+    const meta = buildEffectiveReportMeta(db.journalReportMeta, db.profile, db.branding);
+    if (format === 'pdf') {
+      exportTerusanLaporanPDF({
+        year: viewYear,
+        monthIndex: viewMonth,
+        journals: db.journals,
+        meta,
+        attendances: db.attendances,
+        settings: db.journalSettings,
+        branding: db.branding,
+        categoryFilter: filterCategory,
+      });
+    } else {
+      exportTerusanLaporanExcel({
+        year: viewYear,
+        monthIndex: viewMonth,
+        journals: db.journals,
+        meta,
+        attendances: db.attendances,
+        settings: db.journalSettings,
+      });
+    }
   };
 
   return (
@@ -239,20 +379,54 @@ export const JournalPage: React.FC<JournalPageProps> = ({
         <div>
           <h1 className="text-xl sm:text-2xl font-bold text-slate-900">Jurnal Mengajar</h1>
           <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
-            Catat kegiatan mengajar Di Kelas maupun kegiatan guru Non Kelas
+            Tersinkron otomatis dengan Labu (Laporan Bulanan) · Atur Kop Gambar &amp; Preview, impor Excel, serta Terusan otomatis antarbulan
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <ExportButtons
-            compact
-            onExportPDF={() => handleExport('pdf')}
-            onExportExcel={() => handleExport('excel')}
-          />
+          <button
+            type="button"
+            onClick={() => {
+              setFormatInitialTab('settings');
+              setFormatModalOpen(true);
+            }}
+            className="min-h-[38px] px-3 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap"
+          >
+            <Settings className="w-3.5 h-3.5 text-emerald-800" />
+            Pengaturan
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setFormatInitialTab('preview');
+              setFormatModalOpen(true);
+            }}
+            className="min-h-[38px] px-3 rounded-xl border border-emerald-700 bg-emerald-50 hover:bg-emerald-100 text-emerald-900 text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap"
+          >
+            <Eye className="w-3.5 h-3.5" />
+            Preview
+          </button>
+          <button
+            type="button"
+            onClick={() => handleExport('pdf')}
+            className="min-h-[38px] px-3 rounded-xl bg-rose-700 hover:bg-rose-800 text-white text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap"
+          >
+            <FileText className="w-3.5 h-3.5" />
+            PDF
+          </button>
+          <button
+            type="button"
+            onClick={() => handleExport('excel')}
+            className="min-h-[38px] px-3 rounded-xl bg-emerald-800 hover:bg-emerald-900 text-white text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap"
+            title={`Unduh Excel Laporan Kinerja ${MONTH_NAMES[viewMonth]} ${viewYear}`}
+          >
+            <FileSpreadsheet className="w-3.5 h-3.5" />
+            Excel ({MONTH_NAMES[viewMonth].slice(0, 3)})
+          </button>
         </div>
       </div>
 
-      {/* Mode Filter & Non-Class Category Manager */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      {/* Mode Filter & Terusan / Impor / Info Teknis / Non-Class Category Manager */}
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
         <div className="flex items-center gap-1 p-1 rounded-xl bg-white border border-slate-200/90 w-fit">
           {[
             { id: 'all' as const, label: 'Semua Jurnal' },
@@ -277,11 +451,41 @@ export const JournalPage: React.FC<JournalPageProps> = ({
         <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
+            onClick={() => {
+              setTerusanInitialTab('import');
+              setTerusanModalOpen(true);
+            }}
+            className="min-h-[40px] px-3.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700 inline-flex items-center gap-1.5 whitespace-nowrap"
+          >
+            <Upload className="w-4 h-4 text-emerald-800" />
+            Impor Excel/CSV
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setTerusanInitialTab('terusan');
+              setTerusanModalOpen(true);
+            }}
+            className="min-h-[40px] px-3.5 rounded-xl border border-amber-300 bg-amber-50 hover:bg-amber-100 text-xs font-bold text-amber-950 inline-flex items-center gap-1.5 whitespace-nowrap"
+          >
+            <RefreshCw className="w-4 h-4 text-amber-700" />
+            Terusan Otomatis
+          </button>
+          <button
+            type="button"
+            onClick={() => setInfoModalOpen(true)}
+            className="min-h-[40px] px-3 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700 inline-flex items-center gap-1.5 whitespace-nowrap"
+          >
+            <Info className="w-4 h-4 text-emerald-800" />
+            Info Teknis
+          </button>
+          <button
+            type="button"
             onClick={() => setTypesModalOpen(true)}
             className="min-h-[40px] px-3.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700 inline-flex items-center gap-1.5 whitespace-nowrap"
           >
-            <Settings2 className="w-4 h-4 text-amber-700" />
-            Kelola Jenis Non Kelas
+            <Settings2 className="w-4 h-4 text-slate-600" />
+            Jenis Non Kelas
           </button>
           <button
             type="button"
@@ -293,6 +497,22 @@ export const JournalPage: React.FC<JournalPageProps> = ({
           </button>
         </div>
       </div>
+
+      {syncNotice && (
+        <div className="rounded-2xl bg-emerald-50 border border-emerald-200 px-4 py-2.5 flex items-center justify-between gap-2 text-xs text-emerald-950 font-medium">
+          <div className="flex items-center gap-2">
+            <CheckCircle2 className="w-4 h-4 text-emerald-700 shrink-0" />
+            <span>{syncNotice}</span>
+          </div>
+          <button
+            type="button"
+            onClick={() => setSyncNotice(null)}
+            className="text-emerald-800 hover:text-emerald-950 font-semibold"
+          >
+            Tutup
+          </button>
+        </div>
+      )}
 
       {/* Main Split: Calendar (Left) + Daily Journal Entries (Right) */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
@@ -426,13 +646,41 @@ export const JournalPage: React.FC<JournalPageProps> = ({
             </div>
           </div>
 
+          {/* Smart Continuity Prompt when viewed month is still empty */}
+          {!viewedMonthHasJournals && availableMonths.length > 0 && (
+            <div className="rounded-2xl bg-amber-50 border border-amber-200 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <p className="text-xs font-bold text-amber-950">
+                  Terusan Otomatis untuk {MONTH_NAMES[viewMonth]} {viewYear}
+                </p>
+                <p className="text-xs text-amber-800 mt-0.5 leading-relaxed">
+                  Bulan ini belum memiliki jurnal. Lanjutkan pola KBM &amp; Non Kelas dari{' '}
+                  <strong>{availableMonths[0].label}</strong> otomatis sesuai hari dan tanggal kalender{' '}
+                  {MONTH_NAMES[viewMonth]} {viewYear}.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  setTerusanInitialTab('terusan');
+                  setTerusanModalOpen(true);
+                }}
+                className="min-h-[40px] px-4 rounded-xl bg-amber-700 hover:bg-amber-800 text-white text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
+              >
+                <RefreshCw className="w-3.5 h-3.5" />
+                Buat Terusan Bulan Ini
+              </button>
+            </div>
+          )}
+
           {selectedDateJournals.length === 0 ? (
             <div className="rounded-2xl bg-white border border-slate-200/90 p-8 text-center">
               <p className="text-sm font-semibold text-slate-700">
                 Belum ada jurnal pada {formatIndonesianDate(selectedDate)}
               </p>
               <p className="text-xs text-slate-500 mt-1">
-                Pilih <strong>+ Di Kelas</strong> untuk catatan mengajar atau <strong>+ Non Kelas</strong> untuk kegiatan guru di luar kelas.
+                Pilih <strong>+ Di Kelas</strong>, <strong>+ Non Kelas</strong>, atau gunakan{' '}
+                <strong>Impor Excel / Terusan Otomatis</strong> untuk pengisian satu bulan penuh.
               </p>
             </div>
           ) : (
@@ -446,17 +694,31 @@ export const JournalPage: React.FC<JournalPageProps> = ({
                   >
                     <div className="flex items-start justify-between gap-3">
                       <div>
-                        <p className="text-xs font-semibold text-slate-500 tabular-nums">
+                        <p className="text-xs font-semibold text-slate-500 tabular-nums flex flex-wrap items-center gap-1.5">
                           <span className={isInClass ? 'text-emerald-800' : 'text-amber-700'}>
                             {isInClass ? 'Di Kelas' : 'Non Kelas'}
                           </span>
-                          {' · '}
-                          {entry.startTime}–{entry.endTime}
+                          {entry.jamKe && (
+                            <span className="px-1.5 py-0.5 rounded bg-slate-100 text-slate-700 font-mono text-[10px]">
+                              Jam {entry.jamKe}
+                            </span>
+                          )}
+                          <span>· {entry.startTime}–{entry.endTime}</span>
+                          {entry.hasil && (
+                            <span className="px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-800 text-[10px]">
+                              {entry.hasil} ({entry.volume || '1 Keg'})
+                            </span>
+                          )}
+                          {entry.sourceBatch === 'terusan' && (
+                            <span className="px-1.5 py-0.5 rounded bg-amber-50 text-amber-800 text-[10px]">
+                              Terusan
+                            </span>
+                          )}
                           {entry.reminderEnabled && entry.reminderTime
                             ? ` · Pengingat ${entry.reminderTime}`
                             : ''}
                         </p>
-                        <h3 className="text-base font-bold text-slate-900 mt-0.5">
+                        <h3 className="text-base font-bold text-slate-900 mt-1">
                           {isInClass
                             ? `${entry.className} · ${entry.subject}`
                             : entry.nonClassType}
@@ -525,7 +787,7 @@ export const JournalPage: React.FC<JournalPageProps> = ({
                 <h3 className="text-base font-bold text-slate-900">
                   {editingId ? 'Edit Catatan Jurnal' : 'Tulis Jurnal Baru'}
                 </h3>
-                <p className="text-xs text-slate-500">{formatIndonesianDate(selectedDate)}</p>
+                <p className="text-xs text-slate-500">{formatIndonesianDate(entryDate)}</p>
               </div>
               <button
                 type="button"
@@ -570,7 +832,31 @@ export const JournalPage: React.FC<JournalPageProps> = ({
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                <div className="col-span-2 sm:col-span-1">
+                  <label className="block text-xs font-medium text-slate-600 mb-1.5">
+                    Tanggal
+                  </label>
+                  <input
+                    type="date"
+                    required
+                    value={entryDate}
+                    onChange={(e) => setEntryDate(e.target.value)}
+                    className="w-full min-h-[42px] rounded-xl border border-slate-200 px-2.5 text-xs font-mono focus:border-emerald-700 focus:outline-none"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-medium text-slate-600 mb-1.5">
+                    Jam Ke-
+                  </label>
+                  <input
+                    type="text"
+                    value={jamKe}
+                    onChange={(e) => setJamKe(e.target.value)}
+                    placeholder="Contoh: 1-2"
+                    className="w-full min-h-[42px] rounded-xl border border-slate-200 px-3 text-sm font-mono focus:border-emerald-700 focus:outline-none"
+                  />
+                </div>
                 <div>
                   <label className="block text-xs font-medium text-slate-600 mb-1.5">
                     Jam Mulai
@@ -580,7 +866,7 @@ export const JournalPage: React.FC<JournalPageProps> = ({
                     required
                     value={startTime}
                     onChange={(e) => setStartTime(e.target.value)}
-                    className="w-full min-h-[42px] rounded-xl border border-slate-200 px-3 text-sm font-mono focus:border-emerald-700 focus:outline-none"
+                    className="w-full min-h-[42px] rounded-xl border border-slate-200 px-2.5 text-sm font-mono focus:border-emerald-700 focus:outline-none"
                   />
                 </div>
                 <div>
@@ -592,7 +878,42 @@ export const JournalPage: React.FC<JournalPageProps> = ({
                     required
                     value={endTime}
                     onChange={(e) => setEndTime(e.target.value)}
-                    className="w-full min-h-[42px] rounded-xl border border-slate-200 px-3 text-sm font-mono focus:border-emerald-700 focus:outline-none"
+                    className="w-full min-h-[42px] rounded-xl border border-slate-200 px-2.5 text-sm font-mono focus:border-emerald-700 focus:outline-none"
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-xs font-medium text-slate-600 mb-1.5">
+                    Hasil / Kehadiran Guru
+                  </label>
+                  <input
+                    type="text"
+                    list="hasil-suggestions"
+                    value={hasil}
+                    onChange={(e) => setHasil(e.target.value)}
+                    placeholder="Terlaksana"
+                    className="w-full min-h-[40px] rounded-xl border border-slate-200 px-3 text-xs focus:border-emerald-700 focus:outline-none"
+                  />
+                  <datalist id="hasil-suggestions">
+                    <option value="Terlaksana" />
+                    <option value="Guru Sakit" />
+                    <option value="Guru Izin" />
+                    <option value="Guru Alpa" />
+                    <option value="Tertunda" />
+                  </datalist>
+                </div>
+                <div>
+                  <label className="block text-xs font-medium text-slate-600 mb-1.5">
+                    Volume (Vol)
+                  </label>
+                  <input
+                    type="text"
+                    value={volume}
+                    onChange={(e) => setVolume(e.target.value)}
+                    placeholder="1 Keg"
+                    className="w-full min-h-[40px] rounded-xl border border-slate-200 px-3 text-xs focus:border-emerald-700 focus:outline-none"
                   />
                 </div>
               </div>
@@ -649,6 +970,47 @@ export const JournalPage: React.FC<JournalPageProps> = ({
                       placeholder="Contoh: Makna Sila Pertama / Hukum Tajwid Mad"
                       className="w-full min-h-[44px] rounded-xl border border-slate-200 px-3.5 text-sm focus:border-emerald-700 focus:outline-none"
                     />
+                  </div>
+
+                  <div className="rounded-2xl bg-slate-50 border border-slate-200 p-3">
+                    <p className="text-[11px] font-semibold text-slate-700 mb-2">
+                      Absensi Santri pada Sesi Ini (otomatis sinkron ke Labu)
+                    </p>
+                    <div className="grid grid-cols-3 gap-2.5">
+                      <div>
+                        <label className="block text-[11px] text-slate-500 mb-1">Sakit (S)</label>
+                        <input
+                          type="number"
+                          min={0}
+                          value={absensiS}
+                          onChange={(e) => setAbsensiS(e.target.value)}
+                          placeholder="0"
+                          className="w-full min-h-[38px] rounded-xl border border-slate-200 bg-white px-2.5 text-xs font-mono text-center focus:border-emerald-700 focus:outline-none"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-[11px] text-slate-500 mb-1">Izin (I)</label>
+                        <input
+                          type="number"
+                          min={0}
+                          value={absensiI}
+                          onChange={(e) => setAbsensiI(e.target.value)}
+                          placeholder="0"
+                          className="w-full min-h-[38px] rounded-xl border border-slate-200 bg-white px-2.5 text-xs font-mono text-center focus:border-emerald-700 focus:outline-none"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-[11px] text-slate-500 mb-1">Alpa (A)</label>
+                        <input
+                          type="number"
+                          min={0}
+                          value={absensiA}
+                          onChange={(e) => setAbsensiA(e.target.value)}
+                          placeholder="0"
+                          className="w-full min-h-[38px] rounded-xl border border-slate-200 bg-white px-2.5 text-xs font-mono text-center focus:border-emerald-700 focus:outline-none"
+                        />
+                      </div>
+                    </div>
                   </div>
                 </>
               ) : (
@@ -895,6 +1257,67 @@ export const JournalPage: React.FC<JournalPageProps> = ({
           </div>
         </div>
       )}
+
+      {/* Terusan & Impor Excel Laporan Kinerja Modal */}
+      <TerusanModal
+        open={terusanModalOpen}
+        initialTab={terusanInitialTab}
+        defaultTargetYear={viewYear}
+        defaultTargetMonth={viewMonth}
+        db={db}
+        onClose={() => setTerusanModalOpen(false)}
+        onSaveImportedJournals={({
+          nextJournals,
+          nextClasses,
+          nextNonClassTypes,
+          nextMeta,
+          focusYear,
+          focusMonthIndex,
+        }) => {
+          onSaveImportedJournals({
+            nextJournals,
+            nextClasses,
+            nextNonClassTypes,
+            nextMeta,
+          });
+          setViewYear(focusYear);
+          setViewMonth(focusMonthIndex);
+          const firstImported = nextJournals.find((j) =>
+            j.date.startsWith(`${focusYear}-${String(focusMonthIndex + 1).padStart(2, '0')}-`)
+          );
+          if (firstImported) setSelectedDate(firstImported.date);
+        }}
+        onApplyTerusan={({ mergedJournals, focusYear, focusMonthIndex }) => {
+          onUpdateJournals(mergedJournals);
+          setViewYear(focusYear);
+          setViewMonth(focusMonthIndex);
+          const firstInTarget = mergedJournals.find((j) =>
+            j.date.startsWith(`${focusYear}-${String(focusMonthIndex + 1).padStart(2, '0')}-`)
+          );
+          if (firstInTarget) setSelectedDate(firstInTarget.date);
+        }}
+        onUpdateReportMeta={onUpdateReportMeta}
+      />
+
+      {/* Pengaturan Format Jurnal Mengajar: Kop Gambar, Ukuran Halaman, Preview PDF/Excel */}
+      <ReportFormatSettingsModal
+        open={formatModalOpen}
+        mode="journal"
+        initialTab={formatInitialTab}
+        year={viewYear}
+        monthIndex={viewMonth}
+        categoryFilter={filterCategory}
+        db={db}
+        onClose={() => setFormatModalOpen(false)}
+        onSaveSettings={onUpdateJournalSettings}
+      />
+
+      {/* Info Teknis Penggunaan Terusan Otomatis */}
+      <TerusanInfoModal
+        open={infoModalOpen}
+        context="journal"
+        onClose={() => setInfoModalOpen(false)}
+      />
     </div>
   );
 };

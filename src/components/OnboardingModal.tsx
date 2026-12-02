@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Bell, Check, Plus, ShieldCheck, Volume2, X } from 'lucide-react';
 import { ClassRoom, Gender, TeacherProfile } from '../types';
 import { DEFAULT_SUBJECTS } from '../data/defaultData';
@@ -54,6 +54,22 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
   const [notifStatus, setNotifStatus] = useState<'default' | 'granted' | 'denied'>(
     typeof Notification !== 'undefined' ? Notification.permission : profile.notificationPermission
   );
+
+  useEffect(() => {
+    if (!open) return;
+    setStep(1);
+    setFullName(profile.fullName);
+    setNickName(profile.nickName);
+    setGender(profile.gender);
+    setNipNiy(profile.nipNiy);
+    setSchoolName(profile.schoolName);
+    setAcademicYear(profile.academicYear);
+    setSemester(profile.semester);
+    setClassList(classes);
+    setNotifStatus(
+      typeof Notification !== 'undefined' ? Notification.permission : profile.notificationPermission
+    );
+  }, [open, profile, classes]);
 
   if (!open) return null;
 

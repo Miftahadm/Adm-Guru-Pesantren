@@ -14,6 +14,7 @@ export type NavTab =
   | 'grades'
   | 'more'
   | 'journal'
+  | 'labu'
   | 'students'
   | 'extracurricular'
   | 'reminders'
@@ -120,6 +121,15 @@ export interface JournalEntry {
   // Fields for 'non_class'
   nonClassType?: string; // e.g., "Piket Guru", "Rapat Dewan Asatidz", "Pembinaan Asrama"
   location?: string;
+  // Optional Laporan Kinerja / Terusan Excel fields
+  jamKe?: string; // e.g., "1-2", "3", "5-6"
+  hasil?: string; // e.g., "Terlaksana"
+  volume?: string; // e.g., "1 Keg"
+  absensiS?: string;
+  absensiI?: string;
+  absensiA?: string;
+  ket?: string;
+  sourceBatch?: 'manual' | 'import_excel' | 'terusan';
   // Shared fields
   startTime: string;
   endTime: string;
@@ -130,6 +140,29 @@ export interface JournalEntry {
   reminderTime?: string;
   createdAt: string;
   updatedAt: string;
+}
+
+/**
+ * Identity & signature metadata for official "Laporan Kinerja Harian / Terusan" Excel import & export
+ */
+export interface JournalReportMeta {
+  namaGuru: string;
+  npk: string;
+  noSertifikasi: string;
+  pangkatGol: string;
+  pendidikan: string;
+  statusGuru: string;
+  pegIdGuru: string;
+  namaMadrasah: string;
+  alamatMadrasah: string;
+  jumlahRuangKelas: string;
+  statusMadrasah: string;
+  internet: string;
+  kepalaMadrasah: string;
+  pegIdKepala: string;
+  pengawasMadrasah: string;
+  nipPengawas: string;
+  kotaTtd: string;
 }
 
 export interface ExtracurricularProgram {
@@ -237,6 +270,47 @@ export interface GitHubSyncConfig {
   latestReleaseUrl: string | null;
 }
 
+export interface ReportPageSettings {
+  kopMode: 'text' | 'image';
+  kopImageDataUrl: string | null;
+  kopLines: string[];
+  paperSize: PaperSize;
+  orientation: PageOrientation;
+  includeSignature: boolean;
+  includePengawas: boolean;
+  fontSize: 'compact' | 'normal';
+}
+
+export interface LabuEntry {
+  id: string;
+  year: number;
+  monthIndex: number; // 0 = Januari ... 11 = Desember
+  dayOfWeek: DayOfWeek;
+  jumlahJam: number;
+  jamKe: string;
+  classId?: string;
+  className: string;
+  subject: string; // Kolom KET (Mata Pelajaran)
+  muridL: number;
+  muridP: number;
+  muridTotal: number;
+  guruSakit: number;
+  guruIzin: number;
+  guruAlpa: number;
+  siswaSakit: number;
+  siswaIzin: number;
+  siswaAlpa: number;
+  sourceBatch?: 'manual' | 'import_excel' | 'terusan' | 'auto_sync';
+}
+
+export interface LabuMonthlyExtra {
+  monthKey: string; // e.g. "2026-10"
+  tahunAjaran: string;
+  tugasTambahanLabel: string;
+  tugasTambahanJam: number;
+  tugasTambahanAutoSynced?: boolean;
+}
+
 export interface AppDatabase {
   schemaVersion: number;
   installedAppVersion: string;
@@ -248,6 +322,11 @@ export interface AppDatabase {
   attendances: AttendanceRecord[];
   gradeSheets: GradeSheet[];
   journals: JournalEntry[];
+  journalReportMeta?: JournalReportMeta;
+  journalSettings?: ReportPageSettings;
+  labuEntries?: LabuEntry[];
+  labuMonthlyExtras?: Record<string, LabuMonthlyExtra>;
+  labuSettings?: ReportPageSettings;
   nonClassTypes: string[]; // Customizable list of non-class activity types (editable/addable/deletable)
   extracurriculars: ExtracurricularProgram[];
   reminders: ReminderNote[];

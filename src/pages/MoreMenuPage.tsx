@@ -3,6 +3,7 @@ import {
   Bell,
   BookOpen,
   ChevronRight,
+  ClipboardList,
   FileSpreadsheet,
   GitCommitHorizontal,
   HardDriveDownload,
@@ -34,8 +35,14 @@ export const MoreMenuPage: React.FC<MoreMenuPageProps> = ({
         {
           id: 'journal' as NavTab,
           title: 'Jurnal Mengajar (Di Kelas & Non Kelas)',
-          desc: 'Kalender catatan mengajar & kegiatan non kelas + PDF/Excel',
+          desc: 'Kalender catatan mengajar, Pengaturan Kop, Terusan & PDF/Excel',
           icon: BookOpen,
+        },
+        {
+          id: 'labu' as NavTab,
+          title: 'Labu (Laporan Bulanan)',
+          desc: 'Wajib mengajar, murid L/P, presentasi guru/siswa, Terusan & Kop',
+          icon: ClipboardList,
         },
         {
           id: 'students' as NavTab,

@@ -1,7 +1,7 @@
-import { AppDatabase, VersionRecord } from '../types';
+import { AppDatabase, ReportPageSettings, VersionRecord } from '../types';
 
-export const CURRENT_APP_VERSION = '1.4.1';
-export const CURRENT_SCHEMA_VERSION = 3;
+export const CURRENT_APP_VERSION = '1.6.0';
+export const CURRENT_SCHEMA_VERSION = 4;
 
 export const DAY_NAMES: Record<number, string> = {
   1: 'Senin',
@@ -122,7 +122,52 @@ export const SYSTEM_RELEASE_MANIFEST: Omit<VersionRecord, 'recordedOnDeviceAt'>[
       { type: 'Updated', summary: 'Logo default aplikasi, ikon PWA Android/iOS, favicon, dan Kop Surat PDF kini menggunakan logo resmi Pesantren Trubus Iman (tersimpan offline di perangkat).' },
     ],
   },
+  {
+    version: '1.5.0',
+    releasedAt: '2026-12-02',
+    title: 'Fitur "Terusan" & Impor/Ekspor Excel Jurnal Kinerja Harian',
+    source: 'system_release',
+    changes: [
+      { type: 'Added', summary: 'Impor Excel/CSV format Laporan Kinerja Harian ke Jurnal Mengajar (Di Kelas & Non Kelas) beserta Identitas Guru, Madrasah, dan Tanda Tangan.' },
+      { type: 'Added', summary: 'Fitur "Terusan" otomatis dan berkesinambungan yang menyesuaikan jadwal KBM & Non Kelas dari bulan tercatat ke tanggal di bulan-bulan berikutnya.' },
+      { type: 'Added', summary: 'Ekspor Excel (.xlsx) format resmi Laporan Kinerja Harian (No, Hari/Tgl/Bulan/Tahun, Jam Ke-, Kelas, Mapel, Kegiatan, Hasil, Vol, Absensi, Ket) siap cetak.' },
+    ],
+  },
+  {
+    version: '1.6.0',
+    releasedAt: '2026-12-02',
+    title: 'Pengaturan Kop & Preview Jurnal + Fitur Labu (Laporan Bulanan) + Info Teknis Terusan',
+    source: 'system_release',
+    changes: [
+      { type: 'Added', summary: 'Pengaturan Jurnal Mengajar untuk impor/ubah Gambar Kop Surat kustom, ukuran kertas A4/F4, orientasi halaman, serta Pratinjau dokumen sebelum mengunduh PDF/Excel.' },
+      { type: 'Added', summary: 'Fitur Labu (Laporan Bulanan) lengkap dengan tabel 22 kolom Wajib Mengajar, Jumlah Murid L/P, Presentasi Guru & Siswa (Jml & %), impor/ekspor Excel & PDF, Terusan Otomatis, serta Pengaturan Kop & Preview.' },
+      { type: 'Added', summary: 'Info Teknis penggunaan Terusan Otomatis dan sinkronisasi penuh antar fitur (Jadwal, Data Siswa, Absensi, Daftar Nilai, Jurnal Mengajar, Pengingat, dan Labu).' },
+    ],
+  },
 ];
+
+export const DEFAULT_KOP_LINES = [
+  'KEMENTERIAN AGAMA REPUBLIK INDONESIA',
+  'KANTOR KEMENTERIAN AGAMA KABUPATEN PASER',
+  'MADRASAH TSANAWIYAH SWASTA TRUBUS IMAN',
+  'Jalan Salak Pondoh Blok C RT.13 Desa Padang Pengrapat',
+  'Kecamatan Tanah Grogot Kabupaten Paser Provinsi Kalimantan Timur 76211',
+];
+
+export function createDefaultReportSettings(
+  orientation: 'portrait' | 'landscape' = 'landscape'
+): ReportPageSettings {
+  return {
+    kopMode: 'text',
+    kopImageDataUrl: null,
+    kopLines: [...DEFAULT_KOP_LINES],
+    paperSize: 'a4',
+    orientation,
+    includeSignature: true,
+    includePengawas: true,
+    fontSize: 'compact',
+  };
+}
 
 export function formatLocalDateISO(date: Date = new Date()): string {
   const y = date.getFullYear();
@@ -343,6 +388,29 @@ export function createInitialDatabase(): AppDatabase {
         updatedAt: nowIso,
       },
     ],
+    journalReportMeta: {
+      namaGuru: 'Ustadzah Sari Wulandari, S.Pd.',
+      npk: '-',
+      noSertifikasi: '-',
+      pangkatGol: 'Non ASN',
+      pendidikan: 'S1',
+      statusGuru: 'Guru Mata Pelajaran',
+      pegIdGuru: 'NIY. 2011.04.018',
+      namaMadrasah: 'Pondok Pesantren Trubus Iman',
+      alamatMadrasah: 'Jl. Padang Pangrapat, Kec. Tanah Grogot, Kab. Paser',
+      jumlahRuangKelas: '-',
+      statusMadrasah: 'Terakreditasi',
+      internet: 'Ada',
+      kepalaMadrasah: 'KH. Pimpinan Pesantren Trubus Iman',
+      pegIdKepala: 'NIY. 2011.01.001',
+      pengawasMadrasah: '',
+      nipPengawas: '',
+      kotaTtd: 'Paser',
+    },
+    journalSettings: createDefaultReportSettings('landscape'),
+    labuEntries: [],
+    labuMonthlyExtras: {},
+    labuSettings: createDefaultReportSettings('landscape'),
     nonClassTypes: [...DEFAULT_NON_CLASS_TYPES],
     extracurriculars: [
       {

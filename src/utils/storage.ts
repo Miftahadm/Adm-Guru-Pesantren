@@ -1,6 +1,11 @@
 import { AppDatabase } from '../types';
 import { createInitialDatabase } from '../data/defaultData';
 import { reconcileAppVersion } from './versioning';
+import {
+  reconcileJournalsWithLabu,
+  reconcileLabuWithJournals,
+  refreshLabuCountsFromStudentsAndAttendance,
+} from './labuUtils';
 
 const LS_KEY = 'adm_guru_trubus_iman_db_v2';
 const IDB_NAME = 'AdmGuruTrubusImanDB';
@@ -191,6 +196,11 @@ export async function loadDatabase(): Promise<{
     attendances: Array.isArray(raw.attendances) ? raw.attendances : [],
     gradeSheets: Array.isArray(raw.gradeSheets) ? raw.gradeSheets : [],
     journals: Array.isArray(raw.journals) ? raw.journals : [],
+    journalReportMeta: { ...defaults.journalReportMeta!, ...(raw.journalReportMeta || {}) },
+    journalSettings: { ...defaults.journalSettings!, ...(raw.journalSettings || {}) },
+    labuEntries: Array.isArray(raw.labuEntries) ? raw.labuEntries : [],
+    labuMonthlyExtras: raw.labuMonthlyExtras && typeof raw.labuMonthlyExtras === 'object' ? raw.labuMonthlyExtras : {},
+    labuSettings: { ...defaults.labuSettings!, ...(raw.labuSettings || {}) },
     nonClassTypes:
       Array.isArray(raw.nonClassTypes) && raw.nonClassTypes.length > 0
         ? raw.nonClassTypes
@@ -201,8 +211,46 @@ export async function loadDatabase(): Promise<{
   };
 
   const reconciled = reconcileAppVersion(merged);
-  await saveDatabase(reconciled.database);
-  return reconciled;
+  const currentDb = reconciled.database;
+  const syncedLabu =
+    currentDb.journals.some((j) => j.category === 'in_class')
+      ? reconcileLabuWithJournals({
+          journals: currentDb.journals,
+          existingLabuEntries: currentDb.labuEntries || [],
+          existingExtras: currentDb.labuMonthlyExtras || {},
+          schedules: currentDb.schedules,
+          classes: currentDb.classes,
+          students: currentDb.students,
+          attendances: currentDb.attendances,
+          defaultAcademicYear: currentDb.profile.academicYear,
+        })
+      : {
+          labuEntries: refreshLabuCountsFromStudentsAndAttendance({
+            labuEntries: currentDb.labuEntries || [],
+            classes: currentDb.classes,
+            students: currentDb.students,
+            attendances: currentDb.attendances,
+          }),
+          labuMonthlyExtras: currentDb.labuMonthlyExtras || {},
+        };
+
+  const syncedJournals =
+    syncedLabu.labuEntries.length > 0
+      ? reconcileJournalsWithLabu({
+          labuEntries: syncedLabu.labuEntries,
+          existingJournals: currentDb.journals,
+        })
+      : currentDb.journals;
+
+  const finalDb: AppDatabase = {
+    ...currentDb,
+    journals: syncedJournals,
+    labuEntries: syncedLabu.labuEntries,
+    labuMonthlyExtras: syncedLabu.labuMonthlyExtras,
+  };
+
+  await saveDatabase(finalDb);
+  return { database: finalDb, upgradedFrom: reconciled.upgradedFrom };
 }
 
 /**
@@ -223,6 +271,12 @@ export async function saveDatabase(data: AppDatabase): Promise<void> {
           logoDataUrl: null,
           thumbnailDataUrl: null,
         },
+        journalSettings: data.journalSettings
+          ? { ...data.journalSettings, kopImageDataUrl: null }
+          : undefined,
+        labuSettings: data.labuSettings
+          ? { ...data.labuSettings, kopImageDataUrl: null }
+          : undefined,
       };
       localStorage.setItem(LS_KEY, JSON.stringify(lightCopy));
     } catch {
@@ -303,6 +357,14 @@ export async function parseBackupFile(file: File): Promise<AppDatabase> {
     attendances: Array.isArray(candidate.attendances) ? candidate.attendances : [],
     gradeSheets: Array.isArray(candidate.gradeSheets) ? candidate.gradeSheets : [],
     journals: Array.isArray(candidate.journals) ? candidate.journals : [],
+    journalReportMeta: { ...defaults.journalReportMeta!, ...(candidate.journalReportMeta || {}) },
+    journalSettings: { ...defaults.journalSettings!, ...(candidate.journalSettings || {}) },
+    labuEntries: Array.isArray(candidate.labuEntries) ? candidate.labuEntries : [],
+    labuMonthlyExtras:
+      candidate.labuMonthlyExtras && typeof candidate.labuMonthlyExtras === 'object'
+        ? candidate.labuMonthlyExtras
+        : {},
+    labuSettings: { ...defaults.labuSettings!, ...(candidate.labuSettings || {}) },
     nonClassTypes:
       Array.isArray(candidate.nonClassTypes) && candidate.nonClassTypes.length > 0
         ? candidate.nonClassTypes
@@ -314,7 +376,33 @@ export async function parseBackupFile(file: File): Promise<AppDatabase> {
       : defaults.versionHistory,
   };
 
-  return reconcileAppVersion(restored).database;
+  const reconciledDb = reconcileAppVersion(restored).database;
+  const syncedLabu =
+    reconciledDb.journals.some((j) => j.category === 'in_class')
+      ? reconcileLabuWithJournals({
+          journals: reconciledDb.journals,
+          existingLabuEntries: reconciledDb.labuEntries || [],
+          existingExtras: reconciledDb.labuMonthlyExtras || {},
+          schedules: reconciledDb.schedules,
+          classes: reconciledDb.classes,
+          students: reconciledDb.students,
+          attendances: reconciledDb.attendances,
+          defaultAcademicYear: reconciledDb.profile.academicYear,
+        })
+      : {
+          labuEntries: reconciledDb.labuEntries || [],
+          labuMonthlyExtras: reconciledDb.labuMonthlyExtras || {},
+        };
+
+  return {
+    ...reconciledDb,
+    journals: reconcileJournalsWithLabu({
+      labuEntries: syncedLabu.labuEntries,
+      existingJournals: reconciledDb.journals,
+    }),
+    labuEntries: syncedLabu.labuEntries,
+    labuMonthlyExtras: syncedLabu.labuMonthlyExtras,
+  };
 }
 
 /**
