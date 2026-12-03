@@ -94,10 +94,63 @@ export function reconcileAppVersion(db: AppDatabase): {
       ? existingHistory[0].version
       : CURRENT_APP_VERSION;
 
+  const isLegacyDefaultProfile =
+    !db.profile.fullName ||
+    db.profile.fullName === 'Ustadzah Sari Wulandari, S.Pd.' ||
+    db.profile.nickName === 'Bu Sari';
+
+  const migratedProfile = isLegacyDefaultProfile
+    ? {
+        ...db.profile,
+        fullName: 'Miftahur Rosyidin, S.Sy, S.H.I',
+        nickName: 'Ustadz Miftah',
+        gender: 'L' as const,
+        nipNiy:
+          !db.profile.nipNiy || db.profile.nipNiy === 'NIY. 2011.04.018'
+            ? '30407852186003'
+            : db.profile.nipNiy,
+      }
+    : db.profile;
+
+  const isLegacyDefaultMeta =
+    !db.journalReportMeta?.namaGuru ||
+    db.journalReportMeta.namaGuru === 'Ustadzah Sari Wulandari, S.Pd.';
+
+  const migratedMeta = db.journalReportMeta
+    ? {
+        ...db.journalReportMeta,
+        ...(isLegacyDefaultMeta
+          ? {
+              namaGuru: 'Miftahur Rosyidin, S.Sy, S.H.I',
+              npk:
+                db.journalReportMeta.npk && db.journalReportMeta.npk !== '-'
+                  ? db.journalReportMeta.npk
+                  : '7860830109021',
+              pendidikan:
+                db.journalReportMeta.pendidikan && db.journalReportMeta.pendidikan !== 'S1'
+                  ? db.journalReportMeta.pendidikan
+                  : 'S1 Hukum',
+              statusGuru:
+                db.journalReportMeta.statusGuru &&
+                db.journalReportMeta.statusGuru !== 'Guru Mata Pelajaran'
+                  ? db.journalReportMeta.statusGuru
+                  : 'Guru Informatika dan Pendidikan Kewarganegaraan',
+              pegIdGuru:
+                db.journalReportMeta.pegIdGuru &&
+                db.journalReportMeta.pegIdGuru !== 'NIY. 2011.04.018'
+                  ? db.journalReportMeta.pegIdGuru
+                  : '30407852186003',
+            }
+          : {}),
+      }
+    : undefined;
+
   const migratedDb: AppDatabase = {
     ...db,
     schemaVersion: CURRENT_SCHEMA_VERSION,
     installedAppVersion: effectiveVersion,
+    profile: migratedProfile,
+    journalReportMeta: migratedMeta,
     versionHistory: existingHistory,
     nonClassTypes:
       Array.isArray(db.nonClassTypes) && db.nonClassTypes.length > 0

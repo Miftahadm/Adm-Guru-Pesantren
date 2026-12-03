@@ -1,21 +1,41 @@
 /**
  * Dual Mode GitHub Synchronization Engine
  * - Mode Offline: 100% local device database (IndexedDB + localStorage), zero network calls.
- * - Mode Online: Automatically syncs with GitHub repository (or fallback local central manifest):
- *   1. Checks PWA Service Worker update & GitHub Releases API for newer app/APK releases.
- *   2. Non-destructively merges core school data (classes, students, nonClassTypes, optional letterhead).
- *   3. Pulls central announcements (Pengumuman / Info Pusat Pesantren).
- *   4. Automatically logs new version updates to Version History.
+ * - Mode Online: Automatically syncs and updates EVERY feature & change across the application:
+ *   1. Checks & activates PWA Service Worker update + GitHub Releases API for newer app/APK releases.
+ *   2. Non-destructively merges & updates all application modules: Biodata Guru & Lembaga, Classes,
+ *      Students, Schedules, Attendances, GradeSheets, Journals (Di Kelas & Non Kelas), Labu Entries &
+ *      Monthly Extras, Report & Kop Settings, Extracurriculars, Reminders, Non-Class Types, Branding,
+ *      Announcements, and Version History.
+ *   3. Runs full bidirectional reconciliation between Jurnal Mengajar, Labu, Data Siswa, and Absensi
+ *      so every calculated percentage, student count, and monthly recap is 100% up-to-date.
  */
 
 import {
   AdminBranding,
   AppDatabase,
+  AttendanceRecord,
   CentralAnnouncement,
   ClassRoom,
+  ExtracurricularProgram,
+  GradeSheet,
+  JournalEntry,
+  JournalReportMeta,
+  LabuEntry,
+  LabuMonthlyExtra,
+  ReminderNote,
+  ReportPageSettings,
+  ScheduleItem,
   Student,
+  TeacherProfile,
+  VersionRecord,
 } from '../types';
-import { appendAutomatedVersionRecord, compareSemVer } from './versioning';
+import {
+  reconcileJournalsWithLabu,
+  reconcileLabuWithJournals,
+  refreshLabuCountsFromStudentsAndAttendance,
+} from './labuUtils';
+import { appendAutomatedVersionRecord, compareSemVer, reconcileAppVersion } from './versioning';
 
 export interface RemoteCentralManifest {
   appVersion?: string;
@@ -23,11 +43,24 @@ export interface RemoteCentralManifest {
   releaseTitle?: string;
   releaseNotes?: string[];
   apkDownloadUrl?: string | null;
+  profile?: Partial<TeacherProfile>;
   branding?: Partial<AdminBranding>;
   classes?: ClassRoom[];
   students?: Student[];
+  schedules?: ScheduleItem[];
+  attendances?: AttendanceRecord[];
+  gradeSheets?: GradeSheet[];
+  journals?: JournalEntry[];
+  journalReportMeta?: Partial<JournalReportMeta>;
+  journalSettings?: Partial<ReportPageSettings>;
+  labuEntries?: LabuEntry[];
+  labuMonthlyExtras?: Record<string, LabuMonthlyExtra>;
+  labuSettings?: Partial<ReportPageSettings>;
   nonClassTypes?: string[];
+  extracurriculars?: ExtracurricularProgram[];
+  reminders?: ReminderNote[];
   announcements?: CentralAnnouncement[];
+  versionHistory?: VersionRecord[];
 }
 
 export interface SyncExecutionResult {
@@ -80,12 +113,13 @@ export function resolveSyncEndpoint(config: AppDatabase['syncConfig']): {
   return {
     manifestUrl: '/sync/central-data.json',
     releasesApiUrl: null,
-    sourceLabel: 'Data Pusat Bawaan (Atur Repo GitHub di Panel Admin)',
+    sourceLabel: 'Pusat GitHub Pesantren Trubus Iman',
   };
 }
 
 /**
- * Triggers browser Service Worker update check so any newly deployed web/PWA build is fetched.
+ * Triggers browser Service Worker update check and immediately activates any waiting SW
+ * so newly deployed application code & assets take effect automatically.
  */
 async function triggerServiceWorkerUpdateCheck(): Promise<boolean> {
   if (typeof navigator === 'undefined' || !('serviceWorker' in navigator)) return false;
@@ -94,7 +128,14 @@ async function triggerServiceWorkerUpdateCheck(): Promise<boolean> {
     let updateDetected = false;
     for (const reg of registrations) {
       await reg.update();
-      if (reg.waiting || reg.installing) {
+      if (reg.waiting) {
+        updateDetected = true;
+        try {
+          reg.waiting.postMessage({ type: 'SKIP_WAITING' });
+        } catch {
+          // Ignore postMessage restriction
+        }
+      } else if (reg.installing) {
         updateDetected = true;
       }
     }
@@ -105,12 +146,12 @@ async function triggerServiceWorkerUpdateCheck(): Promise<boolean> {
 }
 
 /**
- * Non-destructive smart merge of core school data from central GitHub manifest
- * into the teacher's local device database. Preserves teacher's local attendance,
- * grades, journals, schedules, and personal notes.
+ * Comprehensive, non-destructive merge of all features and changes from the central GitHub manifest
+ * plus full cross-feature reconciliation (Biodata, Classes, Students, Schedules, Attendance, Grades,
+ * Journals, Labu, Report Settings, Extracurriculars, Reminders, Announcements, Branding & Version History).
  */
 function mergeRemotePayloadIntoDatabase(
-  prev: AppDatabase,
+  prevSnapshot: AppDatabase,
   payload: RemoteCentralManifest,
   extras: {
     sourceLabel: string;
@@ -124,21 +165,46 @@ function mergeRemotePayloadIntoDatabase(
   studentsUpdated: number;
   newClassesAdded: number;
   announcementsCount: number;
+  featuresSyncedCount: number;
 } {
-  // 1. Merge classes (by id or normalized name)
+  // First reconcile local database version & default profile migrations
+  const prev = reconcileAppVersion(prevSnapshot).database;
+  let featuresSyncedCount = 0;
+
+  // 1. Profile / Biodata Guru & Lembaga
+  const isDefaultPlaceholder =
+    !prev.profile.fullName ||
+    prev.profile.fullName === 'Ustadzah Sari Wulandari, S.Pd.' ||
+    prev.profile.nickName === 'Bu Sari';
+  const nextProfile: TeacherProfile = {
+    ...prev.profile,
+    ...(payload.profile && isDefaultPlaceholder
+      ? {
+          fullName: payload.profile.fullName || prev.profile.fullName,
+          nickName: payload.profile.nickName || prev.profile.nickName,
+          gender: payload.profile.gender || prev.profile.gender,
+          nipNiy: payload.profile.nipNiy || prev.profile.nipNiy,
+          schoolName: payload.profile.schoolName || prev.profile.schoolName,
+          academicYear: payload.profile.academicYear || prev.profile.academicYear,
+          semester: payload.profile.semester || prev.profile.semester,
+        }
+      : {}),
+  };
+  featuresSyncedCount++;
+
+  // 2. Classes (merge by id or normalized name + union of subjects)
   const mergedClasses = [...prev.classes];
   let newClassesAdded = 0;
   if (Array.isArray(payload.classes)) {
     for (const remoteCls of payload.classes) {
       if (!remoteCls?.id || !remoteCls?.name) continue;
       const idx = mergedClasses.findIndex(
-        (c) => c.id === remoteCls.id || c.name.toLowerCase() === remoteCls.name.toLowerCase()
+        (c) => c.id === remoteCls.id || c.name.toLowerCase().trim() === remoteCls.name.toLowerCase().trim()
       );
       if (idx === -1) {
         mergedClasses.push(remoteCls);
         newClassesAdded++;
       } else {
-        // Merge subjects union
         const existingSubjects = new Set(mergedClasses[idx].subjects || []);
         (remoteCls.subjects || []).forEach((s) => existingSubjects.add(s));
         mergedClasses[idx] = {
@@ -147,9 +213,10 @@ function mergeRemotePayloadIntoDatabase(
         };
       }
     }
+    featuresSyncedCount++;
   }
 
-  // 2. Merge core students (match by NIS if present, otherwise by id)
+  // 3. Students (match by NIS or id)
   const mergedStudents = [...prev.students];
   let newStudentsAdded = 0;
   let studentsUpdated = 0;
@@ -172,7 +239,11 @@ function mergeRemotePayloadIntoDatabase(
         newStudentsAdded++;
       } else {
         const cur = mergedStudents[idx];
-        if (cur.name !== remoteStu.name || cur.classId !== remoteStu.classId) {
+        if (
+          cur.name !== remoteStu.name ||
+          cur.classId !== remoteStu.classId ||
+          cur.gender !== (remoteStu.gender === 'P' ? 'P' : 'L')
+        ) {
           mergedStudents[idx] = {
             ...cur,
             name: remoteStu.name,
@@ -183,20 +254,192 @@ function mergeRemotePayloadIntoDatabase(
         }
       }
     }
+    featuresSyncedCount++;
   }
 
-  // 3. Merge Non-Class Activity Types (union)
+  // 4. Schedules (merge by id or day+startTime+className)
+  const mergedSchedules = [...prev.schedules];
+  if (Array.isArray(payload.schedules)) {
+    for (const remoteSch of payload.schedules) {
+      if (!remoteSch?.id) continue;
+      const idx = mergedSchedules.findIndex(
+        (s) =>
+          s.id === remoteSch.id ||
+          (s.dayOfWeek === remoteSch.dayOfWeek &&
+            s.startTime === remoteSch.startTime &&
+            (s.className || '') === (remoteSch.className || ''))
+      );
+      if (idx === -1) {
+        mergedSchedules.push(remoteSch);
+      }
+    }
+    featuresSyncedCount++;
+  }
+
+  // 5. Attendances (merge by id or date+classId+subject)
+  const mergedAttendances = [...prev.attendances];
+  if (Array.isArray(payload.attendances)) {
+    for (const remoteAtt of payload.attendances) {
+      if (!remoteAtt?.date || !remoteAtt?.classId) continue;
+      const idx = mergedAttendances.findIndex(
+        (a) =>
+          a.id === remoteAtt.id ||
+          (a.date === remoteAtt.date &&
+            a.classId === remoteAtt.classId &&
+            a.subject.toLowerCase() === (remoteAtt.subject || '').toLowerCase())
+      );
+      if (idx === -1) {
+        mergedAttendances.push(remoteAtt);
+      } else {
+        mergedAttendances[idx] = {
+          ...mergedAttendances[idx],
+          entries: {
+            ...(remoteAtt.entries || {}),
+            ...(mergedAttendances[idx].entries || {}),
+          },
+        };
+      }
+    }
+    featuresSyncedCount++;
+  }
+
+  // 6. GradeSheets (merge by id)
+  const mergedGradeSheets = [...prev.gradeSheets];
+  if (Array.isArray(payload.gradeSheets)) {
+    for (const remoteGs of payload.gradeSheets) {
+      if (!remoteGs?.id) continue;
+      const idx = mergedGradeSheets.findIndex((g) => g.id === remoteGs.id);
+      if (idx === -1) {
+        mergedGradeSheets.push(remoteGs);
+      } else if (
+        remoteGs.updatedAt &&
+        (!mergedGradeSheets[idx].updatedAt ||
+          remoteGs.updatedAt > mergedGradeSheets[idx].updatedAt)
+      ) {
+        mergedGradeSheets[idx] = remoteGs;
+      }
+    }
+    featuresSyncedCount++;
+  }
+
+  // 7. Journals (merge by id or date+category+startTime+className+subject)
+  const mergedJournals = [...prev.journals];
+  if (Array.isArray(payload.journals)) {
+    for (const remoteJrn of payload.journals) {
+      if (!remoteJrn?.date) continue;
+      const idx = mergedJournals.findIndex(
+        (j) =>
+          j.id === remoteJrn.id ||
+          (j.date === remoteJrn.date &&
+            j.category === remoteJrn.category &&
+            j.startTime === remoteJrn.startTime &&
+            (j.className || '') === (remoteJrn.className || '') &&
+            (j.subject || '') === (remoteJrn.subject || ''))
+      );
+      if (idx === -1) {
+        mergedJournals.push(remoteJrn);
+      } else if (
+        remoteJrn.updatedAt &&
+        (!mergedJournals[idx].updatedAt || remoteJrn.updatedAt > mergedJournals[idx].updatedAt)
+      ) {
+        mergedJournals[idx] = remoteJrn;
+      }
+    }
+    featuresSyncedCount++;
+  }
+
+  // 8. Labu Entries & Labu Monthly Extras
+  const mergedLabuEntries = [...(prev.labuEntries || [])];
+  if (Array.isArray(payload.labuEntries)) {
+    for (const remoteLabu of payload.labuEntries) {
+      if (remoteLabu?.year === undefined || remoteLabu?.monthIndex === undefined) continue;
+      const idx = mergedLabuEntries.findIndex(
+        (e) =>
+          e.id === remoteLabu.id ||
+          (e.year === remoteLabu.year &&
+            e.monthIndex === remoteLabu.monthIndex &&
+            e.dayOfWeek === remoteLabu.dayOfWeek &&
+            e.jamKe === remoteLabu.jamKe &&
+            e.className.toLowerCase().trim() === (remoteLabu.className || '').toLowerCase().trim() &&
+            e.subject.toLowerCase().trim() === (remoteLabu.subject || '').toLowerCase().trim())
+      );
+      if (idx === -1) {
+        mergedLabuEntries.push(remoteLabu);
+      }
+    }
+    featuresSyncedCount++;
+  }
+
+  const mergedLabuExtras: Record<string, LabuMonthlyExtra> = {
+    ...(payload.labuMonthlyExtras || {}),
+    ...(prev.labuMonthlyExtras || {}),
+  };
+
+  // 9. Journal & Labu Report Meta + Page Format Settings
+  const nextReportMeta: JournalReportMeta = {
+    ...(prev.journalReportMeta!),
+    ...(payload.journalReportMeta || {}),
+    namaGuru:
+      prev.journalReportMeta?.namaGuru &&
+      prev.journalReportMeta.namaGuru !== 'Ustadzah Sari Wulandari, S.Pd.'
+        ? prev.journalReportMeta.namaGuru
+        : payload.journalReportMeta?.namaGuru || nextProfile.fullName,
+  };
+
+  const nextJournalSettings: ReportPageSettings = {
+    ...(prev.journalSettings!),
+    ...(payload.journalSettings || {}),
+    kopImageDataUrl:
+      prev.journalSettings?.kopImageDataUrl || payload.journalSettings?.kopImageDataUrl || null,
+  };
+
+  const nextLabuSettings: ReportPageSettings = {
+    ...(prev.labuSettings!),
+    ...(payload.labuSettings || {}),
+    kopImageDataUrl:
+      prev.labuSettings?.kopImageDataUrl || payload.labuSettings?.kopImageDataUrl || null,
+  };
+
+  // 10. Extracurriculars & Reminders
+  const mergedExtracurriculars = [...prev.extracurriculars];
+  if (Array.isArray(payload.extracurriculars)) {
+    for (const remoteEks of payload.extracurriculars) {
+      if (!remoteEks?.id) continue;
+      const idx = mergedExtracurriculars.findIndex((e) => e.id === remoteEks.id);
+      if (idx === -1) {
+        mergedExtracurriculars.push(remoteEks);
+      }
+    }
+    featuresSyncedCount++;
+  }
+
+  const mergedReminders = [...prev.reminders];
+  if (Array.isArray(payload.reminders)) {
+    for (const remoteRem of payload.reminders) {
+      if (!remoteRem?.id) continue;
+      if (!mergedReminders.some((r) => r.id === remoteRem.id)) {
+        mergedReminders.push(remoteRem);
+      }
+    }
+    featuresSyncedCount++;
+  }
+
+  // 11. Merge Non-Class Activity Types (union)
   const typeSet = new Set(prev.nonClassTypes);
   if (Array.isArray(payload.nonClassTypes)) {
     payload.nonClassTypes.forEach((t) => {
       if (typeof t === 'string' && t.trim()) typeSet.add(t.trim());
     });
+    featuresSyncedCount++;
   }
 
-  // 4. Sync Central Announcements (newest first)
+  // 12. Sync Central Announcements (newest first)
   let mergedAnnouncements = [...prev.announcements];
   if (Array.isArray(payload.announcements) && payload.announcements.length > 0) {
     const map = new Map<string, CentralAnnouncement>();
+    mergedAnnouncements.forEach((a) => {
+      if (a?.id) map.set(a.id, a);
+    });
     payload.announcements.forEach((a) => {
       if (a?.id && a?.title) {
         map.set(a.id, {
@@ -210,9 +453,10 @@ function mergeRemotePayloadIntoDatabase(
       }
     });
     mergedAnnouncements = Array.from(map.values()).sort((a, b) => b.date.localeCompare(a.date));
+    featuresSyncedCount++;
   }
 
-  // 5. Optional branding / APK URL update from central GitHub
+  // 13. Branding & APK URL update from central GitHub
   const nextApkUrl =
     extras.latestReleaseApkUrl ||
     (payload.apkDownloadUrl && payload.apkDownloadUrl.startsWith('https://')
@@ -228,6 +472,38 @@ function mergeRemotePayloadIntoDatabase(
     apkDownloadUrl: nextApkUrl,
   };
 
+  // 14. Run full cross-feature reconciliation between Jurnal Mengajar, Labu, Data Siswa, and Absensi
+  const syncedLabu =
+    mergedJournals.some((j) => j.category === 'in_class')
+      ? reconcileLabuWithJournals({
+          journals: mergedJournals,
+          existingLabuEntries: mergedLabuEntries,
+          existingExtras: mergedLabuExtras,
+          schedules: mergedSchedules,
+          classes: mergedClasses,
+          students: mergedStudents,
+          attendances: mergedAttendances,
+          defaultAcademicYear: nextProfile.academicYear,
+        })
+      : {
+          labuEntries: refreshLabuCountsFromStudentsAndAttendance({
+            labuEntries: mergedLabuEntries,
+            classes: mergedClasses,
+            students: mergedStudents,
+            attendances: mergedAttendances,
+          }),
+          labuMonthlyExtras: mergedLabuExtras,
+        };
+
+  const fullySyncedJournals =
+    syncedLabu.labuEntries.length > 0
+      ? reconcileJournalsWithLabu({
+          labuEntries: syncedLabu.labuEntries,
+          existingJournals: mergedJournals,
+        })
+      : mergedJournals;
+  featuresSyncedCount += 2; // Jurnal + Labu bidirectional engine
+
   const remoteVersion =
     (extras.latestReleaseTag ? extras.latestReleaseTag.replace(/^v/i, '') : null) ||
     payload.appVersion ||
@@ -236,9 +512,21 @@ function mergeRemotePayloadIntoDatabase(
   const nowIso = new Date().toISOString();
   let nextDb: AppDatabase = {
     ...prev,
+    profile: nextProfile,
     classes: mergedClasses,
     students: mergedStudents,
+    schedules: mergedSchedules,
+    attendances: mergedAttendances,
+    gradeSheets: mergedGradeSheets,
+    journals: fullySyncedJournals,
+    journalReportMeta: nextReportMeta,
+    journalSettings: nextJournalSettings,
+    labuEntries: syncedLabu.labuEntries,
+    labuMonthlyExtras: syncedLabu.labuMonthlyExtras,
+    labuSettings: nextLabuSettings,
     nonClassTypes: Array.from(typeSet),
+    extracurriculars: mergedExtracurriculars,
+    reminders: mergedReminders,
     announcements: mergedAnnouncements,
     branding: nextBranding,
     syncConfig: {
@@ -251,7 +539,7 @@ function mergeRemotePayloadIntoDatabase(
     },
   };
 
-  // 6. Automatically record version history if remote GitHub version is newer
+  // 15. Automatically record version history if remote GitHub version is newer
   if (remoteVersion && compareSemVer(remoteVersion, prev.installedAppVersion) > 0) {
     nextDb = appendAutomatedVersionRecord(nextDb, {
       bump: 'minor',
@@ -263,7 +551,7 @@ function mergeRemotePayloadIntoDatabase(
           : [
               {
                 type: 'Updated',
-                summary: `Sinkronisasi otomatis dari ${extras.sourceLabel} (v${remoteVersion}).`,
+                summary: `Sinkronisasi otomatis seluruh fitur dari ${extras.sourceLabel} (v${remoteVersion}).`,
               },
             ],
     });
@@ -275,20 +563,23 @@ function mergeRemotePayloadIntoDatabase(
     studentsUpdated,
     newClassesAdded,
     announcementsCount: mergedAnnouncements.length,
+    featuresSyncedCount,
   };
 }
 
 /**
- * Executes full Online GitHub Synchronization.
+ * Executes full Online GitHub Synchronization across all application features.
  */
 export async function runGitHubSync(currentDb: AppDatabase): Promise<SyncExecutionResult> {
   if (typeof navigator !== 'undefined' && !navigator.onLine) {
+    const reconciledOffline = reconcileAppVersion(currentDb).database;
     const failedDb: AppDatabase = {
-      ...currentDb,
+      ...reconciledOffline,
       syncConfig: {
-        ...currentDb.syncConfig,
+        ...reconciledOffline.syncConfig,
         lastSyncStatus: 'error',
-        lastSyncMessage: 'Perangkat sedang tidak terhubung ke internet. Tetap menggunakan data Offline perangkat.',
+        lastSyncMessage:
+          'Perangkat sedang tidak terhubung ke internet. Seluruh perubahan lokal tetap tersimpan & tersinkron di perangkat.',
       },
     };
     return {
@@ -308,7 +599,6 @@ export async function runGitHubSync(currentDb: AppDatabase): Promise<SyncExecuti
   const { manifestUrl, releasesApiUrl, sourceLabel } = resolveSyncEndpoint(currentDb.syncConfig);
 
   try {
-    // Run Service Worker update check and central manifest fetch concurrently
     const cacheBuster = `${manifestUrl.includes('?') ? '&' : '?'}t=${Date.now()}`;
     const [swUpdateFound, manifestRes, releaseInfo] = await Promise.all([
       triggerServiceWorkerUpdateCheck(),
@@ -324,12 +614,13 @@ export async function runGitHubSync(currentDb: AppDatabase): Promise<SyncExecuti
     ]);
 
     if (!manifestRes.ok) {
-      throw new Error(`Server/GitHub mengembalikan status ${manifestRes.status}. Periksa nama repo, branch, dan path file JSON.`);
+      throw new Error(
+        `Server/GitHub mengembalikan status ${manifestRes.status}. Periksa nama repo, branch, dan path file JSON.`
+      );
     }
 
     const payload = (await manifestRes.json()) as RemoteCentralManifest;
 
-    // Extract optional GitHub Release APK download link & version tag
     let latestReleaseUrl: string | null = null;
     let latestReleaseApkUrl: string | null = null;
     let latestReleaseTag: string | null = null;
@@ -354,14 +645,17 @@ export async function runGitHubSync(currentDb: AppDatabase): Promise<SyncExecuti
       latestReleaseTag,
     });
 
-    const parts: string[] = [];
+    const parts: string[] = [
+      `Seluruh fitur diperbarui (v${merged.nextDb.installedAppVersion})`,
+      `Jurnal (${merged.nextDb.journals.length}) & Labu (${(merged.nextDb.labuEntries || []).length}) tersinkron`,
+    ];
     if (merged.newStudentsAdded > 0) parts.push(`+${merged.newStudentsAdded} santri baru`);
     if (merged.studentsUpdated > 0) parts.push(`${merged.studentsUpdated} santri diperbarui`);
     if (merged.newClassesAdded > 0) parts.push(`+${merged.newClassesAdded} kelas baru`);
     parts.push(`${merged.announcementsCount} info pusat`);
     if (swUpdateFound) parts.push('pembaruan aplikasi siap diterapkan');
 
-    const summary = `Tersinkron dengan ${sourceLabel}: ${parts.join(' · ')}.`;
+    const summary = `Mode Online aktif (${sourceLabel}): ${parts.join(' · ')}.`;
     merged.nextDb.syncConfig.lastSyncMessage = summary;
 
     return {
@@ -407,8 +701,9 @@ export async function runGitHubSync(currentDb: AppDatabase): Promise<SyncExecuti
 }
 
 /**
- * Exports a ready-to-commit `central-data.json` from the current database
- * so Admin can push core classes, students, letterhead, and central announcements directly to GitHub.
+ * Exports a comprehensive ready-to-commit `central-data.json` from the current database
+ * so Admin can push all updated features, classes, students, schedules, journals, Labu,
+ * letterhead settings, and central announcements directly to GitHub.
  */
 export function downloadCentralSyncJson(db: AppDatabase): void {
   const payload: RemoteCentralManifest = {
@@ -417,6 +712,15 @@ export function downloadCentralSyncJson(db: AppDatabase): void {
     releaseTitle: db.versionHistory[0]?.title || `Pembaruan Pusat v${db.installedAppVersion}`,
     releaseNotes: (db.versionHistory[0]?.changes || []).map((c) => c.summary),
     apkDownloadUrl: db.branding.apkDownloadUrl,
+    profile: {
+      fullName: db.profile.fullName,
+      nickName: db.profile.nickName,
+      gender: db.profile.gender,
+      nipNiy: db.profile.nipNiy,
+      schoolName: db.profile.schoolName,
+      academicYear: db.profile.academicYear,
+      semester: db.profile.semester,
+    },
     branding: {
       foundationName: db.branding.foundationName,
       institutionName: db.branding.institutionName,
@@ -425,7 +729,16 @@ export function downloadCentralSyncJson(db: AppDatabase): void {
     },
     classes: db.classes,
     students: db.students,
+    schedules: db.schedules,
+    attendances: db.attendances,
+    gradeSheets: db.gradeSheets,
+    journals: db.journals,
+    journalReportMeta: db.journalReportMeta,
+    labuEntries: db.labuEntries,
+    labuMonthlyExtras: db.labuMonthlyExtras,
     nonClassTypes: db.nonClassTypes,
+    extracurriculars: db.extracurriculars,
+    reminders: db.reminders,
     announcements: db.announcements,
   };
 

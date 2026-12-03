@@ -1,7 +1,7 @@
 import { AppDatabase, ReportPageSettings, VersionRecord } from '../types';
 
-export const CURRENT_APP_VERSION = '1.6.0';
-export const CURRENT_SCHEMA_VERSION = 4;
+export const CURRENT_APP_VERSION = '1.7.0';
+export const CURRENT_SCHEMA_VERSION = 5;
 
 export const DAY_NAMES: Record<number, string> = {
   1: 'Senin',
@@ -144,6 +144,16 @@ export const SYSTEM_RELEASE_MANIFEST: Omit<VersionRecord, 'recordedOnDeviceAt'>[
       { type: 'Added', summary: 'Info Teknis penggunaan Terusan Otomatis dan sinkronisasi penuh antar fitur (Jadwal, Data Siswa, Absensi, Daftar Nilai, Jurnal Mengajar, Pengingat, dan Labu).' },
     ],
   },
+  {
+    version: '1.7.0',
+    releasedAt: '2026-12-03',
+    title: 'Sinkronisasi Penuh Mode Online (GitHub) & Default Biodata Guru Ustadz Miftah',
+    source: 'system_release',
+    changes: [
+      { type: 'Updated', summary: 'Mode Operasi: Online (Sinkronisasi GitHub) kini otomatis memperbarui dan menyinkronkan seluruh fitur, data inti, jadwal, absensi, nilai, jurnal mengajar, Labu (Laporan Bulanan), ekstrakurikuler, pengingat, pengaturan format kop, hingga pembaruan aplikasi/Service Worker.' },
+      { type: 'Updated', summary: 'Default Biodata Guru & Lembaga diatur ke Miftahur Rosyidin, S.Sy, S.H.I (Nama Panggilan: Ustadz Miftah · Jenis Kelamin: Laki-laki).' },
+    ],
+  },
 ];
 
 export const DEFAULT_KOP_LINES = [
@@ -216,10 +226,10 @@ export function createInitialDatabase(): AppDatabase {
     installedAppVersion: CURRENT_APP_VERSION,
     lastBackupAt: null,
     profile: {
-      fullName: 'Ustadzah Sari Wulandari, S.Pd.',
-      nickName: 'Bu Sari',
-      gender: 'P',
-      nipNiy: 'NIY. 2011.04.018',
+      fullName: 'Miftahur Rosyidin, S.Sy, S.H.I',
+      nickName: 'Ustadz Miftah',
+      gender: 'L',
+      nipNiy: '30407852186003',
       schoolName: 'Pesantren Trubus Iman',
       academicYear: '2026/2027',
       semester: 'Ganjil',
@@ -389,22 +399,22 @@ export function createInitialDatabase(): AppDatabase {
       },
     ],
     journalReportMeta: {
-      namaGuru: 'Ustadzah Sari Wulandari, S.Pd.',
-      npk: '-',
+      namaGuru: 'Miftahur Rosyidin, S.Sy, S.H.I',
+      npk: '7860830109021',
       noSertifikasi: '-',
       pangkatGol: 'Non ASN',
-      pendidikan: 'S1',
-      statusGuru: 'Guru Mata Pelajaran',
-      pegIdGuru: 'NIY. 2011.04.018',
-      namaMadrasah: 'Pondok Pesantren Trubus Iman',
-      alamatMadrasah: 'Jl. Padang Pangrapat, Kec. Tanah Grogot, Kab. Paser',
-      jumlahRuangKelas: '-',
-      statusMadrasah: 'Terakreditasi',
+      pendidikan: 'S1 Hukum',
+      statusGuru: 'Guru Informatika dan Pendidikan Kewarganegaraan',
+      pegIdGuru: '30407852186003',
+      namaMadrasah: 'MTsS Trubus Iman',
+      alamatMadrasah: 'Jalan Salak Pondoh Blok C Desa Padang Pengrapat',
+      jumlahRuangKelas: '4',
+      statusMadrasah: 'Terakreditasi C',
       internet: 'Ada',
-      kepalaMadrasah: 'KH. Pimpinan Pesantren Trubus Iman',
-      pegIdKepala: 'NIY. 2011.01.001',
-      pengawasMadrasah: '',
-      nipPengawas: '',
+      kepalaMadrasah: 'Muhlis, S.Pd.',
+      pegIdKepala: '30408318196001',
+      pengawasMadrasah: 'Drs. H. Hadi Suhaidy',
+      nipPengawas: '196707121996031002',
       kotaTtd: 'Paser',
     },
     journalSettings: createDefaultReportSettings('landscape'),
@@ -418,7 +428,7 @@ export function createInitialDatabase(): AppDatabase {
         name: 'Karya Ilmiah Remaja & Sains Santri',
         type: 'Ekstrakurikuler',
         scheduleText: 'Kamis, 15:30 - 17:00',
-        mentorName: 'Ustadzah Sari Wulandari, S.Pd.',
+        mentorName: 'Miftahur Rosyidin, S.Sy, S.H.I',
         members: [
           { id: 'em_1', name: 'Aisyah Putri Rahmawati', className: 'Kelas 7A', gender: 'P' },
           { id: 'em_2', name: 'Fajar Nugroho', className: 'Kelas 7A', gender: 'L' },

@@ -1,12 +1,40 @@
 {
-  "appVersion": "1.6.0",
-  "releasedAt": "2026-12-02",
-  "releaseTitle": "Sinkronisasi Data Pusat Pesantren Trubus Iman",
+  "appVersion": "1.7.0",
+  "releasedAt": "2026-12-03",
+  "releaseTitle": "Sinkronisasi Penuh Mode Online (GitHub) & Default Biodata Guru Ustadz Miftah",
   "releaseNotes": [
-    "Pembaruan data santri inti Semester Ganjil TA 2026/2027 dari pusat.",
-    "Penambahan pengumuman resmi agenda Pesantren Trubus Iman."
+    "Mode Operasi: Online (Sinkronisasi GitHub) otomatis memperbarui seluruh fitur, data inti, jadwal, absensi, nilai, jurnal mengajar, Labu (Laporan Bulanan), dan pembaruan aplikasi.",
+    "Default Biodata Guru & Lembaga diatur ke Miftahur Rosyidin, S.Sy, S.H.I (Ustadz Miftah · Laki-laki)."
   ],
   "apkDownloadUrl": null,
+  "profile": {
+    "fullName": "Miftahur Rosyidin, S.Sy, S.H.I",
+    "nickName": "Ustadz Miftah",
+    "gender": "L",
+    "nipNiy": "30407852186003",
+    "schoolName": "Pesantren Trubus Iman",
+    "academicYear": "2026/2027",
+    "semester": "Ganjil"
+  },
+  "journalReportMeta": {
+    "namaGuru": "Miftahur Rosyidin, S.Sy, S.H.I",
+    "npk": "7860830109021",
+    "noSertifikasi": "-",
+    "pangkatGol": "Non ASN",
+    "pendidikan": "S1 Hukum",
+    "statusGuru": "Guru Informatika dan Pendidikan Kewarganegaraan",
+    "pegIdGuru": "30407852186003",
+    "namaMadrasah": "MTsS Trubus Iman",
+    "alamatMadrasah": "Jalan Salak Pondoh Blok C Desa Padang Pengrapat",
+    "jumlahRuangKelas": "4",
+    "statusMadrasah": "Terakreditasi C",
+    "internet": "Ada",
+    "kepalaMadrasah": "Muhlis, S.Pd.",
+    "pegIdKepala": "30408318196001",
+    "pengawasMadrasah": "Drs. H. Hadi Suhaidy",
+    "nipPengawas": "196707121996031002",
+    "kotaTtd": "Paser"
+  },
   "branding": {
     "foundationName": "YAYASAN SOSIAL DAN PENDIDIKAN ISLAM TRUBUS IMAN",
     "institutionName": "PONDOK PESANTREN TRUBUS IMAN",
@@ -19,14 +47,14 @@
       "level": "Kelas 7",
       "rombel": "A",
       "name": "Kelas 7A",
-      "subjects": ["Matematika", "IPA", "Bahasa Indonesia", "Bahasa Arab"]
+      "subjects": ["Matematika", "IPA", "Bahasa Indonesia", "Bahasa Arab", "Informatika", "Pendidikan Kewarganegaraan"]
     },
     {
       "id": "cls_7b",
       "level": "Kelas 7",
       "rombel": "B",
       "name": "Kelas 7B",
-      "subjects": ["Matematika", "IPA", "Pendidikan Pancasila"]
+      "subjects": ["Matematika", "IPA", "Pendidikan Pancasila", "Informatika", "Pendidikan Kewarganegaraan"]
     }
   ],
   "students": [
@@ -58,20 +86,20 @@
   ],
   "announcements": [
     {
+      "id": "ann_2026_12_01",
+      "title": "Sinkronisasi Penuh Mode Online (GitHub) v1.7.0",
+      "body": "Klik tombol Mode Online kapan saja untuk otomatis memperbarui seluruh fitur terbaru aplikasi (Jadwal, Data Siswa, Absensi, Daftar Nilai, Jurnal Mengajar, Pengaturan Kop & Preview, serta Labu Laporan Bulanan).",
+      "date": "2026-12-03",
+      "priority": "penting",
+      "author": "Admin Pusat Pesantren Trubus Iman"
+    },
+    {
       "id": "ann_2026_11_01",
       "title": "Jadwal Penilaian Akhir Semester (PAS) Ganjil 2026/2027",
-      "body": "Seluruh Ustadz/Ustadzah dimohon melengkapi rekap absensi, daftar nilai harian, dan jurnal mengajar (Di Kelas & Non Kelas) paling lambat H-3 sebelum PAS.",
+      "body": "Seluruh Ustadz/Ustadzah dimohon melengkapi rekap absensi, daftar nilai harian, jurnal mengajar, dan Labu paling lambat H-3 sebelum PAS.",
       "date": "2026-11-27",
       "priority": "penting",
       "author": "Bagian Kurikulum Pesantren Trubus Iman"
-    },
-    {
-      "id": "ann_2026_11_02",
-      "title": "Pembaruan Data Santri Inti via Mode Online",
-      "body": "Data santri mutasi/baru Semester Ganjil telah disinkronkan dari pusat. Silakan aktifkan Mode Online secara berkala untuk mendapatkan pembaruan data inti dan info terbaru.",
-      "date": "2026-11-27",
-      "priority": "info",
-      "author": "Admin Pusat Pesantren Trubus Iman"
     }
   ]
 }

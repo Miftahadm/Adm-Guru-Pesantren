@@ -217,8 +217,8 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
             </h2>
             <p className="text-xs text-slate-500 mt-0.5 leading-relaxed">
               {db.syncConfig.mode === 'online'
-                ? 'Terhubung ke pusat GitHub untuk pembaruan aplikasi, data santri inti, dan pengumuman resmi.'
-                : 'Berjalan 100% lokal di perangkat Android/HP Anda tanpa internet. Klik Online kapan saja untuk menyinkronkan update GitHub.'}
+                ? 'Terhubung ke pusat GitHub: seluruh fitur, perubahan data (Jadwal, Siswa, Absensi, Nilai, Jurnal, Labu), dan pembaruan aplikasi otomatis diperbarui.'
+                : 'Berjalan 100% lokal di perangkat Anda. Klik Online kapan saja untuk otomatis memperbarui seluruh fitur dan perubahan terbaru dari GitHub.'}
             </p>
           </div>
 
