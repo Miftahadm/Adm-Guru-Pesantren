@@ -8,6 +8,12 @@ import {
 } from './labuUtils';
 
 const LS_KEY = 'adm_guru_trubus_iman_db_v2';
+const LEGACY_LS_KEYS = [
+  'adm_guru_trubus_iman_db_v2',
+  'adm_guru_trubus_iman_db_v1',
+  'adm_guru_trubus_iman_db',
+];
+const PRE_SYNC_SNAPSHOT_KEY = 'pre_sync_safety_snapshot';
 const IDB_NAME = 'AdmGuruTrubusImanDB';
 const IDB_STORE = 'app_state';
 const IDB_APK_STORE = 'apk_assets';
@@ -36,6 +42,32 @@ function openIDB(): Promise<IDBDatabase | null> {
       request.onerror = () => resolve(null);
     } catch {
       resolve(null);
+    }
+  });
+}
+
+/**
+ * Saves an automatic pre-sync safety snapshot in IndexedDB before Mode Online updates
+ * so that previous device data is double-protected against any interruption.
+ */
+export async function savePreSyncSafetySnapshot(data: AppDatabase): Promise<boolean> {
+  const db = await openIDB();
+  if (!db) return false;
+  return new Promise((resolve) => {
+    try {
+      const tx = db.transaction(IDB_STORE, 'readwrite');
+      tx.objectStore(IDB_STORE).put(
+        {
+          savedAt: new Date().toISOString(),
+          installedAppVersion: data.installedAppVersion,
+          database: data,
+        },
+        PRE_SYNC_SNAPSHOT_KEY
+      );
+      tx.oncomplete = () => resolve(true);
+      tx.onerror = () => resolve(false);
+    } catch {
+      resolve(false);
     }
   });
 }
@@ -154,25 +186,54 @@ async function writeToIDB(data: AppDatabase): Promise<void> {
   });
 }
 
+function readFromAnyLocalStorageKey(): AppDatabase | null {
+  try {
+    for (const key of LEGACY_LS_KEYS) {
+      const lsRaw = localStorage.getItem(key);
+      if (lsRaw) {
+        const parsed = JSON.parse(lsRaw) as AppDatabase;
+        if (parsed && typeof parsed === 'object' && parsed.profile) {
+          return parsed;
+        }
+      }
+    }
+  } catch {
+    // Ignore storage read error
+  }
+  return null;
+}
+
 /**
- * Loads the persisted database from IndexedDB (primary) or localStorage (fallback),
- * automatically runs version reconciliation & schema migration.
+ * Loads the persisted database from IndexedDB (primary) or localStorage (including legacy keys),
+ * automatically runs non-destructive version reconciliation & schema migration while keeping
+ * 100% of existing user data from previous versions intact.
  */
 export async function loadDatabase(): Promise<{
   database: AppDatabase;
   upgradedFrom: string | null;
 }> {
-  let raw: AppDatabase | null = await readFromIDB();
+  const idbRaw: AppDatabase | null = await readFromIDB();
+  const lsRaw: AppDatabase | null = readFromAnyLocalStorageKey();
+  let raw: AppDatabase | null = idbRaw || lsRaw;
 
-  if (!raw) {
-    try {
-      const lsRaw = localStorage.getItem(LS_KEY);
-      if (lsRaw) {
-        raw = JSON.parse(lsRaw) as AppDatabase;
-      }
-    } catch {
-      raw = null;
-    }
+  // If both exist, ensure large binary images stored in IDB are preserved even if LS had a light mirror
+  if (idbRaw && lsRaw) {
+    raw = {
+      ...lsRaw,
+      ...idbRaw,
+      profile: {
+        ...lsRaw.profile,
+        ...idbRaw.profile,
+        photoDataUrl: idbRaw.profile?.photoDataUrl || lsRaw.profile?.photoDataUrl || null,
+      },
+      branding: {
+        ...lsRaw.branding,
+        ...idbRaw.branding,
+        logoDataUrl: idbRaw.branding?.logoDataUrl || lsRaw.branding?.logoDataUrl || null,
+        thumbnailDataUrl:
+          idbRaw.branding?.thumbnailDataUrl || lsRaw.branding?.thumbnailDataUrl || null,
+      },
+    };
   }
 
   if (!raw || typeof raw !== 'object' || !raw.profile) {
@@ -182,7 +243,7 @@ export async function loadDatabase(): Promise<{
   }
 
   const defaults = createInitialDatabase();
-  // Safe shallow merge to ensure newly added collections always exist
+  // Safe non-destructive merge: existing device records always take priority, newly added schema fields get defaults
   const merged: AppDatabase = {
     ...defaults,
     ...raw,
@@ -199,7 +260,10 @@ export async function loadDatabase(): Promise<{
     journalReportMeta: { ...defaults.journalReportMeta!, ...(raw.journalReportMeta || {}) },
     journalSettings: { ...defaults.journalSettings!, ...(raw.journalSettings || {}) },
     labuEntries: Array.isArray(raw.labuEntries) ? raw.labuEntries : [],
-    labuMonthlyExtras: raw.labuMonthlyExtras && typeof raw.labuMonthlyExtras === 'object' ? raw.labuMonthlyExtras : {},
+    labuMonthlyExtras:
+      raw.labuMonthlyExtras && typeof raw.labuMonthlyExtras === 'object'
+        ? raw.labuMonthlyExtras
+        : {},
     labuSettings: { ...defaults.labuSettings!, ...(raw.labuSettings || {}) },
     perangkatAjar:
       Array.isArray(raw.perangkatAjar) && raw.perangkatAjar.length > 0

@@ -1,11 +1,11 @@
 {
-  "appVersion": "1.8.0",
+  "appVersion": "1.9.0",
   "releasedAt": "2026-12-03",
-  "releaseTitle": "6 Fitur Unggulan Baru: Perangkat Ajar & RPP, Kalender Akademik, TTD Digital & Stempel, Buku Konseling WA, Analisis KKM & Rapor Bayangan, serta Bundel Portofolio 1-Klik",
+  "releaseTitle": "Petunjuk Penggunaan Audio-Visual Animatif & Pembaruan Sistem Mode Online Tanpa Menghapus Data Perangkat",
   "releaseNotes": [
-    "Perangkat Ajar (Prota, Promes & Modul Ajar/RPP 1 Halaman) tersinkron langsung ke saran materi Jurnal Mengajar.",
-    "Kalender Akademik & Hari Libur Pesantren otomatis melewati tanggal libur pada generator Terusan Jurnal Mengajar.",
-    "Input Tanda Tangan Digital & Stempel Transparan pada PDF, Buku Konseling Santri + Kirim WA Wali Santri 1-Klik, Analisis KKM & Rapor Bayangan, serta Cetak Bundel Portofolio Administrasi Lengkap 1-Klik."
+    "Petunjuk Penggunaan Aplikasi secara Audio-Visual Animatif (Mode Putar Teratur 1-12 & Mode Pilihan Topik Fitur) di Menu Lainnya.",
+    "Mode Operasi: Online (Sinkronisasi GitHub) memperbarui sistem & seluruh fitur terbaru sambil mempertahankan 100% data yang sudah ada di perangkat dari versi sebelumnya.",
+    "6 Fitur Unggulan: Perangkat Ajar & RPP, Kalender Akademik, TTD Digital & Stempel, Buku Konseling WA, Analisis KKM & Rapor Bayangan, serta Bundel Portofolio 1-Klik."
   ],
   "apkDownloadUrl": null,
   "profile": {

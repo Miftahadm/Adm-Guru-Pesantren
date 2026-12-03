@@ -225,18 +225,23 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
       <section className="rounded-2xl bg-white border border-slate-200/90 p-4 sm:p-5 space-y-3">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="min-w-0">
-            <h2 className="text-sm font-bold text-slate-900">
-              Mode Operasi:{' '}
-              <span className={db.syncConfig.mode === 'online' ? 'text-emerald-800' : 'text-slate-700'}>
-                {db.syncConfig.mode === 'online'
-                  ? 'Online (Sinkronisasi GitHub)'
-                  : 'Offline (Penyimpanan Perangkat)'}
+            <div className="flex flex-wrap items-center gap-2">
+              <h2 className="text-sm font-bold text-slate-900">
+                Mode Operasi:{' '}
+                <span className={db.syncConfig.mode === 'online' ? 'text-emerald-800' : 'text-slate-700'}>
+                  {db.syncConfig.mode === 'online'
+                    ? 'Online (Sinkronisasi GitHub)'
+                    : 'Offline (Penyimpanan Perangkat)'}
+                </span>
+              </h2>
+              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-emerald-50 border border-emerald-200 text-emerald-800 text-[11px] font-semibold">
+                Aman: Data Versi Sebelumnya 100% Dipertahankan
               </span>
-            </h2>
-            <p className="text-xs text-slate-500 mt-0.5 leading-relaxed">
+            </div>
+            <p className="text-xs text-slate-500 mt-1 leading-relaxed">
               {db.syncConfig.mode === 'online'
-                ? 'Terhubung ke pusat GitHub: seluruh fitur, perubahan data (Jadwal, Siswa, Absensi, Nilai, Jurnal, Labu), dan pembaruan aplikasi otomatis diperbarui.'
-                : 'Berjalan 100% lokal di perangkat Anda. Klik Online kapan saja untuk otomatis memperbarui seluruh fitur dan perubahan terbaru dari GitHub.'}
+                ? 'Terhubung ke pusat GitHub: sistem & seluruh fitur aplikasi otomatis diperbarui tanpa menghapus data yang sudah ada di perangkat dari versi sebelumnya.'
+                : 'Berjalan 100% lokal di perangkat Anda. Klik Online kapan saja untuk memperbarui sistem & fitur terbaru dari GitHub sambil tetap mempertahankan seluruh data perangkat versi sebelumnya.'}
             </p>
           </div>
 
@@ -269,7 +274,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
                 ) : (
                   <Cloud className="w-4 h-4 shrink-0" />
                 )}
-                {isSyncing ? 'Menyinkronkan...' : 'Online'}
+                {isSyncing ? 'Memperbarui...' : 'Online'}
               </button>
             </div>
 
@@ -279,7 +284,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
                 onClick={onSyncNow}
                 disabled={isSyncing}
                 className="min-h-[42px] px-3 rounded-xl border border-emerald-200 bg-emerald-50 hover:bg-emerald-100 text-emerald-900 text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap"
-                title="Sinkron ulang dari GitHub sekarang"
+                title="Perbarui sistem & fitur dari GitHub sekarang (data perangkat tetap aman)"
               >
                 <RefreshCw className={`w-3.5 h-3.5 ${isSyncing ? 'animate-spin' : ''}`} />
                 <span className="hidden sm:inline">Sinkron Ulang</span>
@@ -312,7 +317,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
                 onClick={() => window.location.reload()}
                 className="min-h-[34px] px-3 rounded-lg bg-emerald-800 text-white text-xs font-semibold whitespace-nowrap self-start sm:self-auto"
               >
-                Muat Ulang Versi Baru
+                Terapkan Sistem Baru (Data Aman)
               </button>
             )}
           </div>

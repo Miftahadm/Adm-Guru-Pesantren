@@ -1,7 +1,7 @@
 import { AppDatabase, ReportPageSettings, VersionRecord } from '../types';
 
-export const CURRENT_APP_VERSION = '1.8.0';
-export const CURRENT_SCHEMA_VERSION = 6;
+export const CURRENT_APP_VERSION = '1.9.0';
+export const CURRENT_SCHEMA_VERSION = 7;
 
 export const DAY_NAMES: Record<number, string> = {
   1: 'Senin',
@@ -166,6 +166,16 @@ export const SYSTEM_RELEASE_MANIFEST: Omit<VersionRecord, 'recordedOnDeviceAt'>[
       { type: 'Added', summary: 'Buku Konseling, Adab, Prestasi, Tahfidz & Pembinaan Santri lengkap dengan rekap poin dan kirim laporan langsung ke WhatsApp Wali Santri.' },
       { type: 'Added', summary: 'Analisis KKM, status Tuntas/Remedial/Pengayaan otomatis, grafik ketuntasan kelas, dan cetak Kartu Rapor Bayangan per santri di Daftar Nilai.' },
       { type: 'Added', summary: 'Bundel Portofolio Administrasi Bulanan 1-Klik di menu Rekap & Unduh (menggabungkan Sampul Identitas + Foto Guru, Jadwal, Perangkat Ajar, Absensi, Nilai, Jurnal, Labu & Konseling).' },
+    ],
+  },
+  {
+    version: '1.9.0',
+    releasedAt: '2026-12-03',
+    title: 'Petunjuk Penggunaan Audio-Visual Animatif & Proteksi Data Perangkat Saat Update Mode Online',
+    source: 'system_release',
+    changes: [
+      { type: 'Added', summary: 'Fitur Petunjuk Penggunaan Aplikasi secara Audio-Visual Animatif di Menu Lainnya (Mode Putar Teratur Bab 1–12 maupun Mode Pilih Penjelasan Fitur dengan narasi suara Bahasa Indonesia).' },
+      { type: 'Updated', summary: 'Mode Operasi: Online (Sinkronisasi GitHub) kini dilengkapi snapshot pengaman otomatis dan penggabungan non-destruktif yang memperbarui sistem & fitur aplikasi tanpa menghapus data yang sudah ada di perangkat dari versi sebelumnya.' },
     ],
   },
 ];
