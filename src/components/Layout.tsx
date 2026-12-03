@@ -2,7 +2,9 @@ import React from 'react';
 import {
   Award,
   Bell,
+  BookMarked,
   BookOpen,
+  Calendar,
   CalendarDays,
   CheckSquare,
   ClipboardList,
@@ -12,8 +14,10 @@ import {
   GitCommitHorizontal,
   HardDrive,
   HardDriveDownload,
+  HeartHandshake,
   Home,
   LayoutGrid,
+  PlayCircle,
   RefreshCw,
   Shield,
   Sparkles,
@@ -40,9 +44,12 @@ const PAGE_TITLES: Record<NavTab, string> = {
   dashboard: 'Beranda',
   schedule: 'Jadwal Mengajar',
   attendance: 'Absensi Santri',
-  grades: 'Daftar Nilai',
+  grades: 'Daftar Nilai & Analisis KKM',
   journal: 'Jurnal Mengajar',
   labu: 'Labu (Laporan Bulanan)',
+  perangkat: 'Perangkat Ajar (Prota, Promes & RPP)',
+  kalender: 'Kalender Akademik & Hari Libur',
+  konseling: 'Buku Konseling, Adab & Prestasi Santri',
   students: 'Data Siswa',
   extracurricular: 'Ekstrakurikuler & Les',
   reminders: 'Catatan & Pengingat',
@@ -50,6 +57,7 @@ const PAGE_TITLES: Record<NavTab, string> = {
   backup: 'Cadangan & Pulihkan',
   admin: 'Panel Admin',
   versions: 'Riwayat Versi Aplikasi',
+  guide: 'Petunjuk Penggunaan Audio-Visual',
   more: 'Menu Lainnya',
 };
 
@@ -62,8 +70,9 @@ const SIDEBAR_GROUPS: Array<{
     items: [
       { id: 'dashboard', label: 'Beranda', icon: Home },
       { id: 'schedule', label: 'Jadwal Mengajar', icon: CalendarDays },
+      { id: 'perangkat', label: 'Perangkat Ajar & RPP', icon: BookMarked },
       { id: 'attendance', label: 'Absensi', icon: CheckSquare },
-      { id: 'grades', label: 'Daftar Nilai', icon: Award },
+      { id: 'grades', label: 'Daftar Nilai & KKM', icon: Award },
       { id: 'journal', label: 'Jurnal Mengajar', icon: BookOpen },
       { id: 'labu', label: 'Labu (Laporan Bulanan)', icon: ClipboardList },
       { id: 'students', label: 'Data Siswa', icon: Users },
@@ -72,15 +81,18 @@ const SIDEBAR_GROUPS: Array<{
   {
     heading: 'Di Luar Mengajar & Data',
     items: [
+      { id: 'konseling', label: 'Buku Konseling & Adab', icon: HeartHandshake },
+      { id: 'kalender', label: 'Kalender Akademik', icon: Calendar },
       { id: 'extracurricular', label: 'Ekskul & Les', icon: Sparkles },
       { id: 'reminders', label: 'Catatan & Pengingat', icon: Bell },
-      { id: 'reports', label: 'Rekap & Unduh', icon: FileSpreadsheet },
+      { id: 'reports', label: 'Rekap & Portofolio', icon: FileSpreadsheet },
       { id: 'backup', label: 'Cadangan & Pulihkan', icon: HardDriveDownload },
     ],
   },
   {
     heading: 'Sistem & Pengelolaan',
     items: [
+      { id: 'guide', label: 'Petunjuk Audio-Visual', icon: PlayCircle },
       { id: 'admin', label: 'Panel Admin', icon: Shield },
       { id: 'versions', label: 'Riwayat Versi', icon: GitCommitHorizontal },
     ],
@@ -112,8 +124,12 @@ export const Layout: React.FC<LayoutProps> = ({
 }) => {
   const isMoreSection = [
     'more',
+    'guide',
     'journal',
     'labu',
+    'perangkat',
+    'kalender',
+    'konseling',
     'students',
     'extracurricular',
     'reminders',
@@ -213,9 +229,17 @@ export const Layout: React.FC<LayoutProps> = ({
             onClick={onOpenProfileModal}
             className="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 text-left transition-colors"
           >
-            <div className="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-800 flex items-center justify-center shrink-0">
-              <UserCog className="w-4 h-4" />
-            </div>
+            {db.profile.photoDataUrl ? (
+              <img
+                src={db.profile.photoDataUrl}
+                alt={db.profile.fullName}
+                className="w-8 h-8 rounded-lg object-cover border border-emerald-200 shrink-0"
+              />
+            ) : (
+              <div className="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-800 flex items-center justify-center shrink-0">
+                <UserCog className="w-4 h-4" />
+              </div>
+            )}
             <div className="min-w-0">
               <p className="text-xs font-semibold text-slate-900 truncate">{db.profile.nickName}</p>
               <p className="text-[11px] text-slate-500 truncate">{db.profile.schoolName}</p>
@@ -239,10 +263,18 @@ export const Layout: React.FC<LayoutProps> = ({
             <button
               type="button"
               onClick={onOpenProfileModal}
-              className="w-10 h-10 rounded-xl flex items-center justify-center text-slate-600 hover:bg-slate-100"
+              className="w-10 h-10 rounded-xl flex items-center justify-center text-slate-600 hover:bg-slate-100 overflow-hidden"
               aria-label="Biodata & Pengaturan Guru"
             >
-              <UserCog className="w-5 h-5" />
+              {db.profile.photoDataUrl ? (
+                <img
+                  src={db.profile.photoDataUrl}
+                  alt={db.profile.fullName}
+                  className="w-7 h-7 rounded-lg object-cover border border-emerald-200"
+                />
+              ) : (
+                <UserCog className="w-5 h-5" />
+              )}
             </button>
           </div>
         </header>

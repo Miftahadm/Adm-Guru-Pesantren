@@ -1,8 +1,38 @@
-import React, { useEffect, useState } from 'react';
-import { Bell, Check, Plus, ShieldCheck, Volume2, X } from 'lucide-react';
+import React, { useEffect, useRef, useState } from 'react';
+import { Bell, Camera, Check, Plus, ShieldCheck, Trash2, Upload, User, Volume2, X } from 'lucide-react';
 import { ClassRoom, Gender, TeacherProfile } from '../types';
 import { DEFAULT_SUBJECTS } from '../data/defaultData';
 import { playAlarmChime, requestNotificationPermission, speakIndonesian } from '../utils/audioAlarm';
+
+async function readAndCompressProfileImage(file: File, maxDim = 480): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onerror = () => reject(new Error('Gagal membaca file gambar.'));
+    reader.onload = () => {
+      const result = String(reader.result || '');
+      const img = new Image();
+      img.onload = () => {
+        const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
+        const w = Math.max(1, Math.round(img.width * scale));
+        const h = Math.max(1, Math.round(img.height * scale));
+        const canvas = document.createElement('canvas');
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext('2d');
+        if (!ctx) {
+          resolve(result);
+          return;
+        }
+        ctx.drawImage(img, 0, 0, w, h);
+        const mime = file.type === 'image/png' ? 'image/png' : 'image/jpeg';
+        resolve(canvas.toDataURL(mime, 0.88));
+      };
+      img.onerror = () => resolve(result);
+      img.src = result;
+    };
+    reader.readAsDataURL(file);
+  });
+}
 
 interface OnboardingModalProps {
   open: boolean;
@@ -47,6 +77,9 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
   const [schoolName, setSchoolName] = useState(profile.schoolName);
   const [academicYear, setAcademicYear] = useState(profile.academicYear);
   const [semester, setSemester] = useState<'Ganjil' | 'Genap'>(profile.semester);
+  const [photoDataUrl, setPhotoDataUrl] = useState<string | null>(profile.photoDataUrl || null);
+  const [photoError, setPhotoError] = useState<string | null>(null);
+  const photoInputRef = useRef<HTMLInputElement | null>(null);
 
   const [classList, setClassList] = useState<ClassRoom[]>(classes);
   const [selectedLevel, setSelectedLevel] = useState<string>('Kelas 7');
@@ -65,6 +98,8 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
     setSchoolName(profile.schoolName);
     setAcademicYear(profile.academicYear);
     setSemester(profile.semester);
+    setPhotoDataUrl(profile.photoDataUrl || null);
+    setPhotoError(null);
     setClassList(classes);
     setNotifStatus(
       typeof Notification !== 'undefined' ? Notification.permission : profile.notificationPermission
@@ -126,6 +161,24 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
     }, 550);
   };
 
+  const handlePhotoFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (!file.type.startsWith('image/')) {
+      setPhotoError('Pilih file gambar (JPG, PNG, atau WEBP).');
+      e.target.value = '';
+      return;
+    }
+    try {
+      setPhotoError(null);
+      const dataUrl = await readAndCompressProfileImage(file, 480);
+      setPhotoDataUrl(dataUrl);
+    } catch {
+      setPhotoError('Gagal memuat gambar data diri guru.');
+    }
+    e.target.value = '';
+  };
+
   const handleFinish = () => {
     const updatedProfile: TeacherProfile = {
       ...profile,
@@ -136,6 +189,7 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
       schoolName: schoolName.trim() || 'Pesantren Trubus Iman',
       academicYear: academicYear.trim() || '2026/2027',
       semester,
+      photoDataUrl: photoDataUrl || null,
       onboardingCompleted: true,
       notificationPermission: notifStatus,
     };
@@ -172,6 +226,74 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
         <div className="p-6 max-h-[72vh] overflow-y-auto space-y-5">
           {step === 1 && (
             <>
+              {/* Input Gambar / Foto Data Diri Guru */}
+              <div className="rounded-2xl bg-slate-50 border border-slate-200 p-4">
+                <label className="block text-xs font-semibold text-slate-700 mb-2.5">
+                  Gambar / Foto Data Diri Guru
+                </label>
+                <div className="flex flex-col sm:flex-row sm:items-center gap-4">
+                  <div className="relative w-20 h-20 rounded-2xl border-2 border-emerald-700/25 bg-white overflow-hidden flex items-center justify-center shrink-0 shadow-xs">
+                    {photoDataUrl ? (
+                      <img
+                        src={photoDataUrl}
+                        alt={fullName || 'Foto Data Diri Guru'}
+                        className="w-full h-full object-cover"
+                      />
+                    ) : (
+                      <div className="flex flex-col items-center justify-center text-emerald-800/70">
+                        <User className="w-8 h-8" />
+                        <span className="text-[10px] font-semibold mt-0.5">Foto Guru</span>
+                      </div>
+                    )}
+                  </div>
+
+                  <div className="flex-1 space-y-2">
+                    <p className="text-xs text-slate-500 leading-relaxed">
+                      Unggah foto atau gambar data diri guru (JPG, PNG, WEBP). Tersimpan otomatis di perangkat untuk profil &amp; identitas guru.
+                    </p>
+                    <input
+                      ref={photoInputRef}
+                      type="file"
+                      accept="image/*"
+                      onChange={handlePhotoFileChange}
+                      className="hidden"
+                    />
+                    <div className="flex flex-wrap items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => photoInputRef.current?.click()}
+                        className="min-h-[38px] px-3.5 rounded-xl bg-emerald-800 hover:bg-emerald-900 text-white text-xs font-semibold inline-flex items-center gap-1.5 transition-colors"
+                      >
+                        {photoDataUrl ? (
+                          <>
+                            <Camera className="w-3.5 h-3.5" />
+                            Ganti Gambar
+                          </>
+                        ) : (
+                          <>
+                            <Upload className="w-3.5 h-3.5" />
+                            Pilih Gambar Guru
+                          </>
+                        )}
+                      </button>
+                      {photoDataUrl && (
+                        <button
+                          type="button"
+                          onClick={() => setPhotoDataUrl(null)}
+                          className="min-h-[38px] px-3 rounded-xl border border-rose-200 bg-white hover:bg-rose-50 text-rose-700 text-xs font-semibold inline-flex items-center gap-1.5 transition-colors"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                          Hapus
+                        </button>
+                      )}
+                    </div>
+                    {photoError && (
+                      <p className="text-xs text-rose-700 font-medium">{photoError}</p>
+                    )}
+                  </div>
+                </div>
+              </div>
+
               <div>
                 <label className="block text-xs font-medium text-slate-600 mb-1.5">
                   Nama Lengkap Guru (termasuk gelar)
@@ -180,7 +302,7 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
                   type="text"
                   value={fullName}
                   onChange={(e) => setFullName(e.target.value)}
-                  placeholder="Contoh: Ustadzah Sari Wulandari, S.Pd."
+                  placeholder="Contoh: Miftahur Rosyidin, S.Sy, S.H.I"
                   className="w-full min-h-[44px] rounded-xl border border-slate-200 px-3.5 text-sm focus:border-emerald-700 focus:outline-none"
                 />
               </div>

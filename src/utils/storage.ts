@@ -201,6 +201,18 @@ export async function loadDatabase(): Promise<{
     labuEntries: Array.isArray(raw.labuEntries) ? raw.labuEntries : [],
     labuMonthlyExtras: raw.labuMonthlyExtras && typeof raw.labuMonthlyExtras === 'object' ? raw.labuMonthlyExtras : {},
     labuSettings: { ...defaults.labuSettings!, ...(raw.labuSettings || {}) },
+    perangkatAjar:
+      Array.isArray(raw.perangkatAjar) && raw.perangkatAjar.length > 0
+        ? raw.perangkatAjar
+        : defaults.perangkatAjar,
+    academicCalendar:
+      Array.isArray(raw.academicCalendar) && raw.academicCalendar.length > 0
+        ? raw.academicCalendar
+        : defaults.academicCalendar,
+    counselingRecords:
+      Array.isArray(raw.counselingRecords) && raw.counselingRecords.length > 0
+        ? raw.counselingRecords
+        : defaults.counselingRecords,
     nonClassTypes:
       Array.isArray(raw.nonClassTypes) && raw.nonClassTypes.length > 0
         ? raw.nonClassTypes
@@ -266,16 +278,34 @@ export async function saveDatabase(data: AppDatabase): Promise<void> {
     try {
       const lightCopy: AppDatabase = {
         ...data,
+        profile: {
+          ...data.profile,
+          photoDataUrl: null,
+        },
         branding: {
           ...data.branding,
           logoDataUrl: null,
           thumbnailDataUrl: null,
         },
         journalSettings: data.journalSettings
-          ? { ...data.journalSettings, kopImageDataUrl: null }
+          ? {
+              ...data.journalSettings,
+              kopImageDataUrl: null,
+              guruSignatureDataUrl: null,
+              kepalaSignatureDataUrl: null,
+              pengawasSignatureDataUrl: null,
+              stempelDataUrl: null,
+            }
           : undefined,
         labuSettings: data.labuSettings
-          ? { ...data.labuSettings, kopImageDataUrl: null }
+          ? {
+              ...data.labuSettings,
+              kopImageDataUrl: null,
+              guruSignatureDataUrl: null,
+              kepalaSignatureDataUrl: null,
+              pengawasSignatureDataUrl: null,
+              stempelDataUrl: null,
+            }
           : undefined,
       };
       localStorage.setItem(LS_KEY, JSON.stringify(lightCopy));
@@ -365,6 +395,15 @@ export async function parseBackupFile(file: File): Promise<AppDatabase> {
         ? candidate.labuMonthlyExtras
         : {},
     labuSettings: { ...defaults.labuSettings!, ...(candidate.labuSettings || {}) },
+    perangkatAjar: Array.isArray(candidate.perangkatAjar)
+      ? candidate.perangkatAjar
+      : defaults.perangkatAjar,
+    academicCalendar: Array.isArray(candidate.academicCalendar)
+      ? candidate.academicCalendar
+      : defaults.academicCalendar,
+    counselingRecords: Array.isArray(candidate.counselingRecords)
+      ? candidate.counselingRecords
+      : defaults.counselingRecords,
     nonClassTypes:
       Array.isArray(candidate.nonClassTypes) && candidate.nonClassTypes.length > 0
         ? candidate.nonClassTypes

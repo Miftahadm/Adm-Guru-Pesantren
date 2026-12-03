@@ -3,7 +3,9 @@ import {
   AlertCircle,
   Award,
   Bell,
+  BookMarked,
   BookOpen,
+  Calendar,
   CalendarDays,
   CheckSquare,
   ChevronRight,
@@ -12,6 +14,7 @@ import {
   Cloud,
   FileSpreadsheet,
   HardDrive,
+  HeartHandshake,
   Megaphone,
   RefreshCw,
   Share2,
@@ -92,11 +95,26 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
       <section className="rounded-3xl bg-gradient-to-br from-[#064E3B] via-[#065F46] to-[#047857] text-white p-6 sm:p-7 shadow-sm">
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <div className="flex items-start gap-4">
-            <BrandLogo
-              logoDataUrl={db.branding.logoDataUrl}
-              size="lg"
-              className="ring-2 ring-white/20"
-            />
+            {db.profile.photoDataUrl ? (
+              <div className="flex flex-col items-center gap-2 shrink-0">
+                <BrandLogo
+                  logoDataUrl={db.branding.logoDataUrl}
+                  size="md"
+                  className="ring-2 ring-white/25 shadow-xs"
+                />
+                <img
+                  src={db.profile.photoDataUrl}
+                  alt={db.profile.fullName}
+                  className="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl object-cover ring-2 ring-white/30 shadow-sm bg-white"
+                />
+              </div>
+            ) : (
+              <BrandLogo
+                logoDataUrl={db.branding.logoDataUrl}
+                size="lg"
+                className="ring-2 ring-white/20"
+              />
+            )}
             <div>
               <div className="flex items-center gap-2 text-xs text-emerald-200">
                 <HardDrive className="w-3.5 h-3.5 shrink-0" />
@@ -402,10 +420,28 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
             <div className="rounded-2xl bg-white border border-slate-200/90 divide-y divide-slate-100">
               {[
                 {
+                  id: 'perangkat' as NavTab,
+                  title: 'Perangkat Ajar (Prota, Promes & RPP 1 Halaman)',
+                  desc: `${(db.perangkatAjar || []).length} dokumen kurikulum · Tersinkron ke materi Jurnal`,
+                  icon: BookMarked,
+                },
+                {
                   id: 'labu' as NavTab,
                   title: 'Labu (Laporan Bulanan)',
                   desc: `${(db.labuEntries || []).length} baris rekap bulanan · Impor & Terusan`,
                   icon: ClipboardList,
+                },
+                {
+                  id: 'konseling' as NavTab,
+                  title: 'Buku Konseling, Adab, Prestasi & Tahfidz Santri',
+                  desc: `${(db.counselingRecords || []).length} catatan santri · Kirim WA Wali Santri 1-Klik`,
+                  icon: HeartHandshake,
+                },
+                {
+                  id: 'kalender' as NavTab,
+                  title: 'Kalender Akademik & Hari Libur Pesantren',
+                  desc: `${(db.academicCalendar || []).length} agenda · Otomatis lewati hari libur di Terusan`,
+                  icon: Calendar,
                 },
                 {
                   id: 'students' as NavTab,
@@ -427,8 +463,8 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
                 },
                 {
                   id: 'reports' as NavTab,
-                  title: 'Rekap & Unduh Resmi Pesantren Trubus Iman',
-                  desc: 'Ekspor PDF ber-Kop Surat & Excel untuk semua data',
+                  title: 'Rekap & Cetak Bundel Portofolio Lengkap (1-Klik)',
+                  desc: 'Ekspor Bundel Portofolio 8 Bagian PDF / Excel Multi-Sheet siap supervisi',
                   icon: FileSpreadsheet,
                 },
               ].map((item) => {

@@ -96,10 +96,16 @@ export const TerusanModal: React.FC<TerusanModalProps> = ({
   );
   const [monthCount, setMonthCount] = useState<number>(1);
   const [overwriteTarget, setOverwriteTarget] = useState<boolean>(false);
+  const [skipAcademicHolidays, setSkipAcademicHolidays] = useState<boolean>(true);
   const [holidayInput, setHolidayInput] = useState<string>('');
   const [excludedDates, setExcludedDates] = useState<string[]>([]);
   const [patterns, setPatterns] = useState<WeekdayPatternSlot[]>([]);
   const [statusFeedback, setStatusFeedback] = useState<string | null>(null);
+
+  const activeAcademicHolidayCount = useMemo(
+    () => (db.academicCalendar || []).filter((ev) => ev.skipInTerusan).length,
+    [db.academicCalendar]
+  );
 
   // Report Meta form state
   const [metaForm, setMetaForm] = useState<JournalReportMeta>(() =>
@@ -292,6 +298,8 @@ export const TerusanModal: React.FC<TerusanModalProps> = ({
       excludedDatesISO: excludedDates,
       existingJournals: db.journals,
       overwriteTargetMonths: overwriteTarget,
+      academicCalendar: db.academicCalendar,
+      skipAcademicHolidays,
     });
 
     onApplyTerusan({
@@ -318,13 +326,17 @@ export const TerusanModal: React.FC<TerusanModalProps> = ({
     const summaryLabel = result.targetMonthsSummary
       .map((s) => `${s.label} (${s.entriesCount} kegiatan / ${s.daysCount} hari)`)
       .join(', ');
+    const skippedInfo =
+      result.skippedHolidaysCount > 0
+        ? ` (${result.skippedHolidaysCount} tanggal libur Kalender Akademik dilewati otomatis)`
+        : '';
 
     setStatusFeedback(
       totalCreated > 0
-        ? `Terusan berhasil membuat ${totalCreated} catatan otomatis: ${summaryLabel}.${
+        ? `Terusan berhasil membuat ${totalCreated} catatan otomatis: ${summaryLabel}${skippedInfo}.${
             andDownloadExcel ? ` File Excel (${exportedFilename}) telah diunduh.` : ''
           }`
-        : `Seluruh jadwal terusan pada bulan tujuan sudah tercatat sebelumnya.${
+        : `Seluruh jadwal terusan pada bulan tujuan sudah tercatat sebelumnya${skippedInfo}.${
             andDownloadExcel ? ` File Excel (${exportedFilename}) tetap diunduh.` : ' Aktifkan opsi timpa jika ingin memperbarui.'
           }`
     );
@@ -776,6 +788,17 @@ export const TerusanModal: React.FC<TerusanModalProps> = ({
                         ))}
                       </div>
                     )}
+
+                    <label className="flex items-center gap-2 text-xs text-emerald-950 font-medium cursor-pointer pt-1">
+                      <input
+                        type="checkbox"
+                        checked={skipAcademicHolidays}
+                        onChange={(e) => setSkipAcademicHolidays(e.target.checked)}
+                        className="rounded border-slate-300 text-emerald-800"
+                      />
+                      Lewati otomatis tanggal libur dari menu Kalender Akademik ({activeAcademicHolidayCount}{' '}
+                      agenda libur aktif)
+                    </label>
 
                     <label className="flex items-center gap-2 text-xs text-slate-700 cursor-pointer pt-1">
                       <input

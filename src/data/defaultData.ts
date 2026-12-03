@@ -1,7 +1,7 @@
 import { AppDatabase, ReportPageSettings, VersionRecord } from '../types';
 
-export const CURRENT_APP_VERSION = '1.7.0';
-export const CURRENT_SCHEMA_VERSION = 5;
+export const CURRENT_APP_VERSION = '1.8.0';
+export const CURRENT_SCHEMA_VERSION = 6;
 
 export const DAY_NAMES: Record<number, string> = {
   1: 'Senin',
@@ -154,6 +154,20 @@ export const SYSTEM_RELEASE_MANIFEST: Omit<VersionRecord, 'recordedOnDeviceAt'>[
       { type: 'Updated', summary: 'Default Biodata Guru & Lembaga diatur ke Miftahur Rosyidin, S.Sy, S.H.I (Nama Panggilan: Ustadz Miftah · Jenis Kelamin: Laki-laki).' },
     ],
   },
+  {
+    version: '1.8.0',
+    releasedAt: '2026-12-03',
+    title: 'Perangkat Ajar, Kalender Akademik, Tanda Tangan Digital, Buku Konseling, Analisis KKM & Bundel Portofolio 1-Klik',
+    source: 'system_release',
+    changes: [
+      { type: 'Added', summary: 'Generator Perangkat Ajar (Prota, Promes & Modul Ajar/RPP 1 Halaman) terintegrasi langsung dengan saran materi di Jurnal Mengajar serta ekspor PDF/Excel resmi.' },
+      { type: 'Added', summary: 'Kalender Akademik & Hari Libur Madrasah/Pesantren yang otomatis melewati (skip) tanggal libur saat membuat Terusan Otomatis Jurnal Mengajar.' },
+      { type: 'Added', summary: 'Input Tanda Tangan Digital (Guru, Kepala Madrasah, Pengawas) & Stempel Transparan pada Pengaturan Format Kop & Halaman (tampil di Preview & PDF).' },
+      { type: 'Added', summary: 'Buku Konseling, Adab, Prestasi, Tahfidz & Pembinaan Santri lengkap dengan rekap poin dan kirim laporan langsung ke WhatsApp Wali Santri.' },
+      { type: 'Added', summary: 'Analisis KKM, status Tuntas/Remedial/Pengayaan otomatis, grafik ketuntasan kelas, dan cetak Kartu Rapor Bayangan per santri di Daftar Nilai.' },
+      { type: 'Added', summary: 'Bundel Portofolio Administrasi Bulanan 1-Klik di menu Rekap & Unduh (menggabungkan Sampul Identitas + Foto Guru, Jadwal, Perangkat Ajar, Absensi, Nilai, Jurnal, Labu & Konseling).' },
+    ],
+  },
 ];
 
 export const DEFAULT_KOP_LINES = [
@@ -176,6 +190,10 @@ export function createDefaultReportSettings(
     includeSignature: true,
     includePengawas: true,
     fontSize: 'compact',
+    guruSignatureDataUrl: null,
+    kepalaSignatureDataUrl: null,
+    pengawasSignatureDataUrl: null,
+    stempelDataUrl: null,
   };
 }
 
@@ -233,6 +251,7 @@ export function createInitialDatabase(): AppDatabase {
       schoolName: 'Pesantren Trubus Iman',
       academicYear: '2026/2027',
       semester: 'Ganjil',
+      photoDataUrl: null,
       onboardingCompleted: true,
       alarmSoundEnabled: true,
       alarmVolume: 0.9,
@@ -361,6 +380,7 @@ export function createInitialDatabase(): AppDatabase {
           stu_7: { uts: 89, uas: 91 },
           stu_8: { uts: 82, uas: 86 },
         },
+        kkm: 75,
         updatedAt: nowIso,
       },
     ],
@@ -421,6 +441,133 @@ export function createInitialDatabase(): AppDatabase {
     labuEntries: [],
     labuMonthlyExtras: {},
     labuSettings: createDefaultReportSettings('landscape'),
+    perangkatAjar: [
+      {
+        id: 'prk_1',
+        type: 'modul',
+        classId: class7AId,
+        className: 'Kelas 7A',
+        subject: 'IPA',
+        semester: 'Ganjil',
+        academicYear: '2026/2027',
+        babOrKompetensi: 'Bab 1 · Hakikat Ilmu Sains dan Metode Ilmiah',
+        topic: 'Pengukuran Besaran Pokok & Turunan',
+        alokasiJam: 4,
+        targetBulan: new Date().getMonth(),
+        targetMinggu: 1,
+        tujuanPembelajaran:
+          'Santri mampu melakukan pengukuran besaran panjang, massa, dan waktu menggunakan alat ukur baku secara teliti dan jujur.',
+        langkahKegiatan:
+          'Pendahuluan: Doa, apersepsi ayat Al-Quran tentang keseimbangan alam.\nInti: Demonstrasi jangka sorong & neraca, praktik kelompok santri, diskusi hasil pengukuran.\nPenutup: Refleksi adab ilmiah & kesimpulan.',
+        asesmen: 'Observasi sikap ketelitian, LKPD praktik pengukuran, dan tes tertulis konversi satuan.',
+        mediaSumber: 'Jangka sorong, mistar, buku paket IPA Kelas 7, LKPD Pesantren Trubus Iman.',
+        profilPelajar: 'Beriman & Bertakwa, Bernalar Kritis, Gotong Royong (Rahmatan lil Alamin).',
+        updatedAt: nowIso,
+      },
+      {
+        id: 'prk_2',
+        type: 'promes',
+        classId: class7AId,
+        className: 'Kelas 7A',
+        subject: 'IPA',
+        semester: 'Ganjil',
+        academicYear: '2026/2027',
+        babOrKompetensi: 'Bab 2 · Klasifikasi Makhluk Hidup',
+        topic: 'Ciri-ciri Makhluk Hidup & Kunci Determinasi',
+        alokasiJam: 6,
+        targetBulan: new Date().getMonth(),
+        targetMinggu: 2,
+        tujuanPembelajaran:
+          'Santri mampu mengklasifikasikan makhluk hidup di lingkungan pesantren menggunakan kunci determinasi sederhana.',
+        langkahKegiatan: 'Observasi tanaman kebun pesantren, pengelompokan ciri morfologi, presentasi kelompok.',
+        asesmen: 'Laporan pengamatan lapangan & kuis klasifikasi.',
+        mediaSumber: 'Lingkungan kebun Pesantren Trubus Iman, lup/kaca pembesar, buku IPA.',
+        profilPelajar: 'Berakhlak kepada Alam, Mandiri, Kreatif.',
+        updatedAt: nowIso,
+      },
+      {
+        id: 'prk_3',
+        type: 'prota',
+        classId: class7AId,
+        className: 'Kelas 7A',
+        subject: 'IPA',
+        semester: 'Ganjil',
+        academicYear: '2026/2027',
+        babOrKompetensi: 'Bab 3 · Zat, Wujud, dan Perubahannya',
+        topic: 'Perubahan Fisika, Kimia & Kerapatan Zat',
+        alokasiJam: 8,
+        targetBulan: new Date().getMonth(),
+        targetMinggu: 3,
+        tujuanPembelajaran:
+          'Santri mampu membedakan perubahan fisika dan kimia serta menghitung massa jenis zat melalui percobaan sederhana.',
+        langkahKegiatan: 'Eksperimen wujud zat, perhitungan massa jenis benda, diskusi aplikasi sehari-hari.',
+        asesmen: 'Unjuk kerja praktikum & Penilaian Harian Bab 3.',
+        mediaSumber: 'Gelas ukur, timbangan digital, modul praktikum IPA.',
+        profilPelajar: 'Bernalar Kritis, Mandiri.',
+        updatedAt: nowIso,
+      },
+    ],
+    academicCalendar: [
+      {
+        id: 'cal_1',
+        title: 'Libur Maulid Nabi Muhammad SAW',
+        startDate: `${new Date().getFullYear()}-09-16`,
+        endDate: `${new Date().getFullYear()}-09-16`,
+        category: 'libur_nasional',
+        skipInTerusan: true,
+        notes: 'Hari libur nasional peringatan Maulid Nabi SAW (KBM diliburkan).',
+      },
+      {
+        id: 'cal_2',
+        title: 'Pekan Penilaian Akhir Semester (PAS) Ganjil',
+        startDate: `${new Date().getFullYear()}-12-07`,
+        endDate: `${new Date().getFullYear()}-12-12`,
+        category: 'ujian',
+        skipInTerusan: false,
+        notes: 'Pelaksanaan ujian tertulis dan praktik semester ganjil Pesantren Trubus Iman.',
+      },
+      {
+        id: 'cal_3',
+        title: 'Libur Semester Ganjil & Pulang Pondok',
+        startDate: `${new Date().getFullYear()}-12-21`,
+        endDate: `${new Date().getFullYear()}-12-31`,
+        category: 'libur_pesantren',
+        skipInTerusan: true,
+        notes: 'Libur akhir semester ganjil santri Pondok Pesantren Trubus Iman.',
+      },
+    ],
+    counselingRecords: [
+      {
+        id: 'cns_1',
+        date: today,
+        studentId: 'stu_1',
+        studentName: 'Aisyah Putri Rahmawati',
+        classId: class7AId,
+        className: 'Kelas 7A',
+        category: 'prestasi',
+        title: 'Juara 1 Praktikum & Ketelitian Pengukuran Sains',
+        description: 'Menyelesaikan lembar kerja praktikum jangka sorong paling cepat dan akurat serta membantu teman satu kelompok.',
+        followUp: 'Diberikan apresiasi di kelas dan direkomendasikan mengikuti tim KIR Pesantren.',
+        points: 15,
+        parentPhone: '081234567890',
+        createdAt: nowIso,
+      },
+      {
+        id: 'cns_2',
+        date: today,
+        studentId: 'stu_8',
+        studentName: 'Hafiz Maulana',
+        classId: class7AId,
+        className: 'Kelas 7A',
+        category: 'tahfidz',
+        title: 'Setoran Lancar Juz 30 & Adab Majelis Ilmu',
+        description: 'Menyetorkan hafalan tepat waktu sebelum KBM dimulai dan menjaga ketertiban kelas.',
+        followUp: 'Lanjutkan target hafalan pekan depan.',
+        points: 10,
+        parentPhone: '081298765432',
+        createdAt: nowIso,
+      },
+    ],
     nonClassTypes: [...DEFAULT_NON_CLASS_TYPES],
     extracurriculars: [
       {

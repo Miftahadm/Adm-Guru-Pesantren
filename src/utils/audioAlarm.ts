@@ -89,6 +89,78 @@ export function stopSpeech(): void {
   }
 }
 
+/**
+ * Plays a gentle two-note audio chime when transitioning between tutorial chapters.
+ */
+export function playGuideTransitionTone(volume: number = 0.5): void {
+  try {
+    const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+    if (!AudioCtx) return;
+    const ctx = new AudioCtx();
+    const now = ctx.currentTime;
+    const notes = [587.33, 880.0]; // D5 -> A5 gentle chime
+    notes.forEach((freq, idx) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(freq, now + idx * 0.11);
+      gain.gain.setValueAtTime(0.0001, now + idx * 0.11);
+      gain.gain.exponentialRampToValueAtTime(Math.max(0.03, volume * 0.15), now + idx * 0.11 + 0.03);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.11 + 0.35);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now + idx * 0.11);
+      osc.stop(now + idx * 0.11 + 0.38);
+    });
+  } catch {
+    // Ignore if blocked before user gesture
+  }
+}
+
+/**
+ * Speaks Indonesian narration with completion callback for audio-visual guide playback.
+ */
+export function speakIndonesianWithCallback(
+  text: string,
+  options?: {
+    volume?: number;
+    rate?: number;
+    onEnd?: () => void;
+    onError?: () => void;
+  }
+): boolean {
+  if (typeof window === 'undefined' || !('speechSynthesis' in window)) {
+    return false;
+  }
+  try {
+    window.speechSynthesis.cancel();
+    const utterance = new SpeechSynthesisUtterance(text);
+    utterance.lang = 'id-ID';
+    utterance.volume = Math.min(1, Math.max(0.1, options?.volume ?? 0.95));
+    utterance.rate = Math.min(1.35, Math.max(0.75, options?.rate ?? 1.0));
+
+    const voices = window.speechSynthesis.getVoices();
+    const idVoice =
+      voices.find((v) => v.lang.toLowerCase().startsWith('id')) ||
+      voices.find((v) => v.lang.toLowerCase().includes('ms'));
+    if (idVoice) {
+      utterance.voice = idVoice;
+    }
+
+    if (options?.onEnd) {
+      utterance.onend = () => options.onEnd?.();
+    }
+    if (options?.onError) {
+      utterance.onerror = () => options.onError?.();
+    }
+
+    window.speechSynthesis.speak(utterance);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 export async function requestNotificationPermission(): Promise<'granted' | 'denied' | 'default'> {
   if (typeof window === 'undefined' || !('Notification' in window)) return 'denied';
   try {

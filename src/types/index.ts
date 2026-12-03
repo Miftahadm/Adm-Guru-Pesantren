@@ -15,13 +15,17 @@ export type NavTab =
   | 'more'
   | 'journal'
   | 'labu'
+  | 'perangkat'
+  | 'kalender'
+  | 'konseling'
   | 'students'
   | 'extracurricular'
   | 'reminders'
   | 'reports'
   | 'backup'
   | 'admin'
-  | 'versions';
+  | 'versions'
+  | 'guide';
 
 export interface TeacherProfile {
   fullName: string;
@@ -31,6 +35,7 @@ export interface TeacherProfile {
   schoolName: string;
   academicYear: string;
   semester: 'Ganjil' | 'Genap';
+  photoDataUrl?: string | null; // Gambar / foto data diri guru
   onboardingCompleted: boolean;
   alarmSoundEnabled: boolean;
   alarmVolume: number; // 0 to 1
@@ -99,6 +104,7 @@ export interface GradeSheet {
   taskScores: Record<string, Record<string, number | null>>; // studentId -> columnId -> score
   dailyScores: Record<string, Record<string, number | null>>; // studentId -> columnId -> score
   examScores: Record<string, { uts: number | null; uas: number | null }>; // studentId -> UTS/UAS
+  kkm?: number; // Kriteria Ketuntasan Minimal (default 75)
   updatedAt: string;
 }
 
@@ -279,6 +285,10 @@ export interface ReportPageSettings {
   includeSignature: boolean;
   includePengawas: boolean;
   fontSize: 'compact' | 'normal';
+  guruSignatureDataUrl?: string | null;
+  kepalaSignatureDataUrl?: string | null;
+  pengawasSignatureDataUrl?: string | null;
+  stempelDataUrl?: string | null;
 }
 
 export interface LabuEntry {
@@ -311,6 +321,62 @@ export interface LabuMonthlyExtra {
   tugasTambahanAutoSynced?: boolean;
 }
 
+export type PerangkatAjarType = 'prota' | 'promes' | 'modul';
+
+export interface PerangkatAjarItem {
+  id: string;
+  type: PerangkatAjarType;
+  classId?: string;
+  className: string;
+  subject: string;
+  semester: 'Ganjil' | 'Genap';
+  academicYear: string;
+  babOrKompetensi: string;
+  topic: string; // Materi Pokok (terhubung otomatis ke pilihan materi Jurnal Mengajar)
+  alokasiJam: number; // JP
+  alokasiJp?: number; // Alias JP
+  pekanKe?: string; // Pekan / Bulan pelaksanaan
+  targetBulan?: number; // 0 = Januari ... 11 = Desember (untuk Promes)
+  targetMinggu?: number; // Minggu ke 1..5 (untuk Promes)
+  tujuanPembelajaran: string;
+  langkahKegiatan: string;
+  asesmen: string;
+  mediaSumber?: string;
+  profilPelajar: string;
+  updatedAt: string;
+}
+
+export type AcademicEventCategory = 'libur_nasional' | 'libur_pesantren' | 'ujian' | 'agenda';
+
+export interface AcademicCalendarEvent {
+  id: string;
+  title: string;
+  startDate: string; // "YYYY-MM-DD"
+  endDate: string; // "YYYY-MM-DD"
+  category: AcademicEventCategory;
+  skipInTerusan: boolean; // Jika true, Terusan Otomatis Jurnal melewati tanggal ini
+  notes: string;
+  createdAt?: string;
+}
+
+export type CounselingCategory = 'adab' | 'prestasi' | 'tahfidz' | 'pelanggaran' | 'pembinaan';
+
+export interface StudentCounselingRecord {
+  id: string;
+  date: string; // "YYYY-MM-DD"
+  studentId: string;
+  studentName: string;
+  classId: string;
+  className: string;
+  category: CounselingCategory;
+  title: string;
+  description: string;
+  followUp: string;
+  points: number; // +poin prestasi/tahfidz/adab atau -poin pelanggaran
+  parentPhone?: string;
+  createdAt: string;
+}
+
 export interface AppDatabase {
   schemaVersion: number;
   installedAppVersion: string;
@@ -327,6 +393,9 @@ export interface AppDatabase {
   labuEntries?: LabuEntry[];
   labuMonthlyExtras?: Record<string, LabuMonthlyExtra>;
   labuSettings?: ReportPageSettings;
+  perangkatAjar?: PerangkatAjarItem[];
+  academicCalendar?: AcademicCalendarEvent[];
+  counselingRecords?: StudentCounselingRecord[];
   nonClassTypes: string[]; // Customizable list of non-class activity types (editable/addable/deletable)
   extracurriculars: ExtracurricularProgram[];
   reminders: ReminderNote[];
@@ -344,3 +413,4 @@ export interface ExportOptions {
   orientation: PageOrientation;
   includeSignature?: boolean;
 }
+

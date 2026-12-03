@@ -12,6 +12,7 @@
  */
 
 import {
+  AcademicCalendarEvent,
   AdminBranding,
   AppDatabase,
   AttendanceRecord,
@@ -23,10 +24,12 @@ import {
   JournalReportMeta,
   LabuEntry,
   LabuMonthlyExtra,
+  PerangkatAjarItem,
   ReminderNote,
   ReportPageSettings,
   ScheduleItem,
   Student,
+  StudentCounselingRecord,
   TeacherProfile,
   VersionRecord,
 } from '../types';
@@ -56,6 +59,9 @@ export interface RemoteCentralManifest {
   labuEntries?: LabuEntry[];
   labuMonthlyExtras?: Record<string, LabuMonthlyExtra>;
   labuSettings?: Partial<ReportPageSettings>;
+  perangkatAjar?: PerangkatAjarItem[];
+  academicCalendar?: AcademicCalendarEvent[];
+  counselingRecords?: StudentCounselingRecord[];
   nonClassTypes?: string[];
   extracurriculars?: ExtracurricularProgram[];
   reminders?: ReminderNote[];
@@ -178,6 +184,7 @@ function mergeRemotePayloadIntoDatabase(
     prev.profile.nickName === 'Bu Sari';
   const nextProfile: TeacherProfile = {
     ...prev.profile,
+    photoDataUrl: prev.profile.photoDataUrl || payload.profile?.photoDataUrl || null,
     ...(payload.profile && isDefaultPlaceholder
       ? {
           fullName: payload.profile.fullName || prev.profile.fullName,
@@ -424,6 +431,40 @@ function mergeRemotePayloadIntoDatabase(
     featuresSyncedCount++;
   }
 
+  // 10b. Perangkat Ajar, Kalender Akademik & Buku Konseling Santri
+  const mergedPerangkatAjar = [...(prev.perangkatAjar || [])];
+  if (Array.isArray(payload.perangkatAjar)) {
+    for (const remotePa of payload.perangkatAjar) {
+      if (!remotePa?.id) continue;
+      if (!mergedPerangkatAjar.some((p) => p.id === remotePa.id)) {
+        mergedPerangkatAjar.push(remotePa);
+      }
+    }
+    featuresSyncedCount++;
+  }
+
+  const mergedAcademicCalendar = [...(prev.academicCalendar || [])];
+  if (Array.isArray(payload.academicCalendar)) {
+    for (const remoteCal of payload.academicCalendar) {
+      if (!remoteCal?.id) continue;
+      if (!mergedAcademicCalendar.some((c) => c.id === remoteCal.id)) {
+        mergedAcademicCalendar.push(remoteCal);
+      }
+    }
+    featuresSyncedCount++;
+  }
+
+  const mergedCounselingRecords = [...(prev.counselingRecords || [])];
+  if (Array.isArray(payload.counselingRecords)) {
+    for (const remoteCns of payload.counselingRecords) {
+      if (!remoteCns?.id) continue;
+      if (!mergedCounselingRecords.some((c) => c.id === remoteCns.id)) {
+        mergedCounselingRecords.push(remoteCns);
+      }
+    }
+    featuresSyncedCount++;
+  }
+
   // 11. Merge Non-Class Activity Types (union)
   const typeSet = new Set(prev.nonClassTypes);
   if (Array.isArray(payload.nonClassTypes)) {
@@ -524,6 +565,9 @@ function mergeRemotePayloadIntoDatabase(
     labuEntries: syncedLabu.labuEntries,
     labuMonthlyExtras: syncedLabu.labuMonthlyExtras,
     labuSettings: nextLabuSettings,
+    perangkatAjar: mergedPerangkatAjar,
+    academicCalendar: mergedAcademicCalendar,
+    counselingRecords: mergedCounselingRecords,
     nonClassTypes: Array.from(typeSet),
     extracurriculars: mergedExtracurriculars,
     reminders: mergedReminders,
@@ -720,6 +764,7 @@ export function downloadCentralSyncJson(db: AppDatabase): void {
       schoolName: db.profile.schoolName,
       academicYear: db.profile.academicYear,
       semester: db.profile.semester,
+      photoDataUrl: db.profile.photoDataUrl || null,
     },
     branding: {
       foundationName: db.branding.foundationName,
@@ -736,6 +781,9 @@ export function downloadCentralSyncJson(db: AppDatabase): void {
     journalReportMeta: db.journalReportMeta,
     labuEntries: db.labuEntries,
     labuMonthlyExtras: db.labuMonthlyExtras,
+    perangkatAjar: db.perangkatAjar,
+    academicCalendar: db.academicCalendar,
+    counselingRecords: db.counselingRecords,
     nonClassTypes: db.nonClassTypes,
     extracurriculars: db.extracurriculars,
     reminders: db.reminders,

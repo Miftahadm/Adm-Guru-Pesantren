@@ -28,6 +28,10 @@ import {
   exportLabuPDF,
   makeLabuMonthKey,
 } from '../utils/labuUtils';
+import {
+  exportFullPortfolioBundleExcel,
+  exportFullPortfolioBundlePDF,
+} from '../utils/portfolioBundle';
 import { createDefaultReportSettings } from '../data/defaultData';
 import { BrandLogo } from '../components/BrandLogo';
 
@@ -60,6 +64,9 @@ export const ReportsPage: React.FC<ReportsPageProps> = ({ db }) => {
   const [endDate, setEndDate] = useState(todayISO);
   const [paperSize, setPaperSize] = useState<PaperSize>('a4');
   const [orientation, setOrientation] = useState<PageOrientation>('portrait');
+  const [bundleMonthIndex, setBundleMonthIndex] = useState<number>(9); // Oktober default
+  const [bundleYear, setBundleYear] = useState<number>(2026);
+  const [bundleFeedback, setBundleFeedback] = useState<string | null>(null);
 
   const activeClass = db.classes.find((c) => c.id === selectedClassId) || db.classes[0];
   const classStudents = db.students
@@ -293,8 +300,87 @@ export const ReportsPage: React.FC<ReportsPageProps> = ({ db }) => {
           Rekap &amp; Unduh Dokumen Resmi
         </h1>
         <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
-          Ekspor seluruh data aplikasi dalam format resmi PDF (Kop Surat + Tanda Tangan) &amp; Excel Pesantren Trubus Iman
+          Ekspor seluruh data aplikasi dalam format resmi PDF (Kop Surat + TTD Digital) &amp; Excel Pesantren Trubus Iman
         </p>
+      </div>
+
+      {/* 1-Click Complete Portfolio Bundle Banner */}
+      <div className="rounded-3xl bg-gradient-to-br from-emerald-950 via-emerald-900 to-emerald-950 text-white p-5 sm:p-6 shadow-md border border-emerald-800/80 space-y-4">
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div className="space-y-1.5 max-w-2xl">
+            <div className="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-md bg-amber-400/20 border border-amber-300/40 text-amber-200 text-[11px] font-bold">
+              FITUR UNGGULAN · SIAP SUPERVISI PENGAWAS &amp; AKREDITASI
+            </div>
+            <h2 className="text-base sm:text-lg font-extrabold text-white">
+              Cetak Bundel Portofolio Administrasi Guru Lengkap (1-Klik)
+            </h2>
+            <p className="text-xs text-emerald-100/90 leading-relaxed">
+              Menggabungkan otomatis <strong>8 Dokumen Resmi</strong> sekaligus: (1) Sampul &amp; Foto Profil Identitas Guru, (2) Jadwal Mengajar, (3) Perangkat Ajar Prota/Promes/RPP, (4) Kalender Akademik, (5) Rekap Absensi Santri, (6) Daftar Nilai &amp; Analisis KKM, (7) Jurnal Mengajar Bulanan, serta (8) Labu &amp; Buku Konseling Santri.
+            </p>
+          </div>
+
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 shrink-0">
+            <div className="flex items-center gap-1.5 bg-emerald-950/70 border border-emerald-700 rounded-xl p-1.5">
+              <select
+                value={bundleMonthIndex}
+                onChange={(e) => setBundleMonthIndex(Number(e.target.value))}
+                className="min-h-[36px] rounded-lg bg-emerald-900 text-white px-2.5 text-xs font-bold border border-emerald-700"
+              >
+                {BULAN_INDONESIA.map((m, idx) => (
+                  <option key={m} value={idx}>
+                    {m}
+                  </option>
+                ))}
+              </select>
+              <input
+                type="number"
+                min={2024}
+                max={2035}
+                value={bundleYear}
+                onChange={(e) => setBundleYear(Number(e.target.value) || 2026)}
+                className="w-20 min-h-[36px] rounded-lg bg-emerald-900 text-white px-2 text-xs font-mono font-bold text-center border border-emerald-700"
+              />
+            </div>
+
+            <button
+              type="button"
+              onClick={() => {
+                const fname = exportFullPortfolioBundlePDF({
+                  db,
+                  year: bundleYear,
+                  monthIndex: bundleMonthIndex,
+                });
+                setBundleFeedback(`Bundel Portofolio PDF Lengkap (${fname}) berhasil diunduh.`);
+              }}
+              className="min-h-[44px] px-4 rounded-xl bg-amber-400 hover:bg-amber-300 text-emerald-950 text-xs font-extrabold inline-flex items-center justify-center gap-1.5 shadow-sm transition-colors"
+            >
+              <FileText className="w-4 h-4" />
+              Unduh Bundel PDF Lengkap
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                const fname = exportFullPortfolioBundleExcel({
+                  db,
+                  year: bundleYear,
+                  monthIndex: bundleMonthIndex,
+                });
+                setBundleFeedback(`Bundel Portofolio Excel 8-Sheet (${fname}) berhasil diunduh.`);
+              }}
+              className="min-h-[44px] px-4 rounded-xl bg-white/15 hover:bg-white/25 border border-white/25 text-white text-xs font-bold inline-flex items-center justify-center gap-1.5 transition-colors"
+            >
+              <FileSpreadsheet className="w-4 h-4" />
+              Bundel Excel (8 Sheet)
+            </button>
+          </div>
+        </div>
+
+        {bundleFeedback && (
+          <div className="rounded-xl bg-emerald-800/80 border border-emerald-600 px-3.5 py-2 text-xs text-emerald-100 font-medium">
+            {bundleFeedback}
+          </div>
+        )}
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">

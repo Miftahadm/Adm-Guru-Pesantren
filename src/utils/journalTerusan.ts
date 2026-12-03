@@ -10,6 +10,7 @@ import * as XLSX from 'xlsx';
 import jsPDF from 'jspdf';
 import autoTable from 'jspdf-autotable';
 import {
+  AcademicCalendarEvent,
   AdminBranding,
   AttendanceRecord,
   ClassRoom,
@@ -729,12 +730,15 @@ export interface GenerateTerusanParams {
   excludedDatesISO: string[]; // Holidays / tanggal merah to skip
   existingJournals: JournalEntry[];
   overwriteTargetMonths: boolean;
+  academicCalendar?: AcademicCalendarEvent[];
+  skipAcademicHolidays?: boolean;
 }
 
 export interface GenerateTerusanResult {
   mergedJournals: JournalEntry[];
   createdEntries: JournalEntry[];
   targetMonthsSummary: Array<{ year: number; monthIndex: number; label: string; daysCount: number; entriesCount: number }>;
+  skippedHolidaysCount: number;
 }
 
 /**
@@ -750,9 +754,18 @@ export function generateTerusanForMonths(params: GenerateTerusanParams): Generat
     excludedDatesISO,
     existingJournals,
     overwriteTargetMonths,
+    academicCalendar = [],
+    skipAcademicHolidays = true,
   } = params;
 
   const excludedSet = new Set(excludedDatesISO.map((d) => d.trim()).filter(Boolean));
+  const activeHolidayRanges =
+    skipAcademicHolidays
+      ? academicCalendar.filter((ev) => ev.skipInTerusan && ev.startDate && ev.endDate)
+      : [];
+  const isAcademicHoliday = (dateIso: string): boolean =>
+    activeHolidayRanges.some((ev) => dateIso >= ev.startDate && dateIso <= ev.endDate);
+
   const targetPrefixes: string[] = [];
   const targetMonths: Array<{ year: number; monthIndex: number }> = [];
 
@@ -782,6 +795,7 @@ export function generateTerusanForMonths(params: GenerateTerusanParams): Generat
   const nowIso = new Date().toISOString();
   const createdEntries: JournalEntry[] = [];
   const targetMonthsSummary: GenerateTerusanResult['targetMonthsSummary'] = [];
+  let skippedHolidaysCount = 0;
 
   for (const { year, monthIndex } of targetMonths) {
     const daysInMonth = new Date(year, monthIndex + 1, 0).getDate();
@@ -791,7 +805,14 @@ export function generateTerusanForMonths(params: GenerateTerusanParams): Generat
 
     for (let day = 1; day <= daysInMonth; day++) {
       const dateIso = `${year}-${String(monthIndex + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
-      if (excludedSet.has(dateIso)) continue;
+      if (excludedSet.has(dateIso)) {
+        skippedHolidaysCount++;
+        continue;
+      }
+      if (isAcademicHoliday(dateIso)) {
+        skippedHolidaysCount++;
+        continue;
+      }
 
       const dow = getDayOfWeekISO(dateIso);
       const activeForDow = patterns.filter((p) => p.dayOfWeek === dow && p.frequency !== 'disabled');
@@ -861,6 +882,7 @@ export function generateTerusanForMonths(params: GenerateTerusanParams): Generat
     mergedJournals,
     createdEntries,
     targetMonthsSummary,
+    skippedHolidaysCount,
   };
 }
 
@@ -1255,6 +1277,84 @@ export async function readKopImageFile(file: File, maxWidth = 1400): Promise<str
   });
 }
 
+/**
+ * Reads and resizes a signature or transparent stamp image file into a PNG DataURL
+ * preserving alpha transparency for clean overlay on PDF signature blocks.
+ */
+export function readSignatureImageFile(file: File, maxWidth = 420): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onerror = () => reject(new Error('Gagal membaca file tanda tangan/stempel.'));
+    reader.onload = () => {
+      const result = String(reader.result || '');
+      const img = new Image();
+      img.onload = () => {
+        const scale = Math.min(1, maxWidth / Math.max(1, img.width));
+        const w = Math.max(1, Math.round(img.width * scale));
+        const h = Math.max(1, Math.round(img.height * scale));
+        const canvas = document.createElement('canvas');
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext('2d');
+        if (!ctx) {
+          resolve(result);
+          return;
+        }
+        ctx.clearRect(0, 0, w, h);
+        ctx.drawImage(img, 0, 0, w, h);
+        resolve(canvas.toDataURL('image/png'));
+      };
+      img.onerror = () => resolve(result);
+      img.src = result;
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+/**
+ * Renders digital signatures (Guru, Kepala Madrasah, Pengawas) and Madrasah stamp onto a jsPDF signature block.
+ */
+export function renderPdfSignatureImages(params: {
+  doc: jsPDF;
+  settings: ReportPageSettings;
+  signY: number;
+  kepalaX: number;
+  pengawasX?: number;
+  guruX: number;
+  hasPengawas: boolean;
+}): void {
+  const { doc, settings, signY, kepalaX, pengawasX, guruX, hasPengawas } = params;
+  const drawSig = (dataUrl: string | null | undefined, x: number, y: number, maxW = 32, maxH = 14) => {
+    if (!dataUrl || !dataUrl.startsWith('data:image/')) return;
+    try {
+      const props = doc.getImageProperties(dataUrl);
+      const ratio = props.width > 0 && props.height > 0 ? props.width / props.height : 2.2;
+      let h = maxH;
+      let w = h * ratio;
+      if (w > maxW) {
+        w = maxW;
+        h = w / ratio;
+      }
+      const fmt = dataUrl.includes('image/png') ? 'PNG' : 'JPEG';
+      doc.addImage(dataUrl, fmt, x, y, w, h);
+    } catch {
+      // Ignore corrupt image data
+    }
+  };
+
+  // Draw signatures between title line (signY + 8) and name line (signY + 24)
+  drawSig(settings.kepalaSignatureDataUrl, kepalaX + 2, signY + 8.5, 34, 13.5);
+  if (hasPengawas && typeof pengawasX === 'number') {
+    drawSig(settings.pengawasSignatureDataUrl, pengawasX + 2, signY + 8.5, 34, 13.5);
+  }
+  drawSig(settings.guruSignatureDataUrl, guruX + 2, signY + 8.5, 34, 13.5);
+
+  // Draw institutional stamp overlapping slightly to the left of Kepala Madrasah signature
+  if (settings.stempelDataUrl && settings.stempelDataUrl.startsWith('data:image/')) {
+    drawSig(settings.stempelDataUrl, Math.max(6, kepalaX - 6), signY + 6, 22, 18);
+  }
+}
+
 let cachedFallbackLogoUrl: string | null = null;
 if (typeof window !== 'undefined') {
   fetch('/logo-trubus-iman.png')
@@ -1605,6 +1705,16 @@ export function exportTerusanLaporanPDF(params: {
       doc.text('Pengawas Madrasah,', col2SignX, signY + 8);
     }
     doc.text('Guru Mata Pelajaran,', col3X, signY + 8);
+
+    renderPdfSignatureImages({
+      doc,
+      settings: effSettings,
+      signY,
+      kepalaX: col1X,
+      pengawasX: hasPengawas ? col2SignX : undefined,
+      guruX: col3X,
+      hasPengawas,
+    });
 
     doc.setFont('helvetica', 'bold');
     doc.text(meta.kepalaMadrasah || '', col1X, signY + 24);

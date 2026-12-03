@@ -26,6 +26,7 @@ import {
   exportTerusanLaporanExcel,
   exportTerusanLaporanPDF,
   readKopImageFile,
+  readSignatureImageFile,
 } from '../utils/journalTerusan';
 import {
   HARI_LABU,
@@ -139,6 +140,30 @@ export const ReportFormatSettingsModal: React.FC<ReportFormatSettingsModalProps>
       setFeedback('Gambar Kop Surat berhasil diimpor dan otomatis diaktifkan.');
     } catch (err) {
       setKopError(err instanceof Error ? err.message : 'Gagal membaca file gambar kop.');
+    } finally {
+      e.target.value = '';
+    }
+  };
+
+  const handleSignatureUpload = async (
+    field: 'guruSignatureDataUrl' | 'kepalaSignatureDataUrl' | 'pengawasSignatureDataUrl' | 'stempelDataUrl',
+    label: string,
+    e: React.ChangeEvent<HTMLInputElement>
+  ) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setKopError(null);
+    try {
+      const dataUrl = await readSignatureImageFile(file);
+      const updated: ReportPageSettings = {
+        ...form,
+        [field]: dataUrl,
+      };
+      setForm(updated);
+      onSaveSettings(updated);
+      setFeedback(`${label} berhasil diunggah dan siap dicetak pada PDF.`);
+    } catch (err) {
+      setKopError(err instanceof Error ? err.message : `Gagal membaca gambar ${label}.`);
     } finally {
       e.target.value = '';
     }
@@ -421,6 +446,99 @@ export const ReportFormatSettingsModal: React.FC<ReportFormatSettingsModalProps>
                       ))}
                     </div>
                   )}
+                </div>
+
+                {/* Section 3: Digital Signatures & Stamp */}
+                <div className="rounded-2xl border border-slate-200 p-4 space-y-3.5">
+                  <div>
+                    <h4 className="text-sm font-bold text-slate-900">
+                      3. Tanda Tangan Digital &amp; Stempel Transparan (PNG/JPG)
+                    </h4>
+                    <p className="text-xs text-slate-500 mt-0.5">
+                      Unggah tanda tangan transparan (.png) dan stempel madrasah agar dokumen PDF siap kirim tanpa perlu cetak fisik.
+                    </p>
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    {(
+                      [
+                        {
+                          field: 'guruSignatureDataUrl' as const,
+                          label: 'TTD Guru Mapel',
+                          sub: meta.namaGuru,
+                        },
+                        {
+                          field: 'kepalaSignatureDataUrl' as const,
+                          label: 'TTD Kepala Madrasah',
+                          sub: meta.kepalaMadrasah,
+                        },
+                        {
+                          field: 'pengawasSignatureDataUrl' as const,
+                          label: 'TTD Pengawas Madrasah',
+                          sub: meta.pengawasMadrasah || 'Opsional',
+                        },
+                        {
+                          field: 'stempelDataUrl' as const,
+                          label: 'Stempel Madrasah',
+                          sub: 'Tercetak di sisi Kepala Madrasah',
+                        },
+                      ] as const
+                    ).map((slot) => {
+                      const val = form[slot.field];
+                      return (
+                        <div
+                          key={slot.field}
+                          className="rounded-xl border border-slate-200 bg-slate-50/70 p-3 flex flex-col justify-between gap-2"
+                        >
+                          <div className="flex items-start justify-between gap-2">
+                            <div className="min-w-0">
+                              <p className="text-xs font-bold text-slate-800">{slot.label}</p>
+                              <p className="text-[11px] text-slate-500 truncate">{slot.sub}</p>
+                            </div>
+                            {val && (
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  const updated = { ...form, [slot.field]: null };
+                                  setForm(updated);
+                                  onSaveSettings(updated);
+                                }}
+                                className="p-1.5 rounded-lg text-rose-700 hover:bg-rose-100"
+                                title={`Hapus ${slot.label}`}
+                              >
+                                <Trash2 className="w-3.5 h-3.5" />
+                              </button>
+                            )}
+                          </div>
+
+                          {val ? (
+                            <div className="h-14 rounded-lg bg-white border border-slate-200 flex items-center justify-center p-1">
+                              <img
+                                src={val}
+                                alt={slot.label}
+                                className="max-h-12 max-w-full object-contain"
+                              />
+                            </div>
+                          ) : (
+                            <div className="h-14 rounded-lg border border-dashed border-slate-300 bg-white/60 flex items-center justify-center text-[11px] text-slate-400">
+                              Belum ada gambar
+                            </div>
+                          )}
+
+                          <label className="min-h-[34px] px-3 rounded-lg bg-white border border-slate-200 hover:bg-emerald-50 hover:border-emerald-300 text-slate-700 text-[11px] font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer transition-colors">
+                            <ImagePlus className="w-3.5 h-3.5 text-emerald-800" />
+                            <span>{val ? 'Ganti Gambar' : 'Unggah PNG/JPG'}</span>
+                            <input
+                              type="file"
+                              accept="image/png,image/jpeg,image/webp"
+                              onChange={(e) => handleSignatureUpload(slot.field, slot.label, e)}
+                              className="hidden"
+                            />
+                          </label>
+                        </div>
+                      );
+                    })}
+                  </div>
                 </div>
               </div>
 
@@ -843,10 +961,32 @@ export const ReportFormatSettingsModal: React.FC<ReportFormatSettingsModalProps>
                         form.includePengawas && meta.pengawasMadrasah ? 'grid-cols-3' : 'grid-cols-2'
                       }`}
                     >
-                      <div>
+                      <div className="relative">
                         <p>Mengetahui,</p>
                         <p>{form.includePengawas && meta.pengawasMadrasah ? 'Pengawas Madrasah,' : 'Kepala Madrasah,'}</p>
-                        <p className="mt-8 font-bold">
+                        <div className="h-12 flex items-center relative my-1">
+                          {!(form.includePengawas && meta.pengawasMadrasah) && form.stempelDataUrl && (
+                            <img
+                              src={form.stempelDataUrl}
+                              alt="Stempel"
+                              className="h-12 w-12 object-contain opacity-85 -ml-2 mr-1"
+                            />
+                          )}
+                          {(form.includePengawas && meta.pengawasMadrasah
+                            ? form.pengawasSignatureDataUrl
+                            : form.kepalaSignatureDataUrl) && (
+                            <img
+                              src={
+                                (form.includePengawas && meta.pengawasMadrasah
+                                  ? form.pengawasSignatureDataUrl
+                                  : form.kepalaSignatureDataUrl) || ''
+                              }
+                              alt="TTD"
+                              className="h-11 object-contain"
+                            />
+                          )}
+                        </div>
+                        <p className="font-bold">
                           {form.includePengawas && meta.pengawasMadrasah
                             ? meta.pengawasMadrasah
                             : meta.kepalaMadrasah}
@@ -859,10 +999,26 @@ export const ReportFormatSettingsModal: React.FC<ReportFormatSettingsModalProps>
                       </div>
 
                       {form.includePengawas && meta.pengawasMadrasah && (
-                        <div>
+                        <div className="relative">
                           <p>&nbsp;</p>
                           <p>Kepala Madrasah,</p>
-                          <p className="mt-8 font-bold">{meta.kepalaMadrasah}</p>
+                          <div className="h-12 flex items-center relative my-1">
+                            {form.stempelDataUrl && (
+                              <img
+                                src={form.stempelDataUrl}
+                                alt="Stempel"
+                                className="h-12 w-12 object-contain opacity-85 -ml-2 mr-1"
+                              />
+                            )}
+                            {form.kepalaSignatureDataUrl && (
+                              <img
+                                src={form.kepalaSignatureDataUrl}
+                                alt="TTD Kepala"
+                                className="h-11 object-contain"
+                              />
+                            )}
+                          </div>
+                          <p className="font-bold">{meta.kepalaMadrasah}</p>
                           <p className="text-[9px] text-slate-500">{meta.pegIdKepala}</p>
                         </div>
                       )}
@@ -872,7 +1028,16 @@ export const ReportFormatSettingsModal: React.FC<ReportFormatSettingsModalProps>
                           {meta.kotaTtd || 'Paser'}, {lastDay} {monthName} {previewYear}
                         </p>
                         <p>Guru Mata Pelajaran,</p>
-                        <p className="mt-8 font-bold">{meta.namaGuru}</p>
+                        <div className="h-12 flex items-center justify-end my-1">
+                          {form.guruSignatureDataUrl && (
+                            <img
+                              src={form.guruSignatureDataUrl}
+                              alt="TTD Guru"
+                              className="h-11 object-contain"
+                            />
+                          )}
+                        </div>
+                        <p className="font-bold">{meta.namaGuru}</p>
                         <p className="text-[9px] text-slate-500">{meta.pegIdGuru}</p>
                       </div>
                     </div>

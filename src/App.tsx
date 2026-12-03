@@ -25,6 +25,9 @@ import { AttendancePage } from './pages/AttendancePage';
 import { GradesPage } from './pages/GradesPage';
 import { JournalPage } from './pages/JournalPage';
 import { LabuPage } from './pages/LabuPage';
+import { PerangkatAjarPage } from './pages/PerangkatAjarPage';
+import { AcademicCalendarPage } from './pages/AcademicCalendarPage';
+import { CounselingPage } from './pages/CounselingPage';
 import { ExtracurricularPage } from './pages/ExtracurricularPage';
 import { RemindersPage } from './pages/RemindersPage';
 import { ReportsPage } from './pages/ReportsPage';
@@ -32,6 +35,7 @@ import { BackupPage } from './pages/BackupPage';
 import { AdminPanelPage } from './pages/AdminPanelPage';
 import { VersionHistoryPage } from './pages/VersionHistoryPage';
 import { MoreMenuPage } from './pages/MoreMenuPage';
+import { GuidePage } from './pages/GuidePage';
 
 export default function App() {
   const { db, loaded, upgradedFrom, updateDb, replaceDb, dismissUpgradeNotice } = useAppStore();
@@ -386,6 +390,18 @@ export default function App() {
           />
         )}
 
+        {activeTab === 'perangkat' && (
+          <PerangkatAjarPage db={db} onUpdate={updateDb} />
+        )}
+
+        {activeTab === 'kalender' && (
+          <AcademicCalendarPage db={db} onUpdate={updateDb} />
+        )}
+
+        {activeTab === 'konseling' && (
+          <CounselingPage db={db} onUpdate={updateDb} />
+        )}
+
         {activeTab === 'extracurricular' && (
           <ExtracurricularPage
             db={db}
@@ -425,6 +441,14 @@ export default function App() {
 
         {activeTab === 'versions' && (
           <VersionHistoryPage db={db} onOpenAdmin={() => setActiveTab('admin')} />
+        )}
+
+        {activeTab === 'guide' && (
+          <GuidePage
+            db={db}
+            onNavigate={setActiveTab}
+            onOpenProfile={() => setProfileModalOpen(true)}
+          />
         )}
 
         {activeTab === 'more' && (

@@ -959,17 +959,51 @@ export const JournalPage: React.FC<JournalPageProps> = ({
                   </div>
 
                   <div>
-                    <label className="block text-xs font-medium text-slate-600 mb-1.5">
-                      Materi Pembelajaran
-                    </label>
+                    <div className="flex items-center justify-between mb-1.5">
+                      <label className="block text-xs font-medium text-slate-600">
+                        Materi Pembelajaran (Tersinkron dengan Perangkat Ajar)
+                      </label>
+                      {(db.perangkatAjar || []).length > 0 && (
+                        <span className="text-[10px] font-semibold text-emerald-800">
+                          Klik topik RPP/Promes di bawah untuk isi otomatis
+                        </span>
+                      )}
+                    </div>
                     <input
                       type="text"
                       required
+                      list="perangkat-topic-suggestions"
                       value={material}
                       onChange={(e) => setMaterial(e.target.value)}
                       placeholder="Contoh: Makna Sila Pertama / Hukum Tajwid Mad"
                       className="w-full min-h-[44px] rounded-xl border border-slate-200 px-3.5 text-sm focus:border-emerald-700 focus:outline-none"
                     />
+                    <datalist id="perangkat-topic-suggestions">
+                      {(db.perangkatAjar || []).map((pa) => (
+                        <option key={pa.id} value={`${pa.babOrKompetensi} — ${pa.topic}`} />
+                      ))}
+                    </datalist>
+                    {(db.perangkatAjar || []).length > 0 && (
+                      <div className="mt-2 flex flex-wrap gap-1.5">
+                        {(db.perangkatAjar || []).slice(0, 5).map((pa) => (
+                          <button
+                            key={pa.id}
+                            type="button"
+                            onClick={() => {
+                              setMaterial(pa.topic);
+                              if (!activity.trim()) {
+                                setActivity(pa.langkahKegiatan || pa.tujuanPembelajaran);
+                              }
+                              if (pa.subject) setSubject(pa.subject);
+                            }}
+                            className="px-2.5 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-950 text-[11px] font-medium text-left truncate max-w-full"
+                            title={`${pa.babOrKompetensi}: ${pa.topic}`}
+                          >
+                            + {pa.topic}
+                          </button>
+                        ))}
+                      </div>
+                    )}
                   </div>
 
                   <div className="rounded-2xl bg-slate-50 border border-slate-200 p-3">

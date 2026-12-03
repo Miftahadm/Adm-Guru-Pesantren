@@ -29,6 +29,7 @@ import {
   jamKeToTimeRange,
   parseIndonesianMonthIndex,
   renderConfiguredPdfKop,
+  renderPdfSignatureImages,
 } from './journalTerusan';
 
 export const HARI_LABU: Record<DayOfWeek, string> = {
@@ -1716,6 +1717,16 @@ export function exportLabuPDF(params: {
       doc.text('Kepala Madrasah,', col1X, signY + 8);
     }
     doc.text('Guru Mata Pelajaran,', col3X, signY + 8);
+
+    renderPdfSignatureImages({
+      doc,
+      settings: effSettings,
+      signY,
+      kepalaX: hasPengawas ? col2SignX : col1X,
+      pengawasX: hasPengawas ? col1X : undefined,
+      guruX: col3X,
+      hasPengawas,
+    });
 
     doc.setFont('helvetica', 'bold');
     if (hasPengawas) {
