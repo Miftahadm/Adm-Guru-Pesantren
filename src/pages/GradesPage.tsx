@@ -1,8 +1,8 @@
 import React, { useMemo, useState } from 'react';
-import { Award, CheckCircle2, AlertTriangle, Plus, Printer, Trash2 } from 'lucide-react';
+import { Award, CheckCircle2, AlertTriangle, Plus, Printer, RefreshCw, Sparkles, Trash2 } from 'lucide-react';
 import jsPDF from 'jspdf';
 import autoTable from 'jspdf-autotable';
-import { AppDatabase, GradeSheet, Student } from '../types';
+import { AppDatabase, GradeSheet, RemedialEnrichmentRecord, Student } from '../types';
 import { createDefaultReportSettings, formatLocalDateISO } from '../data/defaultData';
 import { exportGradesOfficial } from '../utils/exportOfficial';
 import { ExportButtons } from '../components/ExportButtons';
@@ -15,9 +15,10 @@ import {
 interface GradesPageProps {
   db: AppDatabase;
   onUpdateGradeSheets: (next: GradeSheet[]) => void;
+  onUpdateRemedialRecords?: (next: RemedialEnrichmentRecord[]) => void;
 }
 
-type GradeTab = 'tugas' | 'harian' | 'ujian' | 'analisis';
+type GradeTab = 'tugas' | 'harian' | 'ujian' | 'analisis' | 'tindak_lanjut';
 
 function calcAvg(values: Array<number | null | undefined>): number | null {
   const valid = values.filter((v): v is number => typeof v === 'number' && !Number.isNaN(v));
@@ -46,7 +47,11 @@ function getPredikat(score: number | null, kkm: number): {
   return { grade: 'D', status: 'remedial', label: 'Perlu Remedial' };
 }
 
-export const GradesPage: React.FC<GradesPageProps> = ({ db, onUpdateGradeSheets }) => {
+export const GradesPage: React.FC<GradesPageProps> = ({
+  db,
+  onUpdateGradeSheets,
+  onUpdateRemedialRecords,
+}) => {
   const [selectedClassId, setSelectedClassId] = useState(db.classes[0]?.id || '');
   const activeClass = db.classes.find((c) => c.id === selectedClassId) || db.classes[0];
   const subjectOptions = activeClass?.subjects?.length ? activeClass.subjects : ['Umum'];
@@ -226,6 +231,259 @@ export const GradesPage: React.FC<GradesPageProps> = ({ db, onUpdateGradeSheets 
     const masteryPct = scored.length > 0 ? Math.round((tuntasCount / scored.length) * 100) : 0;
     return { classAvg, tuntasCount, remedialCount, pengayaanCount, masteryPct, scoredCount: scored.length };
   }, [studentAnalysisRows, kkm]);
+
+  const classRemedialRecords = useMemo(() => {
+    return (db.remedialRecords || []).filter(
+      (r) =>
+        r.classId === (activeClass?.id || '') &&
+        r.subject === selectedSubject &&
+        r.semester === semester &&
+        r.academicYear === academicYear
+    );
+  }, [db.remedialRecords, activeClass?.id, selectedSubject, semester, academicYear]);
+
+  const handleAutoPullRemedialFromKKM = () => {
+    if (!onUpdateRemedialRecords || !activeClass) return;
+    const today = formatLocalDateISO();
+    const nowIso = new Date().toISOString();
+    const existing = [...(db.remedialRecords || [])];
+
+    studentAnalysisRows.forEach((row) => {
+      if (row.finalAvg === null) return;
+      const isRemedial = row.finalAvg < kkm;
+      const isPengayaan = row.finalAvg >= 90;
+      if (!isRemedial && !isPengayaan) return;
+
+      const progType: 'Remedial' | 'Pengayaan' = isRemedial ? 'Remedial' : 'Pengayaan';
+      const alreadyIdx = existing.findIndex(
+        (r) =>
+          r.classId === activeClass.id &&
+          r.subject === selectedSubject &&
+          r.semester === semester &&
+          r.academicYear === academicYear &&
+          r.studentId === row.student.id &&
+          r.programType === progType
+      );
+
+      const initialRounded = Number(row.finalAvg.toFixed(1));
+      const record: RemedialEnrichmentRecord = {
+        id:
+          alreadyIdx >= 0
+            ? existing[alreadyIdx].id
+            : `rem_${Date.now()}_${row.student.id}_${progType}`,
+        date: alreadyIdx >= 0 ? existing[alreadyIdx].date : today,
+        classId: activeClass.id,
+        className: activeClass.name,
+        subject: selectedSubject,
+        semester,
+        academicYear,
+        programType: progType,
+        assessmentName:
+          alreadyIdx >= 0 ? existing[alreadyIdx].assessmentName : 'Evaluasi Nilai Akhir / PH',
+        studentId: row.student.id,
+        studentName: row.student.name,
+        kkm,
+        initialScore: initialRounded,
+        followUpMethod:
+          alreadyIdx >= 0
+            ? existing[alreadyIdx].followUpMethod
+            : isRemedial
+              ? 'Bimbingan Khusus Materi Belum Tuntas & Tes Ulang'
+              : 'Pendalaman Soal HOTS & Tutor Sebaya Kelompok',
+        finalScore:
+          alreadyIdx >= 0
+            ? existing[alreadyIdx].finalScore
+            : isRemedial
+              ? kkm
+              : Math.min(100, Math.round(initialRounded + 3)),
+        status: 'Tuntas',
+        notes:
+          alreadyIdx >= 0
+            ? existing[alreadyIdx].notes
+            : isRemedial
+              ? `Mencapai batas ketuntasan minimal (KKM ${kkm}) setelah bimbingan remedial.`
+              : 'Menyelesaikan pengayaan materi lanjutan dengan sangat baik.',
+        updatedAt: nowIso,
+      };
+
+      if (alreadyIdx >= 0) {
+        existing[alreadyIdx] = record;
+      } else {
+        existing.push(record);
+      }
+    });
+
+    onUpdateRemedialRecords(existing);
+  };
+
+  const handleAddManualRemedialRecord = (progType: 'Remedial' | 'Pengayaan') => {
+    if (!onUpdateRemedialRecords || !activeClass || classStudents.length === 0) return;
+    const stu = classStudents[0];
+    const today = formatLocalDateISO();
+    const newRec: RemedialEnrichmentRecord = {
+      id: `rem_${Date.now()}`,
+      date: today,
+      classId: activeClass.id,
+      className: activeClass.name,
+      subject: selectedSubject,
+      semester,
+      academicYear,
+      programType: progType,
+      assessmentName: 'Penilaian Harian (PH)',
+      studentId: stu.id,
+      studentName: stu.name,
+      kkm,
+      initialScore: progType === 'Remedial' ? Math.max(50, kkm - 10) : 92,
+      followUpMethod:
+        progType === 'Remedial'
+          ? 'Pembelajaran Ulang & Tes Remedial'
+          : 'Penugasan Analisis HOTS & Tutor Sebaya',
+      finalScore: progType === 'Remedial' ? kkm : 96,
+      status: 'Tuntas',
+      notes:
+        progType === 'Remedial'
+          ? 'Tuntas setelah pelaksanaan remedial.'
+          : 'Aktif dalam pengayaan.',
+      updatedAt: new Date().toISOString(),
+    };
+    onUpdateRemedialRecords([...(db.remedialRecords || []), newRec]);
+  };
+
+  const handleUpdateRemedialField = (
+    id: string,
+    patch: Partial<RemedialEnrichmentRecord>
+  ) => {
+    if (!onUpdateRemedialRecords) return;
+    onUpdateRemedialRecords(
+      (db.remedialRecords || []).map((r) =>
+        r.id === id ? { ...r, ...patch, updatedAt: new Date().toISOString() } : r
+      )
+    );
+  };
+
+  const handleDeleteRemedialRecord = (id: string) => {
+    if (!onUpdateRemedialRecords) return;
+    onUpdateRemedialRecords((db.remedialRecords || []).filter((r) => r.id !== id));
+  };
+
+  const handleExportRemedialPDF = () => {
+    const settings = db.journalSettings || createDefaultReportSettings('landscape');
+    const meta = buildEffectiveReportMeta(db.journalReportMeta, db.profile, db.branding);
+    const doc = new jsPDF({
+      orientation: 'landscape',
+      unit: 'mm',
+      format: settings.paperSize === 'f4' ? [330, 215] : 'a4',
+    });
+
+    const pageWidth = doc.internal.pageSize.getWidth();
+    const pageHeight = doc.internal.pageSize.getHeight();
+    const marginX = 12;
+    let y = renderConfiguredPdfKop({ doc, settings, branding: db.branding });
+
+    doc.setTextColor(15, 23, 42);
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(11);
+    doc.text(
+      'BERITA ACARA & JURNAL PELAKSANAAN PROGRAM REMEDIAL DAN PENGAYAAN',
+      pageWidth / 2,
+      y,
+      { align: 'center' }
+    );
+    y += 4.5;
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(8.5);
+    doc.text(
+      `Kelas: ${activeClass?.name || '-'}   |   Mata Pelajaran: ${selectedSubject}   |   KKM: ${kkm}   |   Semester: ${semester} (${academicYear})`,
+      pageWidth / 2,
+      y,
+      { align: 'center' }
+    );
+    y += 4;
+
+    autoTable(doc, {
+      startY: y,
+      margin: { left: marginX, right: marginX },
+      head: [
+        [
+          'No',
+          'Tanggal',
+          'Nama Santri',
+          'Program',
+          'Penilaian',
+          'KKM',
+          'Nilai Awal',
+          'Bentuk Pelaksanaan Tindak Lanjut',
+          'Nilai Akhir',
+          'Status',
+          'Keterangan',
+        ],
+      ],
+      body: classRemedialRecords.map((r, idx) => [
+        String(idx + 1),
+        r.date,
+        r.studentName,
+        r.programType,
+        r.assessmentName,
+        String(r.kkm),
+        String(r.initialScore),
+        r.followUpMethod,
+        String(r.finalScore),
+        r.status,
+        r.notes || '-',
+      ]),
+      theme: 'grid',
+      styles: {
+        fontSize: 8,
+        cellPadding: 2,
+        textColor: [15, 23, 42],
+        lineColor: [148, 163, 184],
+        lineWidth: 0.2,
+      },
+      headStyles: {
+        fillColor: [6, 95, 70],
+        textColor: [255, 255, 255],
+        fontStyle: 'bold',
+      },
+    });
+
+    const lastAutoTable = (doc as unknown as { lastAutoTable?: { finalY?: number } }).lastAutoTable;
+    let sigY = (lastAutoTable?.finalY ?? y + 30) + 8;
+    if (sigY + 35 > pageHeight - 10) {
+      doc.addPage();
+      sigY = 18;
+    }
+
+    const colLeftX = marginX + 6;
+    const colRightX = pageWidth - marginX - 65;
+    doc.setFontSize(8.5);
+    doc.text('Mengetahui,', colLeftX, sigY);
+    doc.text(`${meta.kotaTtd}, ${formatLocalDateISO()}`, colRightX, sigY);
+    sigY += 4;
+    doc.text('Kepala Madrasah,', colLeftX, sigY);
+    doc.text('Guru Mata Pelajaran,', colRightX, sigY);
+
+    renderPdfSignatureImages({
+      doc,
+      settings,
+      signY: sigY - 4,
+      kepalaX: colLeftX,
+      guruX: colRightX,
+      hasPengawas: false,
+    });
+
+    sigY += 18;
+    doc.setFont('helvetica', 'bold');
+    doc.text(meta.kepalaMadrasah, colLeftX, sigY);
+    doc.text(meta.namaGuru, colRightX, sigY);
+    sigY += 3.8;
+    doc.setFont('helvetica', 'normal');
+    doc.text(`NIP/NIY. ${meta.pegIdKepala}`, colLeftX, sigY);
+    doc.text(`NIP/NIY. ${meta.pegIdGuru}`, colRightX, sigY);
+
+    doc.save(
+      `Program_Remedial_Pengayaan_${activeClass?.name || 'Kelas'}_${selectedSubject}.pdf`
+    );
+  };
 
   /**
    * Generates an official 1-Page Kartu Rapor Bayangan Santri PDF combining all subjects,
@@ -591,6 +849,10 @@ export const GradesPage: React.FC<GradesPageProps> = ({ db, onUpdateGradeSheets 
             { id: 'harian' as GradeTab, label: 'Harian (PH)' },
             { id: 'ujian' as GradeTab, label: 'UTS & UAS' },
             { id: 'analisis' as GradeTab, label: 'Analisis KKM & Rapor Bayangan' },
+            {
+              id: 'tindak_lanjut' as GradeTab,
+              label: `Program Remedial & Pengayaan (${classRemedialRecords.length})`,
+            },
           ].map((t) => (
             <button
               key={t.id}
@@ -743,7 +1005,7 @@ export const GradesPage: React.FC<GradesPageProps> = ({ db, onUpdateGradeSheets 
               })}
             </tbody>
           </table>
-        ) : (
+        ) : tab === 'analisis' ? (
           <table className="w-full text-left border-collapse min-w-[680px]">
             <thead>
               <tr className="border-b border-slate-200 bg-slate-50/80 text-xs font-semibold text-slate-600">
@@ -809,6 +1071,223 @@ export const GradesPage: React.FC<GradesPageProps> = ({ db, onUpdateGradeSheets 
               ))}
             </tbody>
           </table>
+        ) : (
+          <div className="p-4 sm:p-5 space-y-4">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-200">
+              <div>
+                <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-900 text-[11px] font-bold mb-1">
+                  <Sparkles className="w-3 h-3" />
+                  <span>Bukti Fisik Tindak Lanjut Evaluasi KKM ({kkm})</span>
+                </div>
+                <h3 className="text-base font-bold text-slate-900">
+                  Berita Acara &amp; Jurnal Pelaksanaan Remedial dan Pengayaan
+                </h3>
+                <p className="text-xs text-slate-500">
+                  Tarik daftar santri di bawah KKM ({masterySummary.remedialCount} santri) dan
+                  kandidat pengayaan ({masterySummary.pengayaanCount} santri) secara otomatis
+                </p>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  onClick={handleAutoPullRemedialFromKKM}
+                  className="min-h-[38px] px-3.5 rounded-xl bg-emerald-800 hover:bg-emerald-900 text-white text-xs font-bold inline-flex items-center gap-1.5 shadow-xs"
+                >
+                  <RefreshCw className="w-3.5 h-3.5" />
+                  Tarik Otomatis dari Analisis KKM
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleAddManualRemedialRecord('Remedial')}
+                  className="min-h-[38px] px-3 rounded-xl bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-900 text-xs font-bold inline-flex items-center gap-1"
+                >
+                  <Plus className="w-3.5 h-3.5" />
+                  + Remedial
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleAddManualRemedialRecord('Pengayaan')}
+                  className="min-h-[38px] px-3 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-900 text-xs font-bold inline-flex items-center gap-1"
+                >
+                  <Plus className="w-3.5 h-3.5" />
+                  + Pengayaan
+                </button>
+                {classRemedialRecords.length > 0 && (
+                  <button
+                    type="button"
+                    onClick={handleExportRemedialPDF}
+                    className="min-h-[38px] px-3.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold inline-flex items-center gap-1.5"
+                  >
+                    <Printer className="w-3.5 h-3.5" />
+                    Cetak Berita Acara (PDF)
+                  </button>
+                )}
+              </div>
+            </div>
+
+            {classRemedialRecords.length === 0 ? (
+              <div className="py-8 text-center space-y-2 text-xs text-slate-500">
+                <p>
+                  Belum ada catatan pelaksanaan Remedial atau Pengayaan untuk{' '}
+                  <strong>{activeClass?.name}</strong> ({selectedSubject}).
+                </p>
+                <p>
+                  Klik tombol <strong>"Tarik Otomatis dari Analisis KKM"</strong> di atas untuk
+                  menyusun jurnal tindak lanjut secara instan.
+                </p>
+              </div>
+            ) : (
+              <div className="overflow-x-auto">
+                <table className="w-full text-left border-collapse min-w-[820px]">
+                  <thead>
+                    <tr className="border-b border-slate-200 bg-slate-50 text-xs font-bold text-slate-700">
+                      <th className="py-2.5 px-3">Tanggal</th>
+                      <th className="py-2.5 px-3">Nama Santri</th>
+                      <th className="py-2.5 px-3">Program</th>
+                      <th className="py-2.5 px-3">Penilaian</th>
+                      <th className="py-2.5 px-3 text-center">Nilai Awal</th>
+                      <th className="py-2.5 px-3">Bentuk Tindak Lanjut</th>
+                      <th className="py-2.5 px-3 text-center">Nilai Akhir</th>
+                      <th className="py-2.5 px-3 text-center">Status</th>
+                      <th className="py-2.5 px-3 text-right">Aksi</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-100 text-xs">
+                    {classRemedialRecords.map((rec) => (
+                      <tr key={rec.id} className="hover:bg-slate-50/70">
+                        <td className="py-2.5 px-3">
+                          <input
+                            type="date"
+                            value={rec.date}
+                            onChange={(e) =>
+                              handleUpdateRemedialField(rec.id, { date: e.target.value })
+                            }
+                            className="rounded-lg border border-slate-200 px-2 py-1 text-xs font-mono"
+                          />
+                        </td>
+                        <td className="py-2.5 px-3">
+                          <select
+                            value={rec.studentId}
+                            onChange={(e) => {
+                              const st = classStudents.find((s) => s.id === e.target.value);
+                              if (st) {
+                                handleUpdateRemedialField(rec.id, {
+                                  studentId: st.id,
+                                  studentName: st.name,
+                                });
+                              }
+                            }}
+                            className="rounded-lg border border-slate-200 px-2 py-1 text-xs font-bold text-slate-900"
+                          >
+                            {classStudents.map((s) => (
+                              <option key={s.id} value={s.id}>
+                                {s.name}
+                              </option>
+                            ))}
+                          </select>
+                        </td>
+                        <td className="py-2.5 px-3">
+                          <select
+                            value={rec.programType}
+                            onChange={(e) =>
+                              handleUpdateRemedialField(rec.id, {
+                                programType: e.target.value as 'Remedial' | 'Pengayaan',
+                              })
+                            }
+                            className={`rounded-lg border px-2 py-1 text-xs font-bold ${
+                              rec.programType === 'Remedial'
+                                ? 'bg-rose-50 border-rose-200 text-rose-900'
+                                : 'bg-amber-50 border-amber-200 text-amber-900'
+                            }`}
+                          >
+                            <option value="Remedial">Remedial</option>
+                            <option value="Pengayaan">Pengayaan</option>
+                          </select>
+                        </td>
+                        <td className="py-2.5 px-3">
+                          <input
+                            type="text"
+                            value={rec.assessmentName}
+                            onChange={(e) =>
+                              handleUpdateRemedialField(rec.id, {
+                                assessmentName: e.target.value,
+                              })
+                            }
+                            className="w-32 rounded-lg border border-slate-200 px-2 py-1 text-xs"
+                          />
+                        </td>
+                        <td className="py-2.5 px-3 text-center">
+                          <input
+                            type="number"
+                            min={0}
+                            max={100}
+                            value={rec.initialScore}
+                            onChange={(e) =>
+                              handleUpdateRemedialField(rec.id, {
+                                initialScore: Number(e.target.value),
+                              })
+                            }
+                            className="w-16 rounded-lg border border-slate-200 px-2 py-1 text-center font-mono text-xs"
+                          />
+                        </td>
+                        <td className="py-2.5 px-3">
+                          <input
+                            type="text"
+                            value={rec.followUpMethod}
+                            onChange={(e) =>
+                              handleUpdateRemedialField(rec.id, {
+                                followUpMethod: e.target.value,
+                              })
+                            }
+                            className="w-52 rounded-lg border border-slate-200 px-2 py-1 text-xs"
+                          />
+                        </td>
+                        <td className="py-2.5 px-3 text-center">
+                          <input
+                            type="number"
+                            min={0}
+                            max={100}
+                            value={rec.finalScore}
+                            onChange={(e) =>
+                              handleUpdateRemedialField(rec.id, {
+                                finalScore: Number(e.target.value),
+                              })
+                            }
+                            className="w-16 rounded-lg border border-emerald-300 bg-emerald-50/50 px-2 py-1 text-center font-mono font-bold text-emerald-950 text-xs"
+                          />
+                        </td>
+                        <td className="py-2.5 px-3 text-center">
+                          <select
+                            value={rec.status}
+                            onChange={(e) =>
+                              handleUpdateRemedialField(rec.id, {
+                                status: e.target.value as 'Tuntas' | 'Proses',
+                              })
+                            }
+                            className="rounded-lg border border-slate-200 px-2 py-1 text-xs font-bold text-emerald-900"
+                          >
+                            <option value="Tuntas">Tuntas</option>
+                            <option value="Proses">Proses</option>
+                          </select>
+                        </td>
+                        <td className="py-2.5 px-3 text-right">
+                          <button
+                            type="button"
+                            onClick={() => handleDeleteRemedialRecord(rec.id)}
+                            className="p-1.5 rounded-lg text-rose-600 hover:bg-rose-50"
+                            title="Hapus"
+                          >
+                            <Trash2 className="w-4 h-4" />
+                          </button>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </div>
         )}
       </div>
     </div>

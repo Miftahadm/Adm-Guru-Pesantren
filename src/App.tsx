@@ -36,6 +36,8 @@ import { AdminPanelPage } from './pages/AdminPanelPage';
 import { VersionHistoryPage } from './pages/VersionHistoryPage';
 import { MoreMenuPage } from './pages/MoreMenuPage';
 import { GuidePage } from './pages/GuidePage';
+import { QuestionBankPage } from './pages/QuestionBankPage';
+import { SupervisionArchivePage } from './pages/SupervisionArchivePage';
 
 export default function App() {
   const { db, loaded, upgradedFrom, updateDb, replaceDb, dismissUpgradeNotice } = useAppStore();
@@ -246,6 +248,9 @@ export default function App() {
           <GradesPage
             db={db}
             onUpdateGradeSheets={(gradeSheets) => updateDb((prev) => ({ ...prev, gradeSheets }))}
+            onUpdateRemedialRecords={(remedialRecords) =>
+              updateDb((prev) => ({ ...prev, remedialRecords }))
+            }
           />
         )}
 
@@ -394,6 +399,18 @@ export default function App() {
           <PerangkatAjarPage db={db} onUpdate={updateDb} />
         )}
 
+        {activeTab === 'banksoal' && (
+          <QuestionBankPage db={db} onUpdate={updateDb} />
+        )}
+
+        {activeTab === 'supervisi' && (
+          <SupervisionArchivePage
+            db={db}
+            onUpdate={updateDb}
+            onNavigate={setActiveTab}
+          />
+        )}
+
         {activeTab === 'kalender' && (
           <AcademicCalendarPage db={db} onUpdate={updateDb} />
         )}
@@ -427,6 +444,9 @@ export default function App() {
               updateDb((prev) => ({ ...prev, lastBackupAt: new Date().toISOString() }))
             }
             onRestoreDatabase={replaceDb}
+            onUpdateDatabase={updateDb}
+            onSyncNow={handleSyncNow}
+            isSyncing={isSyncing}
           />
         )}
 

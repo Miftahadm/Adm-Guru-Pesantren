@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Bell, Copy, Edit3, Plus, Trash2, Volume2, X } from 'lucide-react';
+import { Bell, CheckCircle2, Copy, Edit3, Plus, RefreshCw, Trash2, Volume2, X } from 'lucide-react';
 import { AppDatabase, DayOfWeek, ScheduleItem, ScheduleType } from '../types';
 import { DAY_NAMES, DEFAULT_SUBJECTS, formatLocalDateISO, getTodayDayOfWeek, SHORT_DAY_NAMES } from '../data/defaultData';
 import { buildAlarmSpeechText, playAlarmChime, speakIndonesian } from '../utils/audioAlarm';
@@ -132,6 +132,97 @@ export const SchedulePage: React.FC<SchedulePageProps> = ({
     setCopyModalOpen(false);
   };
 
+  const [syncMessage, setSyncMessage] = useState<string | null>(null);
+
+  const handleSyncFromJournalAndLabu = () => {
+    const existing = [...db.schedules];
+    let addedCount = 0;
+
+    // 1. Extract recurring weekly KBM slots from db.journals (in_class)
+    for (const j of db.journals) {
+      if (j.category !== 'in_class' || !j.date) continue;
+      const parts = j.date.split('-').map(Number);
+      if (parts.length !== 3 || parts.some((n) => Number.isNaN(n))) continue;
+      const dow = getTodayDayOfWeek(new Date(parts[0], parts[1] - 1, parts[2]));
+      const st = j.startTime || '07:30';
+      const et = j.endTime || '08:50';
+      const clsName = j.className || 'Kelas';
+      const subj = j.subject || 'Mata Pelajaran';
+
+      const duplicate = existing.some(
+        (s) =>
+          s.dayOfWeek === dow &&
+          s.type === 'mengajar' &&
+          s.startTime === st &&
+          (s.className || '').toLowerCase() === clsName.toLowerCase()
+      );
+
+      if (!duplicate) {
+        const matchedCls =
+          db.classes.find((c) => c.id === j.classId) ||
+          db.classes.find((c) => c.name.toLowerCase() === clsName.toLowerCase());
+        existing.push({
+          id: `sch_jrn_${dow}_${st.replace(':', '')}_${existing.length + 1}`,
+          dayOfWeek: dow,
+          type: 'mengajar',
+          startTime: st,
+          endTime: et,
+          classId: matchedCls?.id || j.classId,
+          className: matchedCls?.name || clsName,
+          subject: subj,
+          alarmLeadMinutes: 5,
+          active: true,
+          notes: j.jamKe ? `Jam Ke-${j.jamKe} (Sinkron dari Jurnal)` : 'Sinkron dari Jurnal',
+        });
+        addedCount++;
+      }
+    }
+
+    // 2. Also extract any weekly slots from db.labuEntries not yet in schedules
+    for (const lb of db.labuEntries || []) {
+      const dow = lb.dayOfWeek;
+      const clsName = lb.className || 'Kelas';
+      const subj = lb.subject || 'Mata Pelajaran';
+      const duplicate = existing.some(
+        (s) =>
+          s.dayOfWeek === dow &&
+          s.type === 'mengajar' &&
+          (s.className || '').toLowerCase() === clsName.toLowerCase() &&
+          (s.subject || '').toLowerCase() === subj.toLowerCase()
+      );
+      if (!duplicate) {
+        const matchedCls =
+          db.classes.find((c) => c.id === lb.classId) ||
+          db.classes.find((c) => c.name.toLowerCase() === clsName.toLowerCase());
+        existing.push({
+          id: `sch_labu_${dow}_${existing.length + 1}`,
+          dayOfWeek: dow,
+          type: 'mengajar',
+          startTime: '07:30',
+          endTime: '08:50',
+          classId: matchedCls?.id || lb.classId,
+          className: matchedCls?.name || clsName,
+          subject: subj,
+          alarmLeadMinutes: 5,
+          active: true,
+          notes: `Jam Ke-${lb.jamKe || '1-2'} (Sinkron dari Labu)`,
+        });
+        addedCount++;
+      }
+    }
+
+    if (addedCount > 0) {
+      onUpdateSchedules(existing);
+      setSyncMessage(
+        `Berhasil menyinkronkan ${addedCount} sesi jadwal mengajar mingguan otomatis dari Jurnal Mengajar & Labu.`
+      );
+    } else {
+      setSyncMessage(
+        'Seluruh pola kegiatan mengajar di Jurnal Mengajar & Labu sudah tercatat di Jadwal Mingguan.'
+      );
+    }
+  };
+
   return (
     <div className="space-y-5">
       {/* Page Header */}
@@ -139,10 +230,19 @@ export const SchedulePage: React.FC<SchedulePageProps> = ({
         <div>
           <h1 className="text-xl sm:text-2xl font-bold text-slate-900">Jadwal Mengajar</h1>
           <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
-            Alarm suara otomatis menyapa nama Anda sebelum jam masuk
+            Alarm suara otomatis menyapa nama Anda sebelum jam masuk &amp; tersinkron 2 arah dengan Jurnal/Labu
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={handleSyncFromJournalAndLabu}
+            className="min-h-[42px] px-3.5 rounded-xl bg-teal-50 hover:bg-teal-100 border border-teal-200 text-teal-950 text-xs font-bold inline-flex items-center gap-1.5 transition-colors whitespace-nowrap"
+            title="Susun/lengkapi jadwal mingguan otomatis dari data Jurnal Mengajar & Labu"
+          >
+            <RefreshCw className="w-3.5 h-3.5 text-teal-800" />
+            Sinkron dari Jurnal &amp; Labu
+          </button>
           <ExportButtons
             compact
             onExportPDF={() =>
@@ -172,6 +272,22 @@ export const SchedulePage: React.FC<SchedulePageProps> = ({
           </button>
         </div>
       </div>
+
+      {syncMessage && (
+        <div className="rounded-2xl bg-emerald-50 border border-emerald-200 px-4 py-3 text-xs text-emerald-950 flex items-center justify-between gap-3">
+          <div className="flex items-center gap-2">
+            <CheckCircle2 className="w-4 h-4 text-emerald-700 shrink-0" />
+            <span className="font-semibold">{syncMessage}</span>
+          </div>
+          <button
+            type="button"
+            onClick={() => setSyncMessage(null)}
+            className="text-emerald-700 hover:text-emerald-950 font-bold"
+          >
+            Tutup
+          </button>
+        </div>
+      )}
 
       {(() => {
         const todayKaldik = isKaldikHolidayDate(db.academicCalendar, formatLocalDateISO());
@@ -241,21 +357,32 @@ export const SchedulePage: React.FC<SchedulePageProps> = ({
 
       {/* Schedule List */}
       {daySchedules.length === 0 ? (
-        <div className="rounded-2xl bg-white border border-slate-200/90 p-10 text-center">
+        <div className="rounded-2xl bg-white border border-slate-200/90 p-10 text-center space-y-3">
           <p className="text-sm font-semibold text-slate-700">
             Belum ada jadwal untuk hari {DAY_NAMES[selectedDay]}
           </p>
-          <p className="text-xs text-slate-500 mt-1">
-            Ketuk tombol Tambah Jadwal untuk memasukkan jam mengajar, istirahat, atau waktu pulang.
+          <p className="text-xs text-slate-500 max-w-md mx-auto">
+            Ketuk tombol Tambah Jadwal atau tarik jadwal mingguan secara otomatis dari data Jurnal
+            Mengajar &amp; Labu yang sudah ada.
           </p>
-          <button
-            type="button"
-            onClick={openNewModal}
-            className="mt-4 min-h-[44px] px-5 rounded-xl bg-emerald-800 hover:bg-emerald-900 text-white text-sm font-semibold inline-flex items-center gap-1.5"
-          >
-            <Plus className="w-4 h-4" />
-            Tambah Jadwal {DAY_NAMES[selectedDay]}
-          </button>
+          <div className="pt-2 flex flex-wrap items-center justify-center gap-2.5">
+            <button
+              type="button"
+              onClick={openNewModal}
+              className="min-h-[44px] px-5 rounded-xl bg-emerald-800 hover:bg-emerald-900 text-white text-sm font-semibold inline-flex items-center gap-1.5"
+            >
+              <Plus className="w-4 h-4" />
+              Tambah Jadwal {DAY_NAMES[selectedDay]}
+            </button>
+            <button
+              type="button"
+              onClick={handleSyncFromJournalAndLabu}
+              className="min-h-[44px] px-4 rounded-xl bg-teal-50 hover:bg-teal-100 border border-teal-200 text-teal-950 text-xs font-bold inline-flex items-center gap-1.5"
+            >
+              <RefreshCw className="w-4 h-4 text-teal-800" />
+              Tarik Otomatis dari Jurnal &amp; Labu
+            </button>
+          </div>
         </div>
       ) : (
         <div className="space-y-3">

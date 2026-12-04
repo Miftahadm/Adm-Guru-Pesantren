@@ -1,11 +1,11 @@
 {
-  "appVersion": "2.0.0",
+  "appVersion": "2.1.0",
   "releasedAt": "2026-12-03",
-  "releaseTitle": "Kaldik Pondok (Impor PDF & Excel) + Panduan Audio-Visual Auto-Update",
+  "releaseTitle": "Bank Soal HOTS, Tindak Lanjut Remedial/Pengayaan, Bukti Foto Jurnal, Arsip SK & Supervisi PKG",
   "releaseNotes": [
-    "Kaldik Pondok: Impor dari file PDF atau Excel sebagai kalender rujukan semua data (Beranda, Jadwal, Absensi, Jurnal, Terusan, Labu, Portofolio), mendukung edit/tambah/hapus sebagian maupun menyeluruh.",
-    "Petunjuk Penggunaan Audio-Visual Animatif otomatis memperbarui penjelasan dan narasi suara setiap kali aplikasi menerima pembaruan fitur atau versi baru.",
-    "Mode Operasi: Online (Sinkronisasi GitHub) memperbarui sistem & seluruh fitur terbaru sambil mempertahankan 100% data yang sudah ada di perangkat dari versi sebelumnya."
+    "Modul Bank Soal, Kisi-Kisi & Kartu Soal Ujian (UH/PTS/PAS - Taksonomi Bloom C1–C6 HOTS) terintegrasi 1-klik dari Perangkat Ajar.",
+    "Program Tindak Lanjut Penilaian (Berita Acara & Jurnal Pelaksanaan Remedial & Pengayaan) otomatis ditarik dari Analisis KKM.",
+    "Lampiran Foto Bukti Fisik Kegiatan pada Jurnal Mengajar, Sinkronisasi 2 Arah Jadwal ↔ Jurnal/Labu, Brankas Arsip SK/Sertifikat Guru, Checklist Supervisi PKG Mandiri (10 Komponen), dan Push 2 Arah ke GitHub."
   ],
   "apkDownloadUrl": null,
   "profile": {

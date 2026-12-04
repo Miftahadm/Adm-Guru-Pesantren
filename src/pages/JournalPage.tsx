@@ -3,6 +3,7 @@ import {
   Bell,
   BookOpen,
   Briefcase,
+  Camera,
   CheckCircle2,
   ChevronLeft,
   ChevronRight,
@@ -120,7 +121,36 @@ export const JournalPage: React.FC<JournalPageProps> = ({
   const [reminderEnabled, setReminderEnabled] = useState(false);
   const [reminderDate, setReminderDate] = useState(todayISO);
   const [reminderTime, setReminderTime] = useState('06:30');
+  const [photoDataUrl, setPhotoDataUrl] = useState<string | null>(null);
+  const [photoCaption, setPhotoCaption] = useState('');
+  const [previewPhotoEntry, setPreviewPhotoEntry] = useState<JournalEntry | null>(null);
   const [syncNotice, setSyncNotice] = useState<string | null>(null);
+
+  const handlePhotoFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        const maxW = 780;
+        const scale = img.width > maxW ? maxW / img.width : 1;
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.round(img.width * scale);
+        canvas.height = Math.round(img.height * scale);
+        const ctx = canvas.getContext('2d');
+        if (ctx) {
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          setPhotoDataUrl(canvas.toDataURL('image/jpeg', 0.78));
+        } else {
+          setPhotoDataUrl(reader.result as string);
+        }
+      };
+      img.src = reader.result as string;
+    };
+    reader.readAsDataURL(file);
+    e.target.value = '';
+  };
 
   // Manage Non-Class Activity Types Modal (Add / Edit / Delete customizable non-class types)
   const [typesModalOpen, setTypesModalOpen] = useState(false);
@@ -193,6 +223,8 @@ export const JournalPage: React.FC<JournalPageProps> = ({
     setReminderEnabled(false);
     setReminderDate(selectedDate);
     setReminderTime('06:30');
+    setPhotoDataUrl(null);
+    setPhotoCaption('');
     setModalOpen(true);
   };
 
@@ -225,6 +257,8 @@ export const JournalPage: React.FC<JournalPageProps> = ({
     setReminderEnabled(entry.reminderEnabled);
     setReminderDate(entry.reminderDate || entry.date);
     setReminderTime(entry.reminderTime || '06:30');
+    setPhotoDataUrl(entry.photoDataUrl || null);
+    setPhotoCaption(entry.photoCaption || '');
     setModalOpen(true);
   };
 
@@ -267,6 +301,8 @@ export const JournalPage: React.FC<JournalPageProps> = ({
       reminderEnabled,
       reminderDate: reminderEnabled ? reminderDate : undefined,
       reminderTime: reminderEnabled ? reminderTime : undefined,
+      photoDataUrl: photoDataUrl || null,
+      photoCaption: photoCaption.trim() || undefined,
       createdAt: existing?.createdAt || nowIso,
       updatedAt: nowIso,
     };
@@ -809,6 +845,35 @@ export const JournalPage: React.FC<JournalPageProps> = ({
                         <strong className="text-slate-700">Catatan:</strong> {entry.notes}
                       </p>
                     )}
+
+                    {entry.photoDataUrl && (
+                      <div className="pt-2 border-t border-slate-100 flex items-center justify-between gap-3">
+                        <div className="flex items-center gap-3 min-w-0">
+                          <img
+                            src={entry.photoDataUrl}
+                            alt={entry.photoCaption || 'Bukti Fisik Kegiatan'}
+                            onClick={() => setPreviewPhotoEntry(entry)}
+                            className="w-16 h-12 rounded-xl object-cover border border-emerald-200 cursor-pointer hover:opacity-90 shrink-0"
+                          />
+                          <div className="min-w-0">
+                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-800 text-[10px] font-bold">
+                              <Camera className="w-3 h-3" />
+                              Lampiran Bukti Fisik Foto
+                            </span>
+                            <p className="text-xs text-slate-600 truncate mt-0.5">
+                              {entry.photoCaption || 'Dokumentasi kegiatan KBM / Non-KBM'}
+                            </p>
+                          </div>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => setPreviewPhotoEntry(entry)}
+                          className="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold shrink-0"
+                        >
+                          Lihat Foto
+                        </button>
+                      </div>
+                    )}
                   </article>
                 );
               })}
@@ -816,6 +881,42 @@ export const JournalPage: React.FC<JournalPageProps> = ({
           )}
         </div>
       </div>
+
+      {/* Preview Lampiran Foto Bukti Kegiatan Modal */}
+      {previewPhotoEntry && previewPhotoEntry.photoDataUrl && (
+        <div className="fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="bg-white rounded-2xl max-w-xl w-full p-4 sm:p-5 space-y-3 shadow-2xl">
+            <div className="flex items-center justify-between gap-3">
+              <div>
+                <span className="text-[11px] font-bold uppercase text-emerald-800 block">
+                  Bukti Fisik Dokumentasi Jurnal ({previewPhotoEntry.date})
+                </span>
+                <h3 className="text-sm sm:text-base font-bold text-slate-900">
+                  {previewPhotoEntry.category === 'in_class'
+                    ? `${previewPhotoEntry.className} · ${previewPhotoEntry.subject}`
+                    : previewPhotoEntry.nonClassType}
+                </h3>
+              </div>
+              <button
+                type="button"
+                onClick={() => setPreviewPhotoEntry(null)}
+                className="w-8 h-8 rounded-lg flex items-center justify-center text-slate-500 hover:bg-slate-100"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+            <img
+              src={previewPhotoEntry.photoDataUrl}
+              alt={previewPhotoEntry.photoCaption || 'Dokumentasi Kegiatan'}
+              className="w-full max-h-[65vh] object-contain rounded-xl bg-slate-950"
+            />
+            <p className="text-xs text-slate-600">
+              <strong>Keterangan Foto:</strong>{' '}
+              {previewPhotoEntry.photoCaption || previewPhotoEntry.activity}
+            </p>
+          </div>
+        </div>
+      )}
 
       {/* Add / Edit Journal Modal with 2 Modes: Di Kelas vs Non Kelas */}
       {modalOpen && (
@@ -1174,6 +1275,62 @@ export const JournalPage: React.FC<JournalPageProps> = ({
                   placeholder="Catatan khusus untuk pertemuan atau kegiatan berikutnya"
                   className="w-full rounded-xl border border-slate-200 p-3 text-sm focus:border-emerald-700 focus:outline-none"
                 />
+              </div>
+
+              {/* Lampiran Bukti Fisik Foto Kegiatan */}
+              <div className="rounded-2xl bg-emerald-50/60 border border-emerald-200 p-3.5 space-y-2.5">
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-2">
+                    <Camera className="w-4 h-4 text-emerald-800" />
+                    <span className="text-xs font-bold text-emerald-950">
+                      Lampiran Foto Bukti Fisik Kegiatan (Opsional)
+                    </span>
+                  </div>
+                  <label className="px-3 py-1.5 rounded-xl bg-emerald-800 hover:bg-emerald-900 text-white text-xs font-bold cursor-pointer inline-flex items-center gap-1.5">
+                    <Upload className="w-3.5 h-3.5" />
+                    <span>{photoDataUrl ? 'Ganti Foto' : 'Unggah Foto'}</span>
+                    <input
+                      type="file"
+                      accept="image/*"
+                      onChange={handlePhotoFileChange}
+                      className="hidden"
+                    />
+                  </label>
+                </div>
+                <p className="text-[11px] text-slate-600">
+                  Foto otomatis dikompresi agar hemat memori perangkat (IndexedDB) dan menjadi bukti
+                  fisik supervisi / LKH.
+                </p>
+
+                {photoDataUrl && (
+                  <div className="space-y-2 pt-1">
+                    <div className="relative inline-block">
+                      <img
+                        src={photoDataUrl}
+                        alt="Preview bukti kegiatan"
+                        className="h-28 rounded-xl object-cover border border-emerald-300"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setPhotoDataUrl(null);
+                          setPhotoCaption('');
+                        }}
+                        className="absolute -top-2 -right-2 w-6 h-6 rounded-full bg-rose-600 text-white flex items-center justify-center text-xs shadow"
+                        title="Hapus Foto"
+                      >
+                        <X className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+                    <input
+                      type="text"
+                      value={photoCaption}
+                      onChange={(e) => setPhotoCaption(e.target.value)}
+                      placeholder="Keterangan foto bukti kegiatan (misal: Praktikum jangka sorong Kelas 7A)"
+                      className="w-full min-h-[38px] rounded-xl border border-emerald-300 bg-white px-3 text-xs"
+                    />
+                  </div>
+                )}
               </div>
 
               {/* Reminder Toggle */}

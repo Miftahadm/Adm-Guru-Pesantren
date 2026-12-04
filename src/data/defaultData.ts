@@ -1,8 +1,8 @@
 import { AppDatabase, ReportPageSettings, VersionRecord } from '../types';
 import { buildOfficialKaldikPonpes2027Events } from '../utils/kaldikPondok';
 
-export const CURRENT_APP_VERSION = '2.0.0';
-export const CURRENT_SCHEMA_VERSION = 8;
+export const CURRENT_APP_VERSION = '2.1.0';
+export const CURRENT_SCHEMA_VERSION = 9;
 
 export const DAY_NAMES: Record<number, string> = {
   1: 'Senin',
@@ -188,6 +188,20 @@ export const SYSTEM_RELEASE_MANIFEST: Omit<VersionRecord, 'recordedOnDeviceAt'>[
       { type: 'Added', summary: 'Fitur Kaldik Pondok dengan impor langsung dari file PDF (termasuk Kaldik Ponpes Trubus Iman Semester Genap 2027) maupun file Excel, dilengkapi tampilan kalender bulanan dan manajemen edit, tambah, hapus sebagian maupun menyeluruh.' },
       { type: 'Updated', summary: 'Kaldik Pondok menjadi kalender rujukan terpadu pada Beranda, Jadwal Mengajar, Absensi Santri, Jurnal Mengajar, Terusan Otomatis, Labu, dan Bundel Portofolio.' },
       { type: 'Updated', summary: 'Petunjuk Penggunaan Audio-Visual Animatif otomatis memperbarui penjelasan, daftar fitur, dan narasi suara setiap kali aplikasi diperbarui (termasuk bab khusus Pembaruan Terbaru).' },
+    ],
+  },
+  {
+    version: '2.1.0',
+    releasedAt: '2026-12-03',
+    title: 'Bank Soal & Kisi-Kisi HOTS, Tindak Lanjut Remedial/Pengayaan, Bukti Foto Jurnal, Sinkron 2 Arah Jadwal, Arsip SK & Supervisi PKG',
+    source: 'system_release',
+    changes: [
+      { type: 'Added', summary: 'Modul Bank Soal, Kisi-Kisi & Kartu Soal Ujian (UH/PTS/PAS) level kognitif C1–C6 (HOTS) yang terhubung ke Perangkat Ajar dan siap cetak PDF/Excel ber-Kop resmi.' },
+      { type: 'Added', summary: 'Program Tindak Lanjut Penilaian (Pelaksanaan Remedial & Pengayaan) di Daftar Nilai yang otomatis menarik santri dari Analisis KKM beserta cetak Berita Acara PDF/Excel.' },
+      { type: 'Added', summary: 'Lampiran Foto Bukti Fisik Kegiatan (terkompresi otomatis di IndexedDB) pada Jurnal Mengajar KBM & Non-KBM.' },
+      { type: 'Added', summary: 'Sinkronisasi 2 Arah Jadwal Mengajar ↔ Jurnal Mengajar & Labu (1-klik menyusun jadwal mingguan otomatis dari pola Jurnal/Labu serta fallback jadwal harian di Beranda).' },
+      { type: 'Added', summary: 'Modul Supervisi Akademik PKG Mandiri (10 indikator kesiapan administrasi) & Arsip Dokumen SK Mengajar, Surat Tugas, serta Sertifikat Guru.' },
+      { type: 'Added', summary: 'Sinkronisasi Antar-Perangkat 2 Arah (Push langsung ke Repository GitHub via Personal Access Token & indikator pengingat Auto-Backup).' },
     ],
   },
 ];
@@ -529,6 +543,113 @@ export function createInitialDatabase(): AppDatabase {
         updatedAt: nowIso,
       },
     ],
+    questionBank: [
+      {
+        id: 'qb_1',
+        questionNumber: 1,
+        classId: class7AId,
+        className: 'Kelas 7A',
+        subject: 'IPA',
+        semester: 'Ganjil',
+        academicYear: '2026/2027',
+        examType: 'UH',
+        babOrKompetensi: 'Bab 1 · Hakikat Ilmu Sains dan Metode Ilmiah',
+        topic: 'Pengukuran Besaran Pokok & Turunan',
+        indicator:
+          'Disajikan data hasil pengukuran ketebalan pelat logam menggunakan jangka sorong, santri dapat menentukan hasil bacaan skala utama dan skala nonius dalam satuan SI dengan tepat.',
+        cognitiveLevel: 'C3 (Menerapkan)',
+        questionForm: 'Pilihan Ganda',
+        stimulus:
+          'Seorang santri mengukur ketebalan keping logam di laboratorium Pesantren Trubus Iman menggunakan jangka sorong dengan skala utama 2,4 cm dan garis ke-6 skala nonius berimpit.',
+        questionText:
+          'Berdasarkan pengukuran jangka sorong tersebut (ketelitian 0,01 cm), berapakah hasil pengukuran ketebalan keping logam yang benar?',
+        optionA: '2,40 cm',
+        optionB: '2,46 cm',
+        optionC: '2,64 cm',
+        optionD: '3,00 cm',
+        answerKey: 'B',
+        scoreWeight: 10,
+        updatedAt: nowIso,
+      },
+      {
+        id: 'qb_2',
+        questionNumber: 2,
+        classId: class7AId,
+        className: 'Kelas 7A',
+        subject: 'IPA',
+        semester: 'Ganjil',
+        academicYear: '2026/2027',
+        examType: 'PTS',
+        babOrKompetensi: 'Bab 2 · Klasifikasi Makhluk Hidup',
+        topic: 'Ciri-ciri Makhluk Hidup & Kunci Determinasi',
+        indicator:
+          'Disajikan ciri morfologi dua tanaman obat di kebun pesantren, santri dapat menganalisis persamaan taksonomi dan menyusun langkah kunci determinasi dikotomis.',
+        cognitiveLevel: 'C4 (Analisis - HOTS)',
+        questionForm: 'Uraian',
+        stimulus:
+          'Di kebun toga Pesantren Trubus Iman terdapat tanaman Jahe (Zingiber officinale) dan Kunyit (Curcuma longa).',
+        questionText:
+          'Analisislah 3 ciri morfologi utama yang menjadi dasar pengelompokan kedua tanaman tersebut dalam famili yang sama serta tuliskan urutan kunci determinasinya!',
+        answerKey:
+          'Batang semu, rimpang beruas di dalam tanah, tulang daun sejajar (Monokotil - Zingiberaceae). Kunci determinasi: 1a -> 2b -> 3a.',
+        scoreWeight: 25,
+        updatedAt: nowIso,
+      },
+    ],
+    remedialRecords: [
+      {
+        id: 'rem_rec_1',
+        date: today,
+        classId: class7AId,
+        className: 'Kelas 7A',
+        subject: 'IPA',
+        semester: 'Ganjil',
+        academicYear: '2026/2027',
+        programType: 'Pengayaan',
+        assessmentName: 'Penilaian Harian Bab 1',
+        studentId: 'stu_3',
+        studentName: 'Citra Lestari',
+        kkm: 75,
+        initialScore: 92.3,
+        followUpMethod: 'Pendalaman Soal HOTS Olimpiade Sains & Tutor Sebaya Kelompok',
+        finalScore: 96,
+        status: 'Tuntas',
+        notes: 'Menjadi tutor sebaya praktik pengukuran jangka sorong di Kelas 7A.',
+        updatedAt: nowIso,
+      },
+    ],
+    teacherArchives: [
+      {
+        id: 'arc_1',
+        title: 'SK Pembagian Tugas Mengajar & Beban Kerja Guru Semester Ganjil 2026/2027',
+        category: 'SK Mengajar',
+        documentNumber: 'SK/014/YSPITI-MTs/VII/2026',
+        issuedBy: 'Yayasan Sosial dan Pendidikan Islam Trubus Iman',
+        issueDate: '2026-07-15',
+        validUntil: '2027-06-30',
+        academicYear: '2026/2027',
+        semester: 'Ganjil',
+        fileType: 'none',
+        fileDataUrl: null,
+        notes: 'penetapan jam wajib mengajar Guru Mata Pelajaran & Tugas Tambahan Pembina Ekstrakurikuler.',
+        updatedAt: nowIso,
+      },
+      {
+        id: 'arc_2',
+        title: 'Sertifikat Diklat Implementasi Kurikulum Merdeka & Penyusunan Modul Ajar HOTS',
+        category: 'Sertifikat Diklat',
+        documentNumber: 'SERT/402/KEMENAG-PASER/2026',
+        issuedBy: 'Kantor Kementerian Agama Kabupaten Paser',
+        issueDate: '2026-08-20',
+        academicYear: '2026/2027',
+        semester: 'Ganjil',
+        fileType: 'none',
+        fileDataUrl: null,
+        notes: 'Pengembangan diri 32 JP tersertifikasi Kemenag.',
+        updatedAt: nowIso,
+      },
+    ],
+    supervisionNotes: {},
     academicCalendar: [
       {
         id: 'cal_1',

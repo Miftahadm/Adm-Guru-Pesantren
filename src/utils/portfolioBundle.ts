@@ -143,8 +143,8 @@ export function exportFullPortfolioBundlePDF(params: {
       ['Kepala Madrasah', `${meta.kepalaMadrasah} (${meta.pegIdKepala || '-'})`],
       ['Pengawas Madrasah', `${meta.pengawasMadrasah || '-'} (${meta.nipPengawas || '-'})`],
       [
-        'Isi Bundel Dokumen (8 Bagian)',
-        '1. Jadwal Mengajar  |  2. Perangkat Ajar (Prota/Promes/RPP)  |  3. Kalender Akademik  |  4. Rekap Absensi Santri\n5. Daftar Nilai & KKM  |  6. Jurnal Mengajar Bulanan  |  7. Labu (Laporan Bulanan)  |  8. Buku Konseling & Prestasi Santri',
+        'Isi Bundel Dokumen (11 Bagian Lengkap)',
+        '1. Jadwal Mengajar  |  2. Perangkat Ajar (Prota/Promes/RPP)  |  3. Kaldik Pondok  |  4. Rekap Absensi Santri\n5. Daftar Nilai & KKM  |  6. Jurnal Mengajar Bulanan  |  7. Labu (Laporan Bulanan)  |  8. Buku Konseling Santri\n9. Bank Soal & Kisi-Kisi HOTS  |  10. Program Remedial & Pengayaan  |  11. Arsip SK, Surat Tugas & Sertifikat Guru',
       ],
     ],
     theme: 'grid',
@@ -581,6 +581,99 @@ export function exportFullPortfolioBundlePDF(params: {
     margin: { left: marginX, right: marginX },
   });
 
+  // =========================================================================
+  // BAGIAN 9, 10 & 11: BANK SOAL HOTS, REMEDIAL/PENGAYAAN & ARSIP SK GURU
+  // =========================================================================
+  doc.addPage();
+  y = renderConfiguredPdfKop({ doc, settings, branding: db.branding });
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(11);
+  doc.text('BAGIAN 9 — KISI-KISI & BANK SOAL UJIAN (UH / PTS / PAS · LEVEL KOGNITIF HOTS)', pageWidth / 2, y, {
+    align: 'center',
+  });
+  y += 5;
+
+  const qbRows = (db.questionBank || []).map((q, idx) => [
+    idx + 1,
+    `${q.examType} · No.${q.questionNumber}`,
+    `${q.className} · ${q.subject}`,
+    `${q.babOrKompetensi} — ${q.topic}`,
+    q.indicator,
+    q.cognitiveLevel,
+    q.questionForm === 'Pilihan Ganda' ? 'PG' : q.questionForm,
+    q.answerKey,
+  ]);
+
+  autoTable(doc, {
+    startY: y,
+    head: [['No', 'Ujian & No', 'Kelas & Mapel', 'CP / Materi Pokok', 'Indikator Soal', 'Level', 'Bentuk', 'Kunci']],
+    body: qbRows.length ? qbRows : [['1', '-', '-', '-', 'Belum ada butir kisi-kisi & bank soal.', '-', '-', '-']],
+    theme: 'grid',
+    styles: { font: 'helvetica', fontSize: 7.3, cellPadding: 1.6 },
+    headStyles: { fillColor: [6, 95, 70], textColor: [255, 255, 255], fontStyle: 'bold' },
+    margin: { left: marginX, right: marginX },
+  });
+
+  y = ((doc as unknown as { lastAutoTable?: { finalY: number } }).lastAutoTable?.finalY ?? y + 25) + 7;
+  if (y + 35 > pageHeight - 12) {
+    doc.addPage();
+    y = 16;
+  }
+
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(10.5);
+  doc.text('BAGIAN 10 & 11 — PROGRAM TINDAK LANJUT REMEDIAL/PENGAYAAN & ARSIP SK / SERTIFIKAT GURU', pageWidth / 2, y, {
+    align: 'center',
+  });
+  y += 4;
+
+  const remRows = (db.remedialRecords || []).map((r, idx) => [
+    idx + 1,
+    r.date,
+    r.programType.toUpperCase(),
+    `${r.studentName} (${r.className})`,
+    `${r.subject} · ${r.assessmentName}`,
+    r.followUpMethod,
+    `Awal: ${r.initialScore} -> Akhir: ${r.finalScore} (KKM ${r.kkm})`,
+    r.status === 'Tuntas' ? 'TUNTAS' : 'PROSES',
+  ]);
+
+  autoTable(doc, {
+    startY: y,
+    head: [['No', 'Tanggal', 'Program', 'Santri & Kelas', 'Mapel & Materi', 'Metode', 'Capaian Nilai', 'Status']],
+    body: remRows.length ? remRows : [['1', '-', '-', '-', 'Belum ada program remedial/pengayaan.', '-', '-', '-']],
+    theme: 'grid',
+    styles: { font: 'helvetica', fontSize: 7.2, cellPadding: 1.5 },
+    headStyles: { fillColor: [6, 95, 70], textColor: [255, 255, 255], fontStyle: 'bold' },
+    margin: { left: marginX, right: marginX },
+  });
+
+  y = ((doc as unknown as { lastAutoTable?: { finalY: number } }).lastAutoTable?.finalY ?? y + 22) + 6;
+  if (y + 35 > pageHeight - 12) {
+    doc.addPage();
+    y = 16;
+  }
+
+  const arcRows = (db.teacherArchives || []).map((a, idx) => [
+    idx + 1,
+    a.category.toUpperCase(),
+    a.title,
+    a.documentNumber,
+    a.issueDate,
+    a.issuedBy,
+    `${a.academicYear} (${a.semester})`,
+  ]);
+
+  autoTable(doc, {
+    startY: y,
+    head: [['No', 'Kategori Arsip', 'Judul SK / Sertifikat', 'Nomor Surat', 'Tanggal', 'Penerbit', 'Periode']],
+    body: arcRows.length ? arcRows : [['1', '-', 'Belum ada dokumen SK/Sertifikat.', '-', '-', '-', '-']],
+    theme: 'grid',
+    styles: { font: 'helvetica', fontSize: 7.2, cellPadding: 1.5 },
+    headStyles: { fillColor: [6, 95, 70], textColor: [255, 255, 255], fontStyle: 'bold' },
+    margin: { left: marginX, right: marginX },
+  });
+
   drawSignatureFooter(
     ((doc as unknown as { lastAutoTable?: { finalY: number } }).lastAutoTable?.finalY ?? y + 30)
   );
@@ -771,7 +864,7 @@ export function exportFullPortfolioBundleExcel(params: {
   ]);
   XLSX.utils.book_append_sheet(wb, wsJurnal, '7_Jurnal_Mengajar');
 
-  // Sheet 8: Labu & Buku Konseling
+  // Sheet 8: Buku Konseling
   const wsKonseling = XLSX.utils.aoa_to_sheet([
     ['BUKU KONSELING, CATATAN ADAB, PRESTASI & TAHFIDZ SANTRI'],
     [],
@@ -789,6 +882,70 @@ export function exportFullPortfolioBundleExcel(params: {
     ]),
   ]);
   XLSX.utils.book_append_sheet(wb, wsKonseling, '8_Buku_Konseling');
+
+  // Sheet 9: Bank Soal & Kisi-Kisi HOTS
+  const wsBankSoal = XLSX.utils.aoa_to_sheet([
+    ['KISI-KISI & BANK SOAL UJIAN (UH / PTS / PAS - LEVEL KOGNITIF C1-C6 HOTS)'],
+    [],
+    ['No', 'Ujian', 'No Soal', 'Kelas', 'Mata Pelajaran', 'CP / Materi Pokok', 'Indikator Soal', 'Level Kognitif', 'Bentuk', 'Butir Soal', 'Kunci Jawaban', 'Bobot'],
+    ...(db.questionBank || []).map((q, idx) => [
+      idx + 1,
+      q.examType,
+      q.questionNumber,
+      q.className,
+      q.subject,
+      `${q.babOrKompetensi} — ${q.topic}`,
+      q.indicator,
+      q.cognitiveLevel,
+      q.questionForm,
+      q.questionText,
+      q.answerKey,
+      q.scoreWeight,
+    ]),
+  ]);
+  XLSX.utils.book_append_sheet(wb, wsBankSoal, '9_Bank_Soal_HOTS');
+
+  // Sheet 10: Program Remedial & Pengayaan
+  const wsRemedial = XLSX.utils.aoa_to_sheet([
+    ['PROGRAM TINDAK LANJUT PENILAIAN (REMEDIAL & PENGAYAAN)'],
+    [],
+    ['No', 'Tanggal', 'Program', 'Nama Santri', 'Kelas', 'Mata Pelajaran', 'Penilaian', 'Metode Tindak Lanjut', 'KKM', 'Nilai Awal', 'Nilai Akhir', 'Status', 'Catatan'],
+    ...(db.remedialRecords || []).map((r, idx) => [
+      idx + 1,
+      r.date,
+      r.programType,
+      r.studentName,
+      r.className,
+      r.subject,
+      r.assessmentName,
+      r.followUpMethod,
+      r.kkm,
+      r.initialScore,
+      r.finalScore,
+      r.status,
+      r.notes,
+    ]),
+  ]);
+  XLSX.utils.book_append_sheet(wb, wsRemedial, '10_Remedial_Pengayaan');
+
+  // Sheet 11: Arsip SK & Sertifikat Guru
+  const wsArsip = XLSX.utils.aoa_to_sheet([
+    ['DAFTAR ARSIP SK MENGAJAR, SURAT TUGAS & SERTIFIKAT GURU'],
+    [],
+    ['No', 'Kategori', 'Judul Dokumen', 'Nomor Surat / Sertifikat', 'Tanggal Terbit', 'Penerbit / Pejabat', 'Tahun Ajaran', 'Semester', 'Catatan'],
+    ...(db.teacherArchives || []).map((a, idx) => [
+      idx + 1,
+      a.category,
+      a.title,
+      a.documentNumber,
+      a.issueDate,
+      a.issuedBy,
+      a.academicYear,
+      a.semester,
+      a.notes,
+    ]),
+  ]);
+  XLSX.utils.book_append_sheet(wb, wsArsip, '11_Arsip_SK_Guru');
 
   const shortTeacher = (meta.namaGuru || 'Guru')
     .split(',')[0]

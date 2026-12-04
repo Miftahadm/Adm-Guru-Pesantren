@@ -16,8 +16,10 @@ export type NavTab =
   | 'journal'
   | 'labu'
   | 'perangkat'
+  | 'banksoal'
   | 'kalender'
   | 'konseling'
+  | 'supervisi'
   | 'students'
   | 'extracurricular'
   | 'reminders'
@@ -136,6 +138,9 @@ export interface JournalEntry {
   absensiA?: string;
   ket?: string;
   sourceBatch?: 'manual' | 'import_excel' | 'terusan';
+  // Bukti Fisik / Lampiran Dokumentasi Foto Kegiatan
+  photoDataUrl?: string | null;
+  photoCaption?: string;
   // Shared fields
   startTime: string;
   endTime: string;
@@ -274,6 +279,8 @@ export interface GitHubSyncConfig {
   lastSyncStatus: 'idle' | 'syncing' | 'success' | 'error';
   lastSyncMessage: string | null;
   latestReleaseUrl: string | null;
+  githubToken?: string;
+  autoBackupIntervalDays?: number;
 }
 
 export interface ReportPageSettings {
@@ -377,6 +384,86 @@ export interface StudentCounselingRecord {
   createdAt: string;
 }
 
+export type ExamCategory = 'UH' | 'PTS' | 'PAS' | 'Latihan';
+export type CognitiveLevel =
+  | 'C1 (Mengingat)'
+  | 'C2 (Memahami)'
+  | 'C3 (Menerapkan)'
+  | 'C4 (Analisis - HOTS)'
+  | 'C5 (Evaluasi - HOTS)'
+  | 'C6 (Kreasi - HOTS)';
+export type QuestionForm = 'Pilihan Ganda' | 'Uraian' | 'Isian Singkat';
+
+export interface QuestionBankItem {
+  id: string;
+  questionNumber: number;
+  classId?: string;
+  className: string;
+  subject: string;
+  semester: 'Ganjil' | 'Genap';
+  academicYear: string;
+  examType: ExamCategory;
+  babOrKompetensi: string;
+  topic: string;
+  indicator: string;
+  cognitiveLevel: CognitiveLevel;
+  questionForm: QuestionForm;
+  stimulus?: string;
+  questionText: string;
+  optionA?: string;
+  optionB?: string;
+  optionC?: string;
+  optionD?: string;
+  answerKey: string;
+  scoreWeight: number;
+  updatedAt: string;
+}
+
+export interface RemedialEnrichmentRecord {
+  id: string;
+  date: string; // "YYYY-MM-DD"
+  classId: string;
+  className: string;
+  subject: string;
+  semester: 'Ganjil' | 'Genap';
+  academicYear: string;
+  programType: 'Remedial' | 'Pengayaan';
+  assessmentName: string; // e.g. "PH 1", "PTS", "PAS", "Nilai Akhir"
+  studentId: string;
+  studentName: string;
+  kkm: number;
+  initialScore: number;
+  followUpMethod: string;
+  finalScore: number;
+  status: 'Tuntas' | 'Proses';
+  notes: string;
+  updatedAt: string;
+}
+
+export type ArchiveDocumentCategory =
+  | 'SK Mengajar'
+  | 'Surat Tugas'
+  | 'Sertifikat Diklat'
+  | 'Piagam / Penghargaan'
+  | 'Dokumen Supervisi';
+
+export interface TeacherArchiveItem {
+  id: string;
+  title: string;
+  category: ArchiveDocumentCategory;
+  documentNumber: string;
+  issuedBy: string;
+  issueDate: string; // "YYYY-MM-DD"
+  validUntil?: string;
+  academicYear: string;
+  semester: 'Ganjil' | 'Genap';
+  fileName?: string;
+  fileType?: 'image' | 'pdf' | 'none';
+  fileDataUrl?: string | null;
+  notes: string;
+  updatedAt: string;
+}
+
 export interface DynamicGuideStepItem {
   stepNumber: number;
   title: string;
@@ -399,6 +486,7 @@ export interface DynamicGuideChapter {
     | 'globe'
     | 'calendar'
     | 'perangkat'
+    | 'banksoal'
     | 'users'
     | 'attendance'
     | 'grades'
@@ -406,6 +494,7 @@ export interface DynamicGuideChapter {
     | 'labu'
     | 'kalender'
     | 'konseling'
+    | 'supervisi'
     | 'reports'
     | 'sparkles';
   summary: string;
@@ -425,6 +514,7 @@ export interface AppDatabase {
   schedules: ScheduleItem[];
   attendances: AttendanceRecord[];
   gradeSheets: GradeSheet[];
+  remedialRecords?: RemedialEnrichmentRecord[];
   journals: JournalEntry[];
   journalReportMeta?: JournalReportMeta;
   journalSettings?: ReportPageSettings;
@@ -432,8 +522,11 @@ export interface AppDatabase {
   labuMonthlyExtras?: Record<string, LabuMonthlyExtra>;
   labuSettings?: ReportPageSettings;
   perangkatAjar?: PerangkatAjarItem[];
+  questionBank?: QuestionBankItem[];
   academicCalendar?: AcademicCalendarEvent[];
   counselingRecords?: StudentCounselingRecord[];
+  teacherArchives?: TeacherArchiveItem[];
+  supervisionNotes?: Record<string, string>;
   nonClassTypes: string[]; // Customizable list of non-class activity types (editable/addable/deletable)
   extracurriculars: ExtracurricularProgram[];
   reminders: ReminderNote[];

@@ -5,7 +5,9 @@ import {
   BookOpen,
   Calendar,
   ChevronRight,
+  ClipboardCheck,
   ClipboardList,
+  FileCheck2,
   FileSpreadsheet,
   GitCommitHorizontal,
   HardDriveDownload,
@@ -39,7 +41,7 @@ export const MoreMenuPage: React.FC<MoreMenuPageProps> = ({
         {
           id: 'guide' as NavTab,
           title: 'Petunjuk Penggunaan Aplikasi (Audio-Visual Animatif)',
-          desc: 'Penjelasan suara & animasi singkat semua fitur secara teratur (Bab 1–12) maupun pilihan topik fitur',
+          desc: 'Penjelasan suara & animasi singkat semua fitur secara teratur maupun pilihan topik fitur',
           icon: PlayCircle,
         },
       ],
@@ -54,9 +56,15 @@ export const MoreMenuPage: React.FC<MoreMenuPageProps> = ({
           icon: BookMarked,
         },
         {
+          id: 'banksoal' as NavTab,
+          title: 'Bank Soal, Kisi-Kisi & Kartu Soal Ujian (C1–C6 HOTS)',
+          desc: `${(db.questionBank || []).length} butir soal (UH/PTS/PAS) · Tarik 1-Klik dari RPP & cetak Kartu Soal PDF`,
+          icon: FileCheck2,
+        },
+        {
           id: 'journal' as NavTab,
-          title: 'Jurnal Mengajar (Di Kelas & Non Kelas)',
-          desc: 'Kalender catatan mengajar, Pengaturan Kop, TTD Digital, Terusan & PDF/Excel',
+          title: 'Jurnal Mengajar & Lampiran Foto Bukti Kegiatan',
+          desc: 'Kalender jurnal, Lampiran Foto Bukti KBM, Kop, TTD Digital, Terusan & PDF/Excel',
           icon: BookOpen,
         },
         {
@@ -103,18 +111,24 @@ export const MoreMenuPage: React.FC<MoreMenuPageProps> = ({
       ],
     },
     {
-      heading: 'Data & Portofolio Resmi',
+      heading: 'Supervisi, Arsip SK & Portofolio Resmi',
       items: [
         {
+          id: 'supervisi' as NavTab,
+          title: 'Supervisi PKG Mandiri (10 Komponen) & Arsip SK / Sertifikat Guru',
+          desc: `${(db.teacherArchives || []).length} dokumen SK/Sertifikat · Skor kesiapan supervisi akademik & cetak instrumen PKG`,
+          icon: ClipboardCheck,
+        },
+        {
           id: 'reports' as NavTab,
-          title: 'Rekap & Cetak Bundel Portofolio Lengkap (1-Klik)',
-          desc: 'Unduh Bundel Portofolio 8 Bagian PDF / Excel Multi-Sheet siap supervisi',
+          title: 'Rekap & Cetak Bundel Portofolio Lengkap (1-Klik · 11 Bagian)',
+          desc: 'Unduh Bundel Portofolio 11 Bagian PDF / Excel Multi-Sheet siap supervisi',
           icon: FileSpreadsheet,
         },
         {
           id: 'backup' as NavTab,
-          title: 'Cadangan & Pulihkan',
-          desc: 'Simpan semua data lokal ke file & pulihkan di HP baru',
+          title: 'Cadangan, Pulihkan & Sinkronisasi 2 Arah (HP ↔ Laptop)',
+          desc: 'Simpan file .agti.json, Pengingat Auto-Backup & Push 2 Arah langsung ke GitHub',
           icon: HardDriveDownload,
         },
       ],

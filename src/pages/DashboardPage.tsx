@@ -9,9 +9,11 @@ import {
   CalendarDays,
   CheckSquare,
   ChevronRight,
+  ClipboardCheck,
   ClipboardList,
   Clock,
   Cloud,
+  FileCheck2,
   FileSpreadsheet,
   HardDrive,
   HeartHandshake,
@@ -27,6 +29,7 @@ import { AppDatabase, AppMode, NavTab, ScheduleItem } from '../types';
 import { DAY_NAMES, formatLocalDateISO, getTodayDayOfWeek } from '../data/defaultData';
 import { formatIndonesianDate, formatTodayIndonesian } from '../utils/exportOfficial';
 import { getUpcomingKaldikEvents, isKaldikHolidayDate } from '../utils/kaldikPondok';
+import { evaluateSupervisionReadiness } from './SupervisionArchivePage';
 import { BrandLogo } from '../components/BrandLogo';
 import { ShareApkModal } from '../components/ShareApkModal';
 
@@ -49,6 +52,14 @@ function getTimeGreeting(): string {
   return 'Selamat malam,';
 }
 
+function getIsoDateDayOfWeek(isoDate: string): number | null {
+  if (!isoDate) return null;
+  const parts = isoDate.split('-').map(Number);
+  if (parts.length !== 3 || parts.some((n) => Number.isNaN(n))) return null;
+  const [y, m, d] = parts;
+  return getTodayDayOfWeek(new Date(y, m - 1, d));
+}
+
 export const DashboardPage: React.FC<DashboardPageProps> = ({
   db,
   onNavigate,
@@ -69,8 +80,6 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
     .filter((s) => s.dayOfWeek === todayDow && s.active)
     .sort((a, b) => a.startTime.localeCompare(b.startTime));
 
-  const teachingTodayCount = todaySchedules.filter((s) => s.type === 'mengajar').length;
-
   const nextSchedule =
     todaySchedules.find((s) => {
       const [h, m] = s.startTime.split(':').map(Number);
@@ -82,7 +91,39 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
     (cls) => !db.attendances.some((att) => att.classId === cls.id && att.date === todayISO)
   );
 
-  const todayJournals = db.journals.filter((j) => j.date === todayISO);
+  const exactTodayJournals = db.journals
+    .filter((j) => j.date === todayISO)
+    .sort((a, b) => (a.startTime || '').localeCompare(b.startTime || ''));
+
+  // If no journal is dated exact todayISO, fall back to journal activities recorded on the same day of week (e.g. Hari Kamis)
+  const sameWeekdayJournals = React.useMemo(() => {
+    if (exactTodayJournals.length > 0) return exactTodayJournals;
+    const matching = db.journals.filter((j) => getIsoDateDayOfWeek(j.date) === todayDow);
+    if (matching.length === 0) return [];
+    const latestDate = matching.reduce(
+      (max, j) => (j.date > max ? j.date : max),
+      matching[0].date
+    );
+    return matching
+      .filter((j) => j.date === latestDate)
+      .sort((a, b) => (a.startTime || '').localeCompare(b.startTime || ''));
+  }, [db.journals, exactTodayJournals, todayDow]);
+
+  const activeDayJournals =
+    exactTodayJournals.length > 0 ? exactTodayJournals : sameWeekdayJournals;
+  const isExactTodayJournal = exactTodayJournals.length > 0;
+
+  const nextJournalActivity =
+    activeDayJournals.find((j) => {
+      const [h, m] = (j.startTime || '07:30').split(':').map(Number);
+      return (h || 0) * 60 + (m || 0) >= nowMinutes;
+    }) || activeDayJournals[0];
+
+  const teachingTodayCount =
+    todaySchedules.filter((s) => s.type === 'mengajar').length ||
+    activeDayJournals.filter((j) => j.category === 'in_class').length;
+
+  const todayJournals = activeDayJournals;
   const inClassCount = db.journals.filter((j) => j.category === 'in_class').length;
   const nonClassCount = db.journals.filter((j) => j.category === 'non_class').length;
 
@@ -160,7 +201,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
           </div>
         </div>
 
-        {/* Next Schedule Highlight inside Hero */}
+        {/* Next Schedule Highlight inside Hero (with automatic Journal fallback when no active schedule exists for today) */}
         {nextSchedule ? (
           <div className="mt-6 rounded-2xl bg-white text-slate-900 p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-sm">
             <div className="flex items-center gap-4">
@@ -206,21 +247,147 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
               </button>
             </div>
           </div>
+        ) : nextJournalActivity ? (
+          <div className="mt-6 rounded-2xl bg-white text-slate-900 p-4 sm:p-5 space-y-3.5 shadow-sm">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div className="flex items-start sm:items-center gap-4 min-w-0">
+                <div className="rounded-xl bg-teal-50 border border-teal-200/80 px-3.5 py-2.5 text-center shrink-0 min-w-[74px]">
+                  <p className="text-[10px] font-semibold text-teal-800">
+                    {nextJournalActivity.jamKe
+                      ? `Jam Ke-${nextJournalActivity.jamKe}`
+                      : 'Jurnal'}
+                  </p>
+                  <p className="font-mono text-lg font-bold text-teal-950 tabular-nums leading-tight">
+                    {nextJournalActivity.startTime || '07:30'}
+                  </p>
+                </div>
+                <div className="min-w-0">
+                  <div className="flex flex-wrap items-center gap-1.5 mb-1">
+                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-emerald-50 border border-emerald-200 text-emerald-800 text-[10px] font-bold">
+                      <BookOpen className="w-3 h-3" />
+                      {isExactTodayJournal
+                        ? `Kegiatan Jurnal Hari Ini (${activeDayJournals.length} Sesi)`
+                        : `Otomatis dari Jurnal Hari ${DAY_NAMES[todayDow]} (${activeDayJournals.length} Sesi)`}
+                    </span>
+                    <span className="px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 text-[10px] font-semibold">
+                      {nextJournalActivity.category === 'in_class' ? 'Di Kelas' : 'Non Kelas'}
+                    </span>
+                  </div>
+                  <p className="text-base font-bold text-slate-900 truncate">
+                    {nextJournalActivity.category === 'in_class'
+                      ? `${nextJournalActivity.className || 'Kelas'} · ${nextJournalActivity.subject || 'Mata Pelajaran'}`
+                      : nextJournalActivity.nonClassType || 'Kegiatan Guru Non Kelas'}
+                  </p>
+                  <p className="text-xs text-slate-600 mt-0.5 line-clamp-2">
+                    {nextJournalActivity.startTime || '07:30'}–{nextJournalActivity.endTime || '08:50'}
+                    {nextJournalActivity.activity || nextJournalActivity.material
+                      ? ` · ${nextJournalActivity.activity || nextJournalActivity.material}`
+                      : ''}
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2 shrink-0">
+                <button
+                  type="button"
+                  onClick={() =>
+                    onTriggerAlarmPreview({
+                      id: `jrn_preview_${nextJournalActivity.id}`,
+                      dayOfWeek: todayDow,
+                      type: 'mengajar',
+                      startTime: nextJournalActivity.startTime || '07:30',
+                      endTime: nextJournalActivity.endTime || '08:50',
+                      classId: nextJournalActivity.classId,
+                      className:
+                        nextJournalActivity.category === 'in_class'
+                          ? nextJournalActivity.className || 'Kelas'
+                          : nextJournalActivity.location || 'Pesantren',
+                      subject:
+                        nextJournalActivity.category === 'in_class'
+                          ? nextJournalActivity.subject || 'Mata Pelajaran'
+                          : nextJournalActivity.nonClassType || 'Kegiatan Non Kelas',
+                      alarmLeadMinutes: 5,
+                      active: true,
+                      notes: nextJournalActivity.activity,
+                    })
+                  }
+                  className="min-h-[40px] px-3.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-900 text-xs font-semibold inline-flex items-center gap-1.5 transition-colors whitespace-nowrap"
+                >
+                  <Volume2 className="w-4 h-4" />
+                  Uji Alarm Suara
+                </button>
+                <button
+                  type="button"
+                  onClick={() => onNavigate('journal')}
+                  className="min-h-[40px] px-3 rounded-xl bg-teal-50 hover:bg-teal-100 text-teal-900 text-xs font-semibold inline-flex items-center gap-1 whitespace-nowrap"
+                >
+                  Buka Jurnal
+                  <ChevronRight className="w-4 h-4" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => onNavigate('schedule')}
+                  className="min-h-[40px] px-3 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-medium inline-flex items-center gap-1 whitespace-nowrap"
+                >
+                  Atur Jadwal
+                </button>
+              </div>
+            </div>
+
+            {activeDayJournals.length > 1 && (
+              <div className="pt-2.5 border-t border-slate-100 flex items-center gap-2 overflow-x-auto pb-1">
+                {activeDayJournals.map((j) => {
+                  const isCurrent = j.id === nextJournalActivity.id;
+                  return (
+                    <button
+                      key={j.id}
+                      type="button"
+                      onClick={() => onNavigate('journal')}
+                      className={`px-3 py-1.5 rounded-xl text-left text-xs shrink-0 border transition-colors ${
+                        isCurrent
+                          ? 'bg-emerald-50/90 border-emerald-300 text-emerald-950 font-semibold'
+                          : 'bg-slate-50 border-slate-200/80 text-slate-700 hover:bg-slate-100'
+                      }`}
+                    >
+                      <span className="font-mono font-bold text-emerald-800">
+                        {j.startTime}–{j.endTime}
+                      </span>{' '}
+                      ·{' '}
+                      <span>
+                        {j.category === 'in_class'
+                          ? `${j.className} (${j.subject})`
+                          : j.nonClassType}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+          </div>
         ) : (
           <div className="mt-6 rounded-2xl bg-white/10 border border-white/15 p-4 flex items-center justify-between gap-4">
             <div className="flex items-center gap-3">
               <Clock className="w-5 h-5 text-emerald-200 shrink-0" />
               <p className="text-sm text-emerald-50">
-                Belum ada jadwal aktif untuk hari {DAY_NAMES[todayDow]}.
+                Belum ada jadwal aktif maupun kegiatan jurnal untuk hari {DAY_NAMES[todayDow]}.
               </p>
             </div>
-            <button
-              type="button"
-              onClick={() => onNavigate('schedule')}
-              className="min-h-[40px] px-3.5 rounded-xl bg-white text-emerald-950 text-xs font-semibold whitespace-nowrap"
-            >
-              Atur Jadwal
-            </button>
+            <div className="flex items-center gap-2 shrink-0">
+              <button
+                type="button"
+                onClick={() => onNavigate('journal')}
+                className="min-h-[40px] px-3.5 rounded-xl bg-white/20 hover:bg-white/30 text-white text-xs font-semibold whitespace-nowrap"
+              >
+                Isi Jurnal
+              </button>
+              <button
+                type="button"
+                onClick={() => onNavigate('schedule')}
+                className="min-h-[40px] px-3.5 rounded-xl bg-white text-emerald-950 text-xs font-semibold whitespace-nowrap"
+              >
+                Atur Jadwal
+              </button>
+            </div>
           </div>
         )}
       </section>
@@ -494,6 +661,18 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
                   icon: BookMarked,
                 },
                 {
+                  id: 'banksoal' as NavTab,
+                  title: 'Bank Soal, Kisi-Kisi & Kartu Soal Ujian (C1–C6 HOTS)',
+                  desc: `${(db.questionBank || []).length} butir soal (UH/PTS/PAS) · Tarik 1-Klik dari RPP & cetak Kartu Soal PDF`,
+                  icon: FileCheck2,
+                },
+                {
+                  id: 'supervisi' as NavTab,
+                  title: 'Supervisi PKG Mandiri (10 Komponen) & Arsip SK / Sertifikat Guru',
+                  desc: `${(db.teacherArchives || []).length} dokumen SK/Sertifikat · Checklist kesiapan supervisi akademik`,
+                  icon: ClipboardCheck,
+                },
+                {
                   id: 'labu' as NavTab,
                   title: 'Labu (Laporan Bulanan)',
                   desc: `${(db.labuEntries || []).length} baris rekap bulanan · Impor & Terusan`,
@@ -531,8 +710,8 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
                 },
                 {
                   id: 'reports' as NavTab,
-                  title: 'Rekap & Cetak Bundel Portofolio Lengkap (1-Klik)',
-                  desc: 'Ekspor Bundel Portofolio 8 Bagian PDF / Excel Multi-Sheet siap supervisi',
+                  title: 'Rekap & Cetak Bundel Portofolio Lengkap (1-Klik · 11 Bagian)',
+                  desc: 'Ekspor Bundel Portofolio 11 Bagian PDF / Excel Multi-Sheet siap supervisi',
                   icon: FileSpreadsheet,
                 },
               ].map((item) => {
@@ -563,6 +742,50 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
 
         {/* Right Summary Panel */}
         <div className="lg:col-span-4 space-y-5">
+          {/* Skor Kesiapan Supervisi Akademik & PKG Mandiri */}
+          {(() => {
+            const sup = evaluateSupervisionReadiness(db);
+            return (
+              <div className="rounded-2xl bg-gradient-to-br from-emerald-900 to-teal-900 text-white p-5 space-y-3 shadow-xs">
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-2">
+                    <ClipboardCheck className="w-4 h-4 text-amber-300 shrink-0" />
+                    <h3 className="text-xs font-extrabold uppercase tracking-wider text-emerald-100">
+                      Skor Kesiapan Supervisi PKG
+                    </h3>
+                  </div>
+                  <span className="px-2 py-0.5 rounded-md bg-amber-400 text-slate-950 text-[10px] font-extrabold">
+                    {sup.predikat}
+                  </span>
+                </div>
+                <div className="flex items-end justify-between gap-2">
+                  <div>
+                    <p className="text-3xl font-extrabold font-mono text-white">
+                      {sup.readinessPct}%
+                    </p>
+                    <p className="text-xs text-emerald-200 mt-0.5">
+                      {sup.completedCount}/10 komponen lengkap · {(db.teacherArchives || []).length} Arsip SK
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => onNavigate('supervisi')}
+                    className="h-9 px-3 rounded-xl bg-white/15 hover:bg-white/25 border border-white/20 text-xs font-bold text-white inline-flex items-center gap-1"
+                  >
+                    Buka PKG
+                    <ChevronRight className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+                <div className="w-full h-2 rounded-full bg-emerald-950/70 overflow-hidden">
+                  <div
+                    className="h-full bg-amber-400 rounded-full transition-all"
+                    style={{ width: `${sup.readinessPct}%` }}
+                  />
+                </div>
+              </div>
+            );
+          })()}
+
           {/* Pengumuman & Info Pusat Pesantren (Synced from GitHub) */}
           <div className="rounded-2xl bg-white border border-slate-200/90 p-5">
             <div className="flex items-center justify-between gap-2">
@@ -617,7 +840,11 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
           {/* Ringkasan Jurnal Hari Ini */}
           <div className="rounded-2xl bg-white border border-slate-200/90 p-5">
             <div className="flex items-center justify-between gap-2">
-              <h3 className="text-sm font-bold text-slate-900">Jurnal Hari Ini</h3>
+              <h3 className="text-sm font-bold text-slate-900">
+                {isExactTodayJournal
+                  ? 'Jurnal Hari Ini'
+                  : `Kegiatan Jurnal Hari ${DAY_NAMES[todayDow]}`}
+              </h3>
               <button
                 type="button"
                 onClick={() => onNavigate('journal')}

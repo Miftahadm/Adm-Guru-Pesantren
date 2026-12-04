@@ -87,12 +87,12 @@ function buildLiveGuideChapters(db: AppDatabase): DynamicGuideChapter[] {
       iconName: 'home',
       summary: `Pusat kendali harian ${teacherFullName} dengan tampilan Logo Pesantren di atas Foto Profil (${
         hasPhoto ? 'Foto sudah terpasang' : 'siap unggah foto'
-      }), ringkasan jadwal & Kaldik Pondok hari ini.`,
-      narrationScript: `Bab satu: Beranda dan Biodata Guru. Saat ini profil aktif adalah ${teacherFullName} dengan sapaan ${teacherNick}. Di halaman Beranda, Anda dapat melihat ringkasan jadwal mengajar hari ini, kalender rujukan Kaldik Pondok, pengumuman pesantren, serta tombol Biodata Guru untuk mengatur identitas, sapaan suara alarm, dan foto profil diri yang tampil tepat di bawah logo Trubus Iman.`,
+      }), ringkasan jadwal aktif (otomatis mengambil kegiatan Jurnal jika jadwal hari ini kosong) & Kaldik Pondok hari ini.`,
+      narrationScript: `Bab satu: Beranda dan Biodata Guru. Saat ini profil aktif adalah ${teacherFullName} dengan sapaan ${teacherNick}. Di halaman Beranda, Anda dapat melihat jadwal mengajar aktif hari ini; dan bilamana belum ada jadwal aktif pada hari tersebut, sistem otomatis mengambil dan menampilkan data kegiatan Jurnal pada hari itu. Tersedia pula rujukan Kaldik Pondok serta tombol Biodata Guru untuk mengatur foto profil diri di bawah logo Trubus Iman.`,
       highlights: [
         'Logo Trubus Iman otomatis tampil di atas Foto Profil Guru',
+        'Otomatis menampilkan kegiatan Jurnal jika jadwal aktif hari ini kosong',
         `Biodata aktif: ${teacherNick} (${classesCount} kelas, ${studentsCount} santri)`,
-        'Pintasan 1-Klik ke Bagikan APK Android & Seluruh Modul',
       ],
       steps: [
         {
@@ -111,10 +111,10 @@ function buildLiveGuideChapters(db: AppDatabase): DynamicGuideChapter[] {
         },
         {
           stepNumber: 3,
-          title: 'Pantau Ringkasan KBM & Kaldik Harian',
+          title: 'Jadwal Aktif & Fallback Otomatis Jurnal Hari Ini',
           detail:
-            'Lihat jadwal aktif hari ini, agenda Kaldik Pondok, pengingat aktif, dan akses cepat ke seluruh modul administrasi.',
-          badge: 'Monitoring Harian',
+            'Jika jadwal aktif hari ini belum diatur, Beranda otomatis menampilkan kegiatan dari Jurnal Mengajar hari tersebut lengkap dengan tombol Uji Alarm Suara.',
+          badge: 'Auto-Jurnal Harian',
         },
       ],
     },
@@ -570,16 +570,100 @@ function buildLiveGuideChapters(db: AppDatabase): DynamicGuideChapter[] {
         },
         {
           stepNumber: 3,
-          title: 'Klik "Unduh Bundel Portofolio Lengkap"',
+          title: 'Klik "Unduh Bundel Portofolio Lengkap (11 Bagian)"',
           detail:
-            'Dapatkan 1 file PDF atau Excel berisi seluruh dokumen administrasi guru sekaligus!',
+            'Dapatkan 1 file PDF atau Excel berisi seluruh 11 dokumen administrasi guru sekaligus!',
           badge: '1-Klik Lengkap',
+        },
+      ],
+    },
+    {
+      id: 'bank-soal-hots',
+      order: 13,
+      title: 'Bank Soal, Kisi-Kisi & Kartu Soal Ujian (C1–C6 HOTS)',
+      shortTitle: 'Bank Soal & Kisi-Kisi',
+      category: 'Akademik & KBM',
+      targetTab: 'banksoal',
+      durationSec: 13,
+      accentColor: 'from-violet-700 to-indigo-800',
+      iconName: 'banksoal',
+      updatedInVersion: appVersion,
+      summary: `Susun Kisi-Kisi Penulisan Soal, Kartu Soal Resmi, dan Naskah Ujian (UH/PTS/PAS) berstandar Taksonomi Bloom C1–C6 HOTS (${(db.questionBank || []).length} butir soal) yang terhubung 1-klik dari Perangkat Ajar.`,
+      narrationScript: `Bab tiga belas: Bank Soal, Kisi-Kisi, dan Kartu Soal Ujian HOTS. Saat ini tersimpan ${(db.questionBank || []).length} butir soal ujian. Anda dapat menarik kompetensi dan materi dari Perangkat Ajar dalam satu klik untuk menyusun kisi-kisi, memilih level kognitif C1 hingga C6 HOTS, serta mencetak Tabel Kisi-Kisi, Kartu Soal Resmi, maupun Naskah Soal dan Kunci Jawaban PDF.`,
+      highlights: [
+        `1-Klik Tarik Kisi-Kisi dari Perangkat Ajar (${(db.questionBank || []).length} butir soal aktif)`,
+        'Klasifikasi Level Kognitif Taksonomi Bloom (C1–C3 LOTS/MOTS & C4–C6 HOTS)',
+        'Cetak PDF Kisi-Kisi, Kartu Soal Resmi & Naskah Soal + Kunci Jawaban',
+      ],
+      steps: [
+        {
+          stepNumber: 1,
+          title: 'Tarik Materi dari Perangkat Ajar atau Tambah Soal',
+          detail:
+            'Klik "Tarik 1-Klik dari Perangkat Ajar" untuk otomatis mengisi kompetensi dasar dan indikator soal.',
+          badge: 'Integrasi RPP',
+        },
+        {
+          stepNumber: 2,
+          title: 'Tentukan Level Kognitif (C1–C6 HOTS) & Bentuk Soal',
+          detail:
+            'Pilih bentuk Pilihan Ganda atau Uraian beserta bobot skor dan kunci jawaban.',
+          badge: 'Standar HOTS',
+        },
+        {
+          stepNumber: 3,
+          title: 'Cetak Tabel Kisi-Kisi, Kartu Soal & Naskah PDF',
+          detail:
+            'Beralih antar tab Tabel Kisi-Kisi, Kartu Soal Resmi, dan Naskah Soal lalu unduh PDF ber-Kop.',
+          badge: 'Kartu Soal PDF',
+        },
+      ],
+    },
+    {
+      id: 'supervisi-pkg-arsip-sk',
+      order: 14,
+      title: 'Supervisi PKG Mandiri (10 Komponen) & Brankas Arsip SK / Sertifikat',
+      shortTitle: 'Supervisi PKG & Arsip SK',
+      category: 'Laporan & Otomasi',
+      targetTab: 'supervisi',
+      durationSec: 13,
+      accentColor: 'from-emerald-800 to-teal-900',
+      iconName: 'supervisi',
+      updatedInVersion: appVersion,
+      summary: `Pantau Skor Kesiapan Supervisi Akademik & PKG Mandiri secara real-time (10 komponen kelengkapan administrasi) dan simpan dokumen SK Mengajar, Surat Tugas, serta Sertifikat Pelatihan (${(db.teacherArchives || []).length} dokumen).`,
+      narrationScript: `Bab empat belas: Supervisi PKG Mandiri dan Brankas Arsip SK Guru. Sistem mengevaluasi sepuluh komponen kelengkapan administrasi Anda secara otomatis untuk menghitung Skor Kesiapan Supervisi dan Predikat PKG. Anda juga dapat mengarsipkan SK Mengajar, Surat Tugas, serta Sertifikat Pelatihan lengkap dengan lampiran berkas dan cetak PDF Instrumen Supervisi.`,
+      highlights: [
+        'Evaluasi Otomatis 10 Komponen Kesiapan Supervisi Akademik & PKG',
+        `Brankas Arsip SK Mengajar, Surat Tugas & Sertifikat (${(db.teacherArchives || []).length} dokumen)`,
+        'Cetak Instrumen Kesiapan Supervisi PKG PDF & Sinkronisasi 2 Arah GitHub',
+      ],
+      steps: [
+        {
+          stepNumber: 1,
+          title: 'Periksa Skor Kesiapan Supervisi PKG (10 Komponen)',
+          detail:
+            'Lihat persentase kesiapan administrasi mulai dari Jadwal, RPP, Kaldik, Absensi, Nilai, Remedial, Bank Soal, Jurnal Berfoto, Labu, hingga SK.',
+          badge: '10 Komponen PKG',
+        },
+        {
+          stepNumber: 2,
+          title: 'Simpan SK Mengajar, Surat Tugas & Sertifikat',
+          detail:
+            'Unggah foto atau PDF SK Pembagian Tugas Mengajar dan Sertifikat Diklat/MGMP ke Brankas Arsip.',
+          badge: 'Brankas SK',
+        },
+        {
+          stepNumber: 3,
+          title: 'Cetak Instrumen Supervisi PKG Resmi (PDF)',
+          detail:
+            'Unduh lembar verifikasi supervisi lengkap dengan tanda tangan Guru, Kepala Madrasah, dan Pengawas.',
+          badge: 'Siap Supervisi',
         },
       ],
     },
   ];
 
-  // Bab 13 Dinamis: Otomatis tersusun dari Riwayat Versi / Pembaruan Terbaru Aplikasi
+  // Bab 15 Dinamis: Otomatis tersusun dari Riwayat Versi / Pembaruan Terbaru Aplikasi
   const latestChanges = latestRelease?.changes || [];
   const topThreeChanges = latestChanges.slice(0, 3);
   const dynamicUpdateHighlights = [
@@ -633,7 +717,7 @@ function buildLiveGuideChapters(db: AppDatabase): DynamicGuideChapter[] {
 
   const latestUpdateChapter: DynamicGuideChapter = {
     id: 'pembaruan-terbaru',
-    order: 13,
+    order: 15,
     title: `Pembaruan Terbaru v${appVersion}: ${latestRelease?.title || 'Fitur & Sistem Terkini'}`,
     shortTitle: `Update v${appVersion}`,
     category: 'Pembaruan Terbaru',
@@ -647,7 +731,7 @@ function buildLiveGuideChapters(db: AppDatabase): DynamicGuideChapter[] {
     }): ${
       latestRelease?.title || 'Peningkatan fitur aplikasi'
     }. Bab ini otomatis diperbarui setiap kali aplikasi mendapat update versi baru maupun Sinkronisasi GitHub Mode Online.`,
-    narrationScript: `Bab tiga belas: Pembaruan Terbaru Aplikasi versi ${appVersion}, yaitu ${
+    narrationScript: `Bab lima belas: Pembaruan Terbaru Aplikasi versi ${appVersion}, yaitu ${
       latestRelease?.title || 'pembaruan sistem dan fitur terkini'
     }. ${
       changeNarrations ||
@@ -714,6 +798,10 @@ function renderChapterIcon(
       return <Calendar className={className} />;
     case 'perangkat':
       return <BookMarked className={className} />;
+    case 'banksoal':
+      return <Layers className={className} />;
+    case 'supervisi':
+      return <CheckCircle2 className={className} />;
     case 'users':
       return <Users className={className} />;
     case 'attendance':

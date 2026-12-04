@@ -26,11 +26,14 @@ import {
   LabuEntry,
   LabuMonthlyExtra,
   PerangkatAjarItem,
+  QuestionBankItem,
+  RemedialEnrichmentRecord,
   ReminderNote,
   ReportPageSettings,
   ScheduleItem,
   Student,
   StudentCounselingRecord,
+  TeacherArchiveItem,
   TeacherProfile,
   VersionRecord,
 } from '../types';
@@ -55,6 +58,10 @@ export interface RemoteCentralManifest {
   schedules?: ScheduleItem[];
   attendances?: AttendanceRecord[];
   gradeSheets?: GradeSheet[];
+  remedialRecords?: RemedialEnrichmentRecord[];
+  questionBank?: QuestionBankItem[];
+  teacherArchives?: TeacherArchiveItem[];
+  supervisionNotes?: Record<string, string>;
   journals?: JournalEntry[];
   journalReportMeta?: Partial<JournalReportMeta>;
   journalSettings?: Partial<ReportPageSettings>;
@@ -166,6 +173,9 @@ export function countDeviceRecords(db: AppDatabase): number {
     (db.schedules?.length || 0) +
     (db.attendances?.length || 0) +
     (db.gradeSheets?.length || 0) +
+    (db.remedialRecords?.length || 0) +
+    (db.questionBank?.length || 0) +
+    (db.teacherArchives?.length || 0) +
     (db.journals?.length || 0) +
     (db.labuEntries?.length || 0) +
     (db.perangkatAjar?.length || 0) +
@@ -179,13 +189,6 @@ export function countDeviceRecords(db: AppDatabase): number {
 /**
  * Comprehensive, strictly NON-DESTRUCTIVE merge of all features and system updates from the
  * central GitHub manifest into the device's existing database.
- *
- * GUARANTEE:
- * - Every record that already exists on the user's installed device (Biodata, Photo, Classes,
- *   Students, Schedules, Attendances, GradeSheets, Journals, Labu, Perangkat Ajar, Kalender Akademik,
- *   Konseling, Extracurriculars, Reminders, Kop & Digital Signatures) is 100% PRESERVED.
- * - Remote manifest items only ADD new records/features or fill empty fields, never deleting or
- *   overwriting existing teacher data from previous versions.
  */
 function mergeRemotePayloadIntoDatabase(
   prevSnapshot: AppDatabase,
@@ -279,7 +282,6 @@ function mergeRemotePayloadIntoDatabase(
         });
         newStudentsAdded++;
       } else {
-        // Preserve local student data; only fill missing NIS if blank on device
         const cur = mergedStudents[idx];
         if (!cur.nis && remoteStu.nis) {
           mergedStudents[idx] = {
@@ -355,7 +357,6 @@ function mergeRemotePayloadIntoDatabase(
       if (idx === -1) {
         mergedGradeSheets.push(remoteGs);
       } else {
-        // Keep local student scores authoritative, only add missing student entries from remote
         mergedGradeSheets[idx] = {
           ...remoteGs,
           ...mergedGradeSheets[idx],
@@ -502,7 +503,7 @@ function mergeRemotePayloadIntoDatabase(
     featuresSyncedCount++;
   }
 
-  // 10b. Perangkat Ajar, Kalender Akademik & Buku Konseling Santri (preserve all local records)
+  // 10b. Perangkat Ajar, Kalender Akademik, Buku Konseling, Bank Soal, Remedial & Arsip SK (preserve all local records)
   const mergedPerangkatAjar = [...(prev.perangkatAjar || [])];
   if (Array.isArray(payload.perangkatAjar)) {
     for (const remotePa of payload.perangkatAjar) {
@@ -535,6 +536,44 @@ function mergeRemotePayloadIntoDatabase(
     }
     featuresSyncedCount++;
   }
+
+  const mergedQuestionBank = [...(prev.questionBank || [])];
+  if (Array.isArray(payload.questionBank)) {
+    for (const remoteQb of payload.questionBank) {
+      if (!remoteQb?.id) continue;
+      if (!mergedQuestionBank.some((q) => q.id === remoteQb.id)) {
+        mergedQuestionBank.push(remoteQb);
+      }
+    }
+    featuresSyncedCount++;
+  }
+
+  const mergedRemedialRecords = [...(prev.remedialRecords || [])];
+  if (Array.isArray(payload.remedialRecords)) {
+    for (const remoteRem of payload.remedialRecords) {
+      if (!remoteRem?.id) continue;
+      if (!mergedRemedialRecords.some((r) => r.id === remoteRem.id)) {
+        mergedRemedialRecords.push(remoteRem);
+      }
+    }
+    featuresSyncedCount++;
+  }
+
+  const mergedTeacherArchives = [...(prev.teacherArchives || [])];
+  if (Array.isArray(payload.teacherArchives)) {
+    for (const remoteArc of payload.teacherArchives) {
+      if (!remoteArc?.id) continue;
+      if (!mergedTeacherArchives.some((a) => a.id === remoteArc.id)) {
+        mergedTeacherArchives.push(remoteArc);
+      }
+    }
+    featuresSyncedCount++;
+  }
+
+  const mergedSupervisionNotes: Record<string, string> = {
+    ...(payload.supervisionNotes || {}),
+    ...(prev.supervisionNotes || {}),
+  };
 
   // 11. Merge Non-Class Activity Types (union)
   const typeSet = new Set(prev.nonClassTypes);
@@ -649,6 +688,10 @@ function mergeRemotePayloadIntoDatabase(
     schedules: mergedSchedules,
     attendances: mergedAttendances,
     gradeSheets: mergedGradeSheets,
+    remedialRecords: mergedRemedialRecords,
+    questionBank: mergedQuestionBank,
+    teacherArchives: mergedTeacherArchives,
+    supervisionNotes: mergedSupervisionNotes,
     journals: fullySyncedJournals,
     journalReportMeta: nextReportMeta,
     journalSettings: nextJournalSettings,
@@ -848,13 +891,8 @@ export async function runGitHubSync(currentDb: AppDatabase): Promise<SyncExecuti
   }
 }
 
-/**
- * Exports a comprehensive ready-to-commit `central-data.json` from the current database
- * so Admin can push all updated features, classes, students, schedules, journals, Labu,
- * letterhead settings, and central announcements directly to GitHub.
- */
-export function downloadCentralSyncJson(db: AppDatabase): void {
-  const payload: RemoteCentralManifest = {
+export function buildCentralSyncManifest(db: AppDatabase): RemoteCentralManifest {
+  return {
     appVersion: db.installedAppVersion,
     releasedAt: new Date().toISOString().slice(0, 10),
     releaseTitle: db.versionHistory[0]?.title || `Pembaruan Pusat v${db.installedAppVersion}`,
@@ -881,6 +919,10 @@ export function downloadCentralSyncJson(db: AppDatabase): void {
     schedules: db.schedules,
     attendances: db.attendances,
     gradeSheets: db.gradeSheets,
+    remedialRecords: db.remedialRecords || [],
+    questionBank: db.questionBank || [],
+    teacherArchives: db.teacherArchives || [],
+    supervisionNotes: db.supervisionNotes || {},
     journals: db.journals,
     journalReportMeta: db.journalReportMeta,
     labuEntries: db.labuEntries,
@@ -894,6 +936,15 @@ export function downloadCentralSyncJson(db: AppDatabase): void {
     announcements: db.announcements,
     dynamicGuideChapters: db.dynamicGuideChapters || [],
   };
+}
+
+/**
+ * Exports a comprehensive ready-to-commit `central-data.json` from the current database
+ * so Admin can push all updated features, classes, students, schedules, journals, Labu,
+ * letterhead settings, and central announcements directly to GitHub.
+ */
+export function downloadCentralSyncJson(db: AppDatabase): void {
+  const payload = buildCentralSyncManifest(db);
 
   const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
   const url = URL.createObjectURL(blob);
@@ -904,4 +955,108 @@ export function downloadCentralSyncJson(db: AppDatabase): void {
   a.click();
   document.body.removeChild(a);
   URL.revokeObjectURL(url);
+}
+
+/**
+ * 2-Way Device Sync: Pushes the current device's complete database manifest directly to GitHub
+ * repository (`central-data.json`) using a user-provided GitHub Personal Access Token (PAT).
+ * This enables seamless 2-way synchronization between HP Guru and Laptop!
+ */
+export async function pushDatabaseToGitHub(
+  db: AppDatabase,
+  tokenInput?: string
+): Promise<{ ok: boolean; message: string }> {
+  const owner = db.syncConfig.repoOwner.trim();
+  const repo = db.syncConfig.repoName.trim();
+  const branch = db.syncConfig.branch.trim() || 'main';
+  const path = (db.syncConfig.manifestPath.trim() || 'public/sync/central-data.json').replace(
+    /^\/+/,
+    ''
+  );
+  const token = (tokenInput ?? db.syncConfig.githubToken ?? '').trim();
+
+  if (!owner || !repo || !SAFE_GITHUB_SEGMENT.test(owner) || !SAFE_GITHUB_SEGMENT.test(repo)) {
+    return {
+      ok: false,
+      message:
+        'Owner dan Nama Repository GitHub belum diatur. Silakan lengkapi Repo Owner & Repo Name terlebih dahulu.',
+    };
+  }
+  if (!token) {
+    return {
+      ok: false,
+      message:
+        'Token Akses GitHub (Personal Access Token) diperlukan untuk mengunggah data langsung dari perangkat ke GitHub.',
+    };
+  }
+
+  const apiUrl = `https://api.github.com/repos/${owner}/${repo}/contents/${path}`;
+
+  try {
+    // 1. Check existing file SHA on target branch
+    let existingSha: string | undefined;
+    const getRes = await fetch(`${apiUrl}?ref=${encodeURIComponent(branch)}`, {
+      headers: {
+        Accept: 'application/vnd.github+json',
+        Authorization: `Bearer ${token}`,
+      },
+      cache: 'no-store',
+    });
+
+    if (getRes.ok) {
+      const fileMeta = (await getRes.json()) as { sha?: string };
+      existingSha = fileMeta.sha;
+    }
+
+    // 2. Encode JSON payload to UTF-8 Base64
+    const manifest = buildCentralSyncManifest(db);
+    const jsonString = JSON.stringify(manifest, null, 2);
+    const utf8Bytes = new TextEncoder().encode(jsonString);
+    let binary = '';
+    for (let i = 0; i < utf8Bytes.length; i++) {
+      binary += String.fromCharCode(utf8Bytes[i]);
+    }
+    const base64Content = btoa(binary);
+
+    // 3. PUT updated central-data.json to GitHub Contents API
+    const putRes = await fetch(apiUrl, {
+      method: 'PUT',
+      headers: {
+        Accept: 'application/vnd.github+json',
+        Authorization: `Bearer ${token}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        message: `Sinkronisasi 2 Arah Adm Guru v${db.installedAppVersion} (${db.profile.nickName || db.profile.fullName})`,
+        content: base64Content,
+        branch,
+        ...(existingSha ? { sha: existingSha } : {}),
+      }),
+    });
+
+    if (!putRes.ok) {
+      const errBody = await putRes.json().catch(() => ({}));
+      const errMsg =
+        typeof (errBody as { message?: string })?.message === 'string'
+          ? (errBody as { message: string }).message
+          : `HTTP ${putRes.status}`;
+      return {
+        ok: false,
+        message: `Gagal mengunggah ke GitHub (${owner}/${repo}): ${errMsg}`,
+      };
+    }
+
+    return {
+      ok: true,
+      message: `Berhasil Push 2 Arah ke GitHub (${owner}/${repo}@${branch}/${path})! Sekarang perangkat lain (HP / Laptop) dapat menekan tombol "Online" untuk menarik data terbaru ini.`,
+    };
+  } catch (err) {
+    return {
+      ok: false,
+      message:
+        err instanceof Error
+          ? `Gagal terhubung ke GitHub API: ${err.message}`
+          : 'Gagal mengunggah data ke GitHub API.',
+    };
+  }
 }

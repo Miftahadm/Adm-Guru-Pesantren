@@ -256,6 +256,10 @@ export async function loadDatabase(): Promise<{
     schedules: Array.isArray(raw.schedules) ? raw.schedules : defaults.schedules,
     attendances: Array.isArray(raw.attendances) ? raw.attendances : [],
     gradeSheets: Array.isArray(raw.gradeSheets) ? raw.gradeSheets : [],
+    remedialRecords:
+      Array.isArray(raw.remedialRecords) && raw.remedialRecords.length > 0
+        ? raw.remedialRecords
+        : defaults.remedialRecords,
     journals: Array.isArray(raw.journals) ? raw.journals : [],
     journalReportMeta: { ...defaults.journalReportMeta!, ...(raw.journalReportMeta || {}) },
     journalSettings: { ...defaults.journalSettings!, ...(raw.journalSettings || {}) },
@@ -269,6 +273,10 @@ export async function loadDatabase(): Promise<{
       Array.isArray(raw.perangkatAjar) && raw.perangkatAjar.length > 0
         ? raw.perangkatAjar
         : defaults.perangkatAjar,
+    questionBank:
+      Array.isArray(raw.questionBank) && raw.questionBank.length > 0
+        ? raw.questionBank
+        : defaults.questionBank,
     academicCalendar: Array.isArray(raw.academicCalendar)
       ? raw.academicCalendar
       : defaults.academicCalendar,
@@ -276,6 +284,14 @@ export async function loadDatabase(): Promise<{
       Array.isArray(raw.counselingRecords) && raw.counselingRecords.length > 0
         ? raw.counselingRecords
         : defaults.counselingRecords,
+    teacherArchives:
+      Array.isArray(raw.teacherArchives) && raw.teacherArchives.length > 0
+        ? raw.teacherArchives
+        : defaults.teacherArchives,
+    supervisionNotes:
+      raw.supervisionNotes && typeof raw.supervisionNotes === 'object'
+        ? raw.supervisionNotes
+        : {},
     nonClassTypes:
       Array.isArray(raw.nonClassTypes) && raw.nonClassTypes.length > 0
         ? raw.nonClassTypes
@@ -353,6 +369,14 @@ export async function saveDatabase(data: AppDatabase): Promise<void> {
           logoDataUrl: null,
           thumbnailDataUrl: null,
         },
+        journals: data.journals.map((j) => ({
+          ...j,
+          photoDataUrl: null,
+        })),
+        teacherArchives: (data.teacherArchives || []).map((a) => ({
+          ...a,
+          fileDataUrl: null,
+        })),
         journalSettings: data.journalSettings
           ? {
               ...data.journalSettings,
@@ -452,6 +476,9 @@ export async function parseBackupFile(file: File): Promise<AppDatabase> {
     schedules: Array.isArray(candidate.schedules) ? candidate.schedules : [],
     attendances: Array.isArray(candidate.attendances) ? candidate.attendances : [],
     gradeSheets: Array.isArray(candidate.gradeSheets) ? candidate.gradeSheets : [],
+    remedialRecords: Array.isArray(candidate.remedialRecords)
+      ? candidate.remedialRecords
+      : defaults.remedialRecords,
     journals: Array.isArray(candidate.journals) ? candidate.journals : [],
     journalReportMeta: { ...defaults.journalReportMeta!, ...(candidate.journalReportMeta || {}) },
     journalSettings: { ...defaults.journalSettings!, ...(candidate.journalSettings || {}) },
@@ -464,12 +491,22 @@ export async function parseBackupFile(file: File): Promise<AppDatabase> {
     perangkatAjar: Array.isArray(candidate.perangkatAjar)
       ? candidate.perangkatAjar
       : defaults.perangkatAjar,
+    questionBank: Array.isArray(candidate.questionBank)
+      ? candidate.questionBank
+      : defaults.questionBank,
     academicCalendar: Array.isArray(candidate.academicCalendar)
       ? candidate.academicCalendar
       : defaults.academicCalendar,
     counselingRecords: Array.isArray(candidate.counselingRecords)
       ? candidate.counselingRecords
       : defaults.counselingRecords,
+    teacherArchives: Array.isArray(candidate.teacherArchives)
+      ? candidate.teacherArchives
+      : defaults.teacherArchives,
+    supervisionNotes:
+      candidate.supervisionNotes && typeof candidate.supervisionNotes === 'object'
+        ? candidate.supervisionNotes
+        : {},
     nonClassTypes:
       Array.isArray(candidate.nonClassTypes) && candidate.nonClassTypes.length > 0
         ? candidate.nonClassTypes
