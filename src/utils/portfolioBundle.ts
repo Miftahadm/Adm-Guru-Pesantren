@@ -232,7 +232,7 @@ export function exportFullPortfolioBundlePDF(params: {
   y = renderConfiguredPdfKop({ doc, settings, branding: db.branding });
   doc.setFont('helvetica', 'bold');
   doc.setFontSize(11);
-  doc.text('BAGIAN 3 — KALENDER AKADEMIK & HARI LIBUR MADRASAH', pageWidth / 2, y, {
+  doc.text('BAGIAN 3 — KALDIK PONDOK (KALENDER RUJUKAN AKADEMIK & LIBUR)', pageWidth / 2, y, {
     align: 'center',
   });
   y += 5;

@@ -377,6 +377,44 @@ export interface StudentCounselingRecord {
   createdAt: string;
 }
 
+export interface DynamicGuideStepItem {
+  stepNumber: number;
+  title: string;
+  detail: string;
+  badge: string;
+}
+
+export interface DynamicGuideChapter {
+  id: string;
+  order: number;
+  title: string;
+  shortTitle: string;
+  category: 'Utama' | 'Akademik & KBM' | 'Laporan & Otomasi' | 'Pembaruan Terbaru';
+  targetTab: NavTab;
+  openProfileModal?: boolean;
+  durationSec: number;
+  accentColor: string;
+  iconName:
+    | 'home'
+    | 'globe'
+    | 'calendar'
+    | 'perangkat'
+    | 'users'
+    | 'attendance'
+    | 'grades'
+    | 'journal'
+    | 'labu'
+    | 'kalender'
+    | 'konseling'
+    | 'reports'
+    | 'sparkles';
+  summary: string;
+  narrationScript: string;
+  highlights: string[];
+  steps: DynamicGuideStepItem[];
+  updatedInVersion?: string;
+}
+
 export interface AppDatabase {
   schemaVersion: number;
   installedAppVersion: string;
@@ -403,6 +441,7 @@ export interface AppDatabase {
   syncConfig: GitHubSyncConfig;
   announcements: CentralAnnouncement[];
   versionHistory: VersionRecord[];
+  dynamicGuideChapters?: DynamicGuideChapter[];
 }
 
 export type PaperSize = 'a4' | 'f4';

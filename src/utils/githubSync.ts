@@ -18,6 +18,7 @@ import {
   AttendanceRecord,
   CentralAnnouncement,
   ClassRoom,
+  DynamicGuideChapter,
   ExtracurricularProgram,
   GradeSheet,
   JournalEntry,
@@ -68,6 +69,7 @@ export interface RemoteCentralManifest {
   reminders?: ReminderNote[];
   announcements?: CentralAnnouncement[];
   versionHistory?: VersionRecord[];
+  dynamicGuideChapters?: DynamicGuideChapter[];
 }
 
 export interface SyncExecutionResult {
@@ -616,6 +618,23 @@ function mergeRemotePayloadIntoDatabase(
       : mergedJournals;
   featuresSyncedCount += 2; // Jurnal + Labu bidirectional engine
 
+  // 14b. Merge Dynamic Audio-Visual Guide Chapters so remote feature updates refresh the guide automatically
+  const guideMap = new Map<string, DynamicGuideChapter>();
+  (prev.dynamicGuideChapters || []).forEach((ch) => {
+    if (ch?.id) guideMap.set(ch.id, ch);
+  });
+  if (Array.isArray(payload.dynamicGuideChapters)) {
+    payload.dynamicGuideChapters.forEach((ch) => {
+      if (ch?.id && ch?.title && ch?.narrationScript) {
+        guideMap.set(ch.id, ch);
+      }
+    });
+    featuresSyncedCount++;
+  }
+  const mergedDynamicGuideChapters = Array.from(guideMap.values()).sort(
+    (a, b) => (a.order || 99) - (b.order || 99)
+  );
+
   const remoteVersion =
     (extras.latestReleaseTag ? extras.latestReleaseTag.replace(/^v/i, '') : null) ||
     payload.appVersion ||
@@ -644,6 +663,7 @@ function mergeRemotePayloadIntoDatabase(
     reminders: mergedReminders,
     announcements: mergedAnnouncements,
     branding: nextBranding,
+    dynamicGuideChapters: mergedDynamicGuideChapters,
     syncConfig: {
       ...prev.syncConfig,
       mode: 'online',
@@ -872,6 +892,7 @@ export function downloadCentralSyncJson(db: AppDatabase): void {
     extracurriculars: db.extracurriculars,
     reminders: db.reminders,
     announcements: db.announcements,
+    dynamicGuideChapters: db.dynamicGuideChapters || [],
   };
 
   const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });

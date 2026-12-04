@@ -1,9 +1,10 @@
 import React, { useState } from 'react';
 import { Bell, Copy, Edit3, Plus, Trash2, Volume2, X } from 'lucide-react';
 import { AppDatabase, DayOfWeek, ScheduleItem, ScheduleType } from '../types';
-import { DAY_NAMES, DEFAULT_SUBJECTS, getTodayDayOfWeek, SHORT_DAY_NAMES } from '../data/defaultData';
+import { DAY_NAMES, DEFAULT_SUBJECTS, formatLocalDateISO, getTodayDayOfWeek, SHORT_DAY_NAMES } from '../data/defaultData';
 import { buildAlarmSpeechText, playAlarmChime, speakIndonesian } from '../utils/audioAlarm';
 import { exportScheduleOfficial } from '../utils/exportOfficial';
+import { isKaldikHolidayDate } from '../utils/kaldikPondok';
 import { ExportButtons } from '../components/ExportButtons';
 
 interface SchedulePageProps {
@@ -171,6 +172,27 @@ export const SchedulePage: React.FC<SchedulePageProps> = ({
           </button>
         </div>
       </div>
+
+      {(() => {
+        const todayKaldik = isKaldikHolidayDate(db.academicCalendar, formatLocalDateISO());
+        if (todayKaldik.allEvents.length === 0) return null;
+        return (
+          <div
+            className={`rounded-2xl border px-4 py-3 text-xs flex flex-wrap items-center justify-between gap-2 ${
+              todayKaldik.isHoliday
+                ? 'bg-rose-50 border-rose-200 text-rose-900'
+                : 'bg-emerald-50 border-emerald-200 text-emerald-950'
+            }`}
+          >
+            <div>
+              <span className="font-bold">
+                Rujukan Kaldik Pondok Hari Ini ({todayKaldik.isHoliday ? 'Hari Libur KBM' : 'Agenda Pondok'}):{' '}
+              </span>
+              <span>{todayKaldik.allEvents.map((e) => e.title).join(' · ')}</span>
+            </div>
+          </div>
+        );
+      })()}
 
       {/* Horizontal Day Selector */}
       <div className="rounded-2xl bg-white border border-slate-200/90 p-2 flex items-center gap-1.5 overflow-x-auto">

@@ -67,8 +67,8 @@ export const MoreMenuPage: React.FC<MoreMenuPageProps> = ({
         },
         {
           id: 'kalender' as NavTab,
-          title: 'Kalender Akademik & Hari Libur Pesantren',
-          desc: 'Atur jadwal libur & ujian yang otomatis dilewati pada Terusan Jurnal',
+          title: 'Kaldik Pondok (Impor PDF / Excel · Rujukan Semua Data)',
+          desc: 'Impor dari PDF/Excel, edit/tambah/hapus sebagian atau menyeluruh & rujukan Terusan Jurnal',
           icon: Calendar,
         },
         {

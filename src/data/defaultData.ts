@@ -1,7 +1,8 @@
 import { AppDatabase, ReportPageSettings, VersionRecord } from '../types';
+import { buildOfficialKaldikPonpes2027Events } from '../utils/kaldikPondok';
 
-export const CURRENT_APP_VERSION = '1.9.0';
-export const CURRENT_SCHEMA_VERSION = 7;
+export const CURRENT_APP_VERSION = '2.0.0';
+export const CURRENT_SCHEMA_VERSION = 8;
 
 export const DAY_NAMES: Record<number, string> = {
   1: 'Senin',
@@ -176,6 +177,17 @@ export const SYSTEM_RELEASE_MANIFEST: Omit<VersionRecord, 'recordedOnDeviceAt'>[
     changes: [
       { type: 'Added', summary: 'Fitur Petunjuk Penggunaan Aplikasi secara Audio-Visual Animatif di Menu Lainnya (Mode Putar Teratur Bab 1–12 maupun Mode Pilih Penjelasan Fitur dengan narasi suara Bahasa Indonesia).' },
       { type: 'Updated', summary: 'Mode Operasi: Online (Sinkronisasi GitHub) kini dilengkapi snapshot pengaman otomatis dan penggabungan non-destruktif yang memperbarui sistem & fitur aplikasi tanpa menghapus data yang sudah ada di perangkat dari versi sebelumnya.' },
+    ],
+  },
+  {
+    version: '2.0.0',
+    releasedAt: '2026-12-03',
+    title: 'Kaldik Pondok (Impor PDF & Excel) + Panduan Audio-Visual Terupdate Otomatis',
+    source: 'system_release',
+    changes: [
+      { type: 'Added', summary: 'Fitur Kaldik Pondok dengan impor langsung dari file PDF (termasuk Kaldik Ponpes Trubus Iman Semester Genap 2027) maupun file Excel, dilengkapi tampilan kalender bulanan dan manajemen edit, tambah, hapus sebagian maupun menyeluruh.' },
+      { type: 'Updated', summary: 'Kaldik Pondok menjadi kalender rujukan terpadu pada Beranda, Jadwal Mengajar, Absensi Santri, Jurnal Mengajar, Terusan Otomatis, Labu, dan Bundel Portofolio.' },
+      { type: 'Updated', summary: 'Petunjuk Penggunaan Audio-Visual Animatif otomatis memperbarui penjelasan, daftar fitur, dan narasi suara setiap kali aplikasi diperbarui (termasuk bab khusus Pembaruan Terbaru).' },
     ],
   },
 ];
@@ -545,6 +557,7 @@ export function createInitialDatabase(): AppDatabase {
         skipInTerusan: true,
         notes: 'Libur akhir semester ganjil santri Pondok Pesantren Trubus Iman.',
       },
+      ...buildOfficialKaldikPonpes2027Events(),
     ],
     counselingRecords: [
       {

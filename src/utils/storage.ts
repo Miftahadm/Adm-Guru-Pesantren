@@ -269,10 +269,9 @@ export async function loadDatabase(): Promise<{
       Array.isArray(raw.perangkatAjar) && raw.perangkatAjar.length > 0
         ? raw.perangkatAjar
         : defaults.perangkatAjar,
-    academicCalendar:
-      Array.isArray(raw.academicCalendar) && raw.academicCalendar.length > 0
-        ? raw.academicCalendar
-        : defaults.academicCalendar,
+    academicCalendar: Array.isArray(raw.academicCalendar)
+      ? raw.academicCalendar
+      : defaults.academicCalendar,
     counselingRecords:
       Array.isArray(raw.counselingRecords) && raw.counselingRecords.length > 0
         ? raw.counselingRecords
@@ -284,6 +283,9 @@ export async function loadDatabase(): Promise<{
     extracurriculars: Array.isArray(raw.extracurriculars) ? raw.extracurriculars : [],
     reminders: Array.isArray(raw.reminders) ? raw.reminders : [],
     versionHistory: Array.isArray(raw.versionHistory) ? raw.versionHistory : defaults.versionHistory,
+    dynamicGuideChapters: Array.isArray(raw.dynamicGuideChapters)
+      ? raw.dynamicGuideChapters
+      : [],
   };
 
   const reconciled = reconcileAppVersion(merged);
@@ -477,6 +479,9 @@ export async function parseBackupFile(file: File): Promise<AppDatabase> {
     versionHistory: Array.isArray(candidate.versionHistory)
       ? candidate.versionHistory
       : defaults.versionHistory,
+    dynamicGuideChapters: Array.isArray(candidate.dynamicGuideChapters)
+      ? candidate.dynamicGuideChapters
+      : [],
   };
 
   const reconciledDb = reconcileAppVersion(restored).database;

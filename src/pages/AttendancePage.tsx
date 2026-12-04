@@ -3,6 +3,7 @@ import { CheckCheck, ChevronLeft, ChevronRight, Users } from 'lucide-react';
 import { AppDatabase, AttendanceRecord, AttendanceStatus } from '../types';
 import { formatLocalDateISO } from '../data/defaultData';
 import { exportAttendanceOfficial, formatIndonesianDate } from '../utils/exportOfficial';
+import { isKaldikHolidayDate } from '../utils/kaldikPondok';
 import { ExportButtons } from '../components/ExportButtons';
 
 interface AttendancePageProps {
@@ -189,6 +190,26 @@ export const AttendancePage: React.FC<AttendancePageProps> = ({
           </button>
         </div>
       </div>
+
+      {(() => {
+        const kaldikDay = isKaldikHolidayDate(db.academicCalendar, dateISO);
+        if (kaldikDay.allEvents.length === 0) return null;
+        return (
+          <div
+            className={`rounded-2xl border px-4 py-3 text-xs ${
+              kaldikDay.isHoliday
+                ? 'bg-rose-50 border-rose-200 text-rose-900'
+                : 'bg-indigo-50 border-indigo-200 text-indigo-950'
+            }`}
+          >
+            <p className="font-bold">
+              Rujukan Kaldik Pondok ({formatIndonesianDate(dateISO)}):{' '}
+              {kaldikDay.isHoliday ? 'Tanggal Libur KBM / Perpulangan' : 'Agenda / Ujian Pondok'}
+            </p>
+            <p className="mt-0.5">{kaldikDay.allEvents.map((e) => e.title).join(' · ')}</p>
+          </div>
+        );
+      })()}
 
       {/* Live Counters (H / S / I / A) */}
       <div className="grid grid-cols-4 gap-2.5 sm:gap-3.5">

@@ -26,6 +26,7 @@ import {
 import { AppDatabase, AppMode, NavTab, ScheduleItem } from '../types';
 import { DAY_NAMES, formatLocalDateISO, getTodayDayOfWeek } from '../data/defaultData';
 import { formatIndonesianDate, formatTodayIndonesian } from '../utils/exportOfficial';
+import { getUpcomingKaldikEvents, isKaldikHolidayDate } from '../utils/kaldikPondok';
 import { BrandLogo } from '../components/BrandLogo';
 import { ShareApkModal } from '../components/ShareApkModal';
 
@@ -88,6 +89,9 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
   const backupSummary = db.lastBackupAt
     ? `Cadangan terakhir ${new Date(db.lastBackupAt).toLocaleDateString('id-ID')}`
     : 'Data di perangkat · belum dicadangkan';
+
+  const todayKaldik = isKaldikHolidayDate(db.academicCalendar, todayISO);
+  const upcomingKaldik = getUpcomingKaldikEvents(db.academicCalendar, todayISO, 3);
 
   return (
     <div className="space-y-6">
@@ -324,6 +328,65 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
         )}
       </section>
 
+      {/* Kaldik Pondok Global Reference Strip */}
+      <section className="rounded-2xl bg-white border border-slate-200/90 p-4 flex flex-col md:flex-row md:items-center justify-between gap-3">
+        <div className="flex items-start gap-3 min-w-0">
+          <div
+            className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${
+              todayKaldik.isHoliday
+                ? 'bg-rose-100 text-rose-800'
+                : todayKaldik.allEvents.length > 0
+                  ? 'bg-emerald-100 text-emerald-800'
+                  : 'bg-slate-100 text-slate-700'
+            }`}
+          >
+            <Calendar className="w-5 h-5" />
+          </div>
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center gap-2">
+              <p className="text-xs font-extrabold text-slate-900">
+                Rujukan Kaldik Pondok Hari Ini
+              </p>
+              <span
+                className={`px-2 py-0.5 rounded-md text-[10px] font-bold ${
+                  todayKaldik.isHoliday
+                    ? 'bg-rose-100 text-rose-800'
+                    : todayKaldik.allEvents.length > 0
+                      ? 'bg-emerald-100 text-emerald-800'
+                      : 'bg-slate-100 text-slate-600'
+                }`}
+              >
+                {todayKaldik.isHoliday
+                  ? 'Libur KBM (Kaldik Pondok)'
+                  : todayKaldik.allEvents.length > 0
+                    ? 'Ada Agenda Kaldik'
+                    : 'Hari KBM Aktif'}
+              </span>
+            </div>
+            {todayKaldik.allEvents.length > 0 ? (
+              <p className="text-xs text-slate-700 mt-0.5 font-semibold">
+                {todayKaldik.allEvents.map((e) => e.title).join(' · ')}
+              </p>
+            ) : upcomingKaldik.length > 0 ? (
+              <p className="text-xs text-slate-500 mt-0.5 truncate">
+                Agenda terdekat: <strong className="text-slate-700">{upcomingKaldik[0].startDate}</strong> — {upcomingKaldik[0].title}
+              </p>
+            ) : (
+              <p className="text-xs text-slate-500 mt-0.5">
+                Belum ada agenda Kaldik Pondok terdekat. Impor PDF/Excel di menu Kaldik Pondok.
+              </p>
+            )}
+          </div>
+        </div>
+        <button
+          type="button"
+          onClick={() => onNavigate('kalender')}
+          className="min-h-[36px] px-3.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-900 text-xs font-bold whitespace-nowrap self-start md:self-auto"
+        >
+          Kelola Kaldik Pondok ({(db.academicCalendar || []).length})
+        </button>
+      </section>
+
       {/* Missing Attendance Alert Banner */}
       {classMissingAttendance && (
         <div className="rounded-2xl bg-amber-50 border border-amber-200/90 px-4 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -444,8 +507,8 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
                 },
                 {
                   id: 'kalender' as NavTab,
-                  title: 'Kalender Akademik & Hari Libur Pesantren',
-                  desc: `${(db.academicCalendar || []).length} agenda · Otomatis lewati hari libur di Terusan`,
+                  title: 'Kaldik Pondok (Kalender Rujukan PDF / Excel)',
+                  desc: `${(db.academicCalendar || []).length} agenda · Impor PDF/Excel, rujukan semua data & Terusan`,
                   icon: Calendar,
                 },
                 {

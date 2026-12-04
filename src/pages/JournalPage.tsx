@@ -39,6 +39,7 @@ import {
 import { TerusanModal } from '../components/TerusanModal';
 import { ReportFormatSettingsModal } from '../components/ReportFormatSettingsModal';
 import { TerusanInfoModal } from '../components/TerusanInfoModal';
+import { isKaldikHolidayDate } from '../utils/kaldikPondok';
 
 interface JournalPageProps {
   db: AppDatabase;
@@ -556,33 +557,51 @@ export const JournalPage: React.FC<JournalPageProps> = ({
               const isSelected = cell.iso === selectedDate;
               const isToday = cell.iso === todayISO;
               const marks = journalsByDate.get(cell.iso);
+              const kaldikDay = isKaldikHolidayDate(db.academicCalendar, cell.iso);
+              const hasKaldikUjian = kaldikDay.allEvents.some((e) => e.category === 'ujian');
               return (
                 <button
                   key={cell.iso}
                   type="button"
                   onClick={() => setSelectedDate(cell.iso!)}
+                  title={
+                    kaldikDay.allEvents.length > 0
+                      ? `Kaldik Pondok: ${kaldikDay.allEvents.map((e) => e.title).join(', ')}`
+                      : undefined
+                  }
                   className={`h-11 rounded-xl flex flex-col items-center justify-center relative transition-colors font-mono text-xs tabular-nums ${
                     isSelected
                       ? 'bg-emerald-800 text-white font-bold'
-                      : isToday
-                        ? 'bg-emerald-50 text-emerald-900 font-bold border border-emerald-200'
-                        : 'text-slate-700 hover:bg-slate-100'
+                      : kaldikDay.isHoliday
+                        ? 'bg-rose-50 text-rose-900 font-bold border border-rose-200 hover:bg-rose-100'
+                        : isToday
+                          ? 'bg-emerald-50 text-emerald-900 font-bold border border-emerald-200'
+                          : hasKaldikUjian
+                            ? 'bg-indigo-50/70 text-indigo-900 font-semibold border border-indigo-200/70 hover:bg-indigo-100'
+                            : 'text-slate-700 hover:bg-slate-100'
                   }`}
                 >
                   <span>{cell.day}</span>
-                  {marks && (
+                  {(marks || kaldikDay.allEvents.length > 0) && (
                     <span className="flex items-center gap-0.5 mt-0.5">
-                      {marks.inClass > 0 && (
+                      {marks && marks.inClass > 0 && (
                         <span
                           className={`w-1.5 h-1.5 rounded-full ${
                             isSelected ? 'bg-emerald-200' : 'bg-emerald-600'
                           }`}
                         />
                       )}
-                      {marks.nonClass > 0 && (
+                      {marks && marks.nonClass > 0 && (
                         <span
                           className={`w-1.5 h-1.5 rounded-full ${
                             isSelected ? 'bg-amber-300' : 'bg-amber-500'
+                          }`}
+                        />
+                      )}
+                      {kaldikDay.isHoliday && (
+                        <span
+                          className={`w-1.5 h-1.5 rounded-full ${
+                            isSelected ? 'bg-rose-300' : 'bg-rose-600'
                           }`}
                         />
                       )}
@@ -593,7 +612,7 @@ export const JournalPage: React.FC<JournalPageProps> = ({
             })}
           </div>
 
-          <div className="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-500">
+          <div className="mt-4 pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500">
             <span className="inline-flex items-center gap-1.5">
               <span className="w-2 h-2 rounded-full bg-emerald-600" />
               Di Kelas
@@ -601,6 +620,10 @@ export const JournalPage: React.FC<JournalPageProps> = ({
             <span className="inline-flex items-center gap-1.5">
               <span className="w-2 h-2 rounded-full bg-amber-500" />
               Non Kelas
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+              <span className="w-2 h-2 rounded-full bg-rose-600" />
+              Libur Kaldik
             </span>
             <button
               type="button"
@@ -645,6 +668,25 @@ export const JournalPage: React.FC<JournalPageProps> = ({
               </button>
             </div>
           </div>
+
+          {(() => {
+            const kaldikDay = isKaldikHolidayDate(db.academicCalendar, selectedDate);
+            if (kaldikDay.allEvents.length === 0) return null;
+            return (
+              <div
+                className={`rounded-2xl border px-3.5 py-2.5 text-xs ${
+                  kaldikDay.isHoliday
+                    ? 'bg-rose-50 border-rose-200 text-rose-900'
+                    : 'bg-indigo-50 border-indigo-200 text-indigo-950'
+                }`}
+              >
+                <span className="font-bold">
+                  Rujukan Kaldik Pondok ({kaldikDay.isHoliday ? 'Libur · Dilewati Terusan' : 'Agenda Pondok'}):{' '}
+                </span>
+                <span>{kaldikDay.allEvents.map((e) => e.title).join(' · ')}</span>
+              </div>
+            );
+          })()}
 
           {/* Smart Continuity Prompt when viewed month is still empty */}
           {!viewedMonthHasJournals && availableMonths.length > 0 && (

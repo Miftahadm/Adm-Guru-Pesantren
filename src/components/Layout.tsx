@@ -48,7 +48,7 @@ const PAGE_TITLES: Record<NavTab, string> = {
   journal: 'Jurnal Mengajar',
   labu: 'Labu (Laporan Bulanan)',
   perangkat: 'Perangkat Ajar (Prota, Promes & RPP)',
-  kalender: 'Kalender Akademik & Hari Libur',
+  kalender: 'Kaldik Pondok (Kalender Rujukan)',
   konseling: 'Buku Konseling, Adab & Prestasi Santri',
   students: 'Data Siswa',
   extracurricular: 'Ekstrakurikuler & Les',
@@ -82,7 +82,7 @@ const SIDEBAR_GROUPS: Array<{
     heading: 'Di Luar Mengajar & Data',
     items: [
       { id: 'konseling', label: 'Buku Konseling & Adab', icon: HeartHandshake },
-      { id: 'kalender', label: 'Kalender Akademik', icon: Calendar },
+      { id: 'kalender', label: 'Kaldik Pondok (Rujukan)', icon: Calendar },
       { id: 'extracurricular', label: 'Ekskul & Les', icon: Sparkles },
       { id: 'reminders', label: 'Catatan & Pengingat', icon: Bell },
       { id: 'reports', label: 'Rekap & Portofolio', icon: FileSpreadsheet },

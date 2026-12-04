@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef, useCallback } from 'react';
+import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react';
 import {
   Play,
   Pause,
@@ -27,8 +27,15 @@ import {
   Radio,
   Layers,
   ExternalLink,
+  History,
+  RefreshCw,
 } from 'lucide-react';
-import { AppDatabase, NavTab } from '../types';
+import {
+  AppDatabase,
+  DynamicGuideChapter,
+  DynamicGuideStepItem,
+  NavTab,
+} from '../types';
 import {
   playGuideTransitionTone,
   speakIndonesianWithCallback,
@@ -42,528 +49,662 @@ interface GuidePageProps {
 }
 
 export type GuidePlayMode = 'sequential' | 'selective';
+export type GuideStepItem = DynamicGuideStepItem;
+export type GuideChapter = DynamicGuideChapter;
 
-export interface GuideStepItem {
-  stepNumber: number;
-  title: string;
-  detail: string;
-  badge: string;
+function buildLiveGuideChapters(db: AppDatabase): DynamicGuideChapter[] {
+  const appVersion = db.installedAppVersion || '2.0.0';
+  const teacherFullName = db.profile.fullName?.trim() || 'Miftahur Rosyidin, S.Sy, S.H.I';
+  const teacherNick = db.profile.nickName?.trim() || 'Ustadz Miftah';
+  const hasPhoto = Boolean(db.profile.photoDataUrl);
+  const classesCount = db.classes.length;
+  const studentsCount = db.students.length;
+  const schedulesCount = db.schedules.length;
+  const perangkatCount = (db.perangkatAjar || []).length;
+  const journalsCount = db.journals.length;
+  const labuCount = (db.labuEntries || []).length;
+  const kaldikCount = (db.academicCalendar || []).length;
+  const counselingCount = (db.counselingRecords || []).length;
+  const announcementsCount = (db.announcements || []).length;
+  const syncModeLabel =
+    db.syncConfig.mode === 'online'
+      ? 'Online (Sinkronisasi GitHub)'
+      : 'Offline Perangkat';
+  const latestRelease = db.versionHistory?.[0];
+  const prevRelease = db.versionHistory?.[1];
+
+  const baseChapters: DynamicGuideChapter[] = [
+    {
+      id: 'beranda-biodata',
+      order: 1,
+      title: 'Beranda, Biodata & Foto Profil Guru',
+      shortTitle: 'Beranda & Biodata',
+      category: 'Utama',
+      targetTab: 'dashboard',
+      openProfileModal: true,
+      durationSec: 12,
+      accentColor: 'from-emerald-600 to-teal-700',
+      iconName: 'home',
+      summary: `Pusat kendali harian ${teacherFullName} dengan tampilan Logo Pesantren di atas Foto Profil (${
+        hasPhoto ? 'Foto sudah terpasang' : 'siap unggah foto'
+      }), ringkasan jadwal & Kaldik Pondok hari ini.`,
+      narrationScript: `Bab satu: Beranda dan Biodata Guru. Saat ini profil aktif adalah ${teacherFullName} dengan sapaan ${teacherNick}. Di halaman Beranda, Anda dapat melihat ringkasan jadwal mengajar hari ini, kalender rujukan Kaldik Pondok, pengumuman pesantren, serta tombol Biodata Guru untuk mengatur identitas, sapaan suara alarm, dan foto profil diri yang tampil tepat di bawah logo Trubus Iman.`,
+      highlights: [
+        'Logo Trubus Iman otomatis tampil di atas Foto Profil Guru',
+        `Biodata aktif: ${teacherNick} (${classesCount} kelas, ${studentsCount} santri)`,
+        'Pintasan 1-Klik ke Bagikan APK Android & Seluruh Modul',
+      ],
+      steps: [
+        {
+          stepNumber: 1,
+          title: 'Buka Pengaturan Biodata & Lembaga',
+          detail:
+            'Klik tombol "Biodata Guru" di kartu utama Beranda untuk mengisi identitas lengkap, gelar, NIP/NIY, dan tahun ajaran.',
+          badge: 'Identitas Guru',
+        },
+        {
+          stepNumber: 2,
+          title: 'Unggah Foto Data Diri Guru',
+          detail:
+            'Pilih foto profil terbaik Anda; sistem otomatis merapikan ukuran gambar agar ringan dan tampil di bawah logo.',
+          badge: hasPhoto ? 'Foto Terpasang' : 'Foto Profil',
+        },
+        {
+          stepNumber: 3,
+          title: 'Pantau Ringkasan KBM & Kaldik Harian',
+          detail:
+            'Lihat jadwal aktif hari ini, agenda Kaldik Pondok, pengingat aktif, dan akses cepat ke seluruh modul administrasi.',
+          badge: 'Monitoring Harian',
+        },
+      ],
+    },
+    {
+      id: 'mode-operasi-sync',
+      order: 2,
+      title: 'Mode Operasi: Offline vs Online (Update Tanpa Hapus Data)',
+      shortTitle: 'Mode Offline & Online',
+      category: 'Utama',
+      targetTab: 'dashboard',
+      durationSec: 13,
+      accentColor: 'from-blue-600 to-indigo-700',
+      iconName: 'globe',
+      updatedInVersion: appVersion,
+      summary: `Mode saat ini: ${syncModeLabel} (v${appVersion}). Bekerja 100% Offline di kelas atau klik Mode Online untuk memperbarui fitur & sistem dari GitHub tanpa menghapus data perangkat versi sebelumnya.`,
+      narrationScript: `Bab dua: Mode Operasi Offline dan Online. Aplikasi versi ${appVersion} menyimpan seluruh data secara aman di memori perangkat Anda meski tanpa internet. Saat mengeklik tombol Mode Online Sinkronisasi GitHub di Beranda, sistem terlebih dahulu membuat cadangan pengaman internal lalu menggabungkan pembaruan fitur, panduan, dan pengumuman terbaru tanpa menghapus data yang sudah ada di perangkat versi sebelumnya.`,
+      highlights: [
+        'Snapshot Pengaman otomatis sebelum pembaruan Mode Online',
+        'Update sistem & fitur mempertahankan 100% data versi sebelumnya',
+        `Status saat ini: ${announcementsCount} pengumuman pusat tersinkron`,
+      ],
+      steps: [
+        {
+          stepNumber: 1,
+          title: 'Gunakan Mode Offline Saat Mengajar',
+          detail:
+            'Input absensi, nilai, dan jurnal di dalam kelas tanpa khawatir koneksi internet terputus.',
+          badge: '100% Offline-First',
+        },
+        {
+          stepNumber: 2,
+          title: 'Klik Tombol "Online (Sinkronisasi GitHub)"',
+          detail:
+            'Satu klik pada tombol Online di Beranda otomatis memperbarui sistem & fitur sambil menjaga seluruh data lama tetap utuh.',
+          badge: 'Aman Tanpa Hapus Data',
+        },
+        {
+          stepNumber: 3,
+          title: 'Cek Versi & Pembaruan Otomatis Panduan',
+          detail:
+            'Setiap kali versi aplikasi terupdate, Riwayat Versi dan Petunjuk Audio-Visual ini ikut terupdate otomatis.',
+          badge: `Aktif v${appVersion}`,
+        },
+      ],
+    },
+    {
+      id: 'jadwal-alarm',
+      order: 3,
+      title: 'Jadwal Mengajar & Alarm Suara Otomatis',
+      shortTitle: 'Jadwal & Alarm Suara',
+      category: 'Akademik & KBM',
+      targetTab: 'schedule',
+      durationSec: 12,
+      accentColor: 'from-teal-600 to-emerald-700',
+      iconName: 'calendar',
+      summary: `Kelola ${classesCount} kelas dan ${schedulesCount} sesi jam mengajar mingguan lengkap dengan sapaan alarm suara Bahasa Indonesia serta deteksi agenda Kaldik Pondok hari ini.`,
+      narrationScript: `Bab tiga: Jadwal Mengajar dan Alarm Suara. Saat ini tercatat ${schedulesCount} sesi jadwal di ${classesCount} kelas. Aplikasi akan membunyikan bel dan menyapa ${teacherNick} dengan suara Bahasa Indonesia sebelum jam mengajar dimulai, serta menampilkan penanda jika bertepatan dengan agenda atau hari libur Kaldik Pondok.`,
+      highlights: [
+        `Alarm suara menyapa ${teacherNick} dalam Bahasa Indonesia`,
+        'Menampilkan penanda agenda / libur rujukan dari Kaldik Pondok',
+        'Terhubung otomatis dengan Jurnal Mengajar & Terusan Otomatis',
+      ],
+      steps: [
+        {
+          stepNumber: 1,
+          title: 'Atur Daftar Kelas & Mata Pelajaran',
+          detail:
+            'Buat kelas (misal Kelas 7A, KMI 1) dan daftarkan mata pelajaran yang Anda ajarkan.',
+          badge: `${classesCount} Kelas Aktif`,
+        },
+        {
+          stepNumber: 2,
+          title: 'Input Jam Mengajar Mingguan',
+          detail:
+            'Tentukan hari, jam ke, waktu mulai-selesai, serta aktifkan pengingat alarm untuk tiap sesi.',
+          badge: `${schedulesCount} Sesi Jadwal`,
+        },
+        {
+          stepNumber: 3,
+          title: 'Uji & Dengarkan Sapaan Alarm Suara',
+          detail:
+            'Klik tombol Uji Alarm Suara untuk memastikan volume dan kecepatan bicara sudah pas.',
+          badge: 'Voice TTS',
+        },
+      ],
+    },
+    {
+      id: 'perangkat-ajar',
+      order: 4,
+      title: 'Generator Perangkat Ajar (Prota, Promes & RPP 1 Hal)',
+      shortTitle: 'Prota, Promes & RPP',
+      category: 'Akademik & KBM',
+      targetTab: 'perangkat',
+      durationSec: 12,
+      accentColor: 'from-violet-600 to-purple-700',
+      iconName: 'perangkat',
+      summary: `Susun Program Tahunan, Program Semester, dan Modul Ajar/RPP 1 Halaman (${perangkatCount} item tersimpan) yang materinya otomatis menjadi saran siap pakai di Jurnal Mengajar.`,
+      narrationScript: `Bab empat: Generator Perangkat Ajar. Saat ini terdapat ${perangkatCount} dokumen perangkat ajar tersimpan. Setiap topik materi yang disimpan pada Prota, Promes, maupun RPP Satu Halaman akan otomatis muncul sebagai pilihan materi siap pakai saat Anda mengisi Jurnal Mengajar.`,
+      highlights: [
+        `Tersimpan ${perangkatCount} item Prota, Promes & Modul RPP 1 Halaman`,
+        'Topik materi otomatis terhubung ke saran input Jurnal Mengajar',
+        'Cetak langsung ke dokumen PDF resmi atau tabel Excel',
+      ],
+      steps: [
+        {
+          stepNumber: 1,
+          title: 'Pilih Jenis Dokumen (Prota / Promes / Modul RPP)',
+          detail:
+            'Isi kompetensi, materi pokok, alokasi JP, tujuan pembelajaran, dan langkah kegiatan.',
+          badge: 'Perencanaan',
+        },
+        {
+          stepNumber: 2,
+          title: 'Gunakan Materi Otomatis di Jurnal',
+          detail:
+            'Saat mengisi Jurnal Mengajar, pilih topik dari Perangkat Ajar tanpa perlu mengetik ulang.',
+          badge: 'Integrasi Jurnal',
+        },
+        {
+          stepNumber: 3,
+          title: 'Ekspor PDF RPP 1 Halaman & Excel',
+          detail:
+            'Unduh dokumen perangkat ajar lengkap dengan blok pengesahan Kepala Madrasah dan Guru.',
+          badge: 'Cetak Resmi',
+        },
+      ],
+    },
+    {
+      id: 'data-santri',
+      order: 5,
+      title: 'Data Santri / Siswa & Impor Massal',
+      shortTitle: 'Data Santri / Siswa',
+      category: 'Akademik & KBM',
+      targetTab: 'students',
+      durationSec: 11,
+      accentColor: 'from-cyan-600 to-blue-700',
+      iconName: 'users',
+      summary: `Kelola database santri (${studentsCount} santri aktif) per kelas lengkap dengan NIS dan jenis kelamin (L/P) yang otomatis menghitung jumlah murid di Labu dan Absensi.`,
+      narrationScript: `Bab lima: Data Santri dan Siswa. Saat ini tercatat ${studentsCount} data santri di ${classesCount} kelas. Jumlah santri laki-laki dan perempuan per kelas dihitung secara otomatis untuk tabel Absensi, Daftar Nilai, Buku Konseling, dan Laporan Bulanan Labu.`,
+      highlights: [
+        `${studentsCount} santri terdata rapi dengan input satuan atau massal`,
+        'Rekap jumlah santri Laki-laki (L) & Perempuan (P) otomatis',
+        'Tersinkron langsung ke Absensi, Nilai, Konseling & Labu',
+      ],
+      steps: [
+        {
+          stepNumber: 1,
+          title: 'Pilih Kelas & Tambah Santri',
+          detail:
+            'Gunakan fitur Tambah Massal untuk menyalin daftar nama santri dari file sekolah dengan cepat.',
+          badge: 'Input Cepat',
+        },
+        {
+          stepNumber: 2,
+          title: 'Verifikasi NIS & Jenis Kelamin (L/P)',
+          detail:
+            'Pastikan data L/P sesuai agar perhitungan kolom murid di Labu akurat.',
+          badge: 'Akurasi Data',
+        },
+        {
+          stepNumber: 3,
+          title: 'Kelola Perpindahan atau Pembaruan',
+          detail:
+            'Edit atau cari nama santri lintas kelas dalam hitungan detik.',
+          badge: 'Manajemen Kelas',
+        },
+      ],
+    },
+    {
+      id: 'absensi-santri',
+      order: 6,
+      title: 'Absensi Santri Harian & Rujukan Kaldik Pondok',
+      shortTitle: 'Absensi Santri (H/S/I/A)',
+      category: 'Akademik & KBM',
+      targetTab: 'attendance',
+      durationSec: 12,
+      accentColor: 'from-emerald-600 to-green-700',
+      iconName: 'attendance',
+      summary:
+        'Catat kehadiran santri (Hadir, Sakit, Izin, Alpa) dengan tombol "Hadir Semua" 1-klik, dilengkapi pengingat otomatis jika tanggal dipilih bertepatan dengan hari libur/ujian Kaldik Pondok.',
+      narrationScript:
+        'Bab enam: Absensi Santri. Pilih kelas, mata pelajaran, dan tanggal, lalu tekan Hadir Semua untuk mempercepat pencatatan. Halaman Absensi juga menampilkan info otomatis apabila tanggal yang dipilih bertepatan dengan hari libur atau ujian di Kaldik Pondok, serta terhubung langsung ke rekap ketidakhadiran Labu.',
+      highlights: [
+        'Tombol 1-Klik "Set Hadir Semua" menghemat waktu di kelas',
+        'Banner rujukan otomatis jika tanggal termasuk agenda Kaldik Pondok',
+        'Rekap persentase kehadiran otomatis per bulan & semester',
+      ],
+      steps: [
+        {
+          stepNumber: 1,
+          title: 'Pilih Kelas, Mapel & Tanggal KBM',
+          detail:
+            'Sistem menampilkan daftar santri sekaligus memeriksa apakah tanggal tersebut ada agenda Kaldik Pondok.',
+          badge: 'Siap Absen',
+        },
+        {
+          stepNumber: 2,
+          title: 'Tandai Status H / S / I / A',
+          detail:
+            'Klik tombol status warna-warni untuk setiap santri dan tambahkan keterangan bila perlu.',
+          badge: '1-Klik Status',
+        },
+        {
+          stepNumber: 3,
+          title: 'Simpan & Lihat Persentase Kehadiran',
+          detail:
+            'Data tersimpan otomatis dan siap dicetak di Pusat Laporan atau disinkronkan ke Labu.',
+          badge: 'Terekap Otomatis',
+        },
+      ],
+    },
+    {
+      id: 'daftar-nilai-kkm',
+      order: 7,
+      title: 'Daftar Nilai, Analisis KKM & Rapor Bayangan PDF',
+      shortTitle: 'Nilai, KKM & Rapor',
+      category: 'Akademik & KBM',
+      targetTab: 'grades',
+      durationSec: 13,
+      accentColor: 'from-amber-600 to-orange-700',
+      iconName: 'grades',
+      summary:
+        'Input nilai Tugas, UH, PTS, dan PAS dengan perhitungan rata-rata otomatis, analisis ketuntasan KKM (Remedial/Pengayaan), serta cetak Rapor Bayangan PDF.',
+      narrationScript:
+        'Bab tujuh: Daftar Nilai dan Analisis KKM. Masukkan nilai Tugas, Ulangan Harian, PTS, dan PAS. Aplikasi otomatis menghitung nilai akhir, predikat A sampai D, memisahkan santri yang Tuntas Pengayaan atau Belum Tuntas Remedial sesuai standar KKM, serta mencetak Kartu Rapor Bayangan PDF per santri.',
+      highlights: [
+        'Hitung otomatis Rata-rata, Predikat (A/B/C/D) & Peringkat',
+        'Analisis KKM interaktif: Daftar Santri Remedial vs Pengayaan',
+        'Cetak Kartu Rapor Bayangan PDF individual maupun kolektif',
+      ],
+      steps: [
+        {
+          stepNumber: 1,
+          title: 'Atur Bobot / Standar KKM & Input Nilai',
+          detail:
+            'Ketik nilai Tugas 1-3, UH 1-2, PTS, dan PAS langsung pada tabel interaktif.',
+          badge: 'Tabel Nilai',
+        },
+        {
+          stepNumber: 2,
+          title: 'Buka Panel Analisis Ketuntasan KKM',
+          detail:
+            'Lihat jumlah santri yang lulus KKM dan daftar santri yang membutuhkan program Remedial.',
+          badge: 'Analisis KKM',
+        },
+        {
+          stepNumber: 3,
+          title: 'Cetak Rapor Bayangan Santri (PDF)',
+          detail:
+            'Unduh kartu laporan capaian akademik santri siap bagikan ke wali santri.',
+          badge: 'Rapor Bayangan',
+        },
+      ],
+    },
+    {
+      id: 'jurnal-mengajar',
+      order: 8,
+      title: 'Jurnal Mengajar, Impor Excel & Terusan Otomatis',
+      shortTitle: 'Jurnal & Terusan Otomatis',
+      category: 'Laporan & Otomasi',
+      targetTab: 'journal',
+      durationSec: 14,
+      accentColor: 'from-emerald-700 to-teal-800',
+      iconName: 'journal',
+      summary: `Catat kegiatan KBM & Non-KBM (${journalsCount} entri jurnal tercatat), impor file Excel, atau gunakan Terusan Otomatis sebulan penuh yang otomatis melewati tanggal libur Kaldik Pondok.`,
+      narrationScript: `Bab delapan: Jurnal Mengajar dan Terusan Otomatis. Saat ini tercatat ${journalsCount} entri jurnal. Anda dapat mengisi jurnal harian, menarik materi dari Perangkat Ajar, mengimpor file Excel, atau menjalankan Terusan Otomatis sebulan penuh yang secara cerdas melewati tanggal libur Kaldik Pondok sekaligus menyinkronkan Laporan Bulanan Labu.`,
+      highlights: [
+        'Sinkronisasi 2 Arah: Setiap perubahan Jurnal otomatis mengupdate Labu',
+        'Terusan Otomatis 1 Bulan Penuh melewati hari libur Kaldik Pondok',
+        'Impor file Excel/CSV & Preview PDF resmi ber-Kop Pesantren',
+      ],
+      steps: [
+        {
+          stepNumber: 1,
+          title: 'Input Jurnal atau Pilih Materi dari RPP',
+          detail:
+            'Catat tanggal, kelas, jam ke, materi, serta lihat catatan Kaldik Pondok pada tanggal tersebut.',
+          badge: 'Input & Saran RPP',
+        },
+        {
+          stepNumber: 2,
+          title: 'Gunakan "Terusan Otomatis" / Impor Excel',
+          detail:
+            'Generate kegiatan mengajar sebulan penuh dari Jadwal Mengajar dengan melewati hari libur Kaldik.',
+          badge: 'Otomasi Kaldik',
+        },
+        {
+          stepNumber: 3,
+          title: 'Preview & Cetak PDF / Excel Ber-Kop',
+          detail:
+            'Lihat tampilan dokumen sebelum dicetak lengkap dengan kop surat dan tanda tangan.',
+          badge: 'Siap Cetak',
+        },
+      ],
+    },
+    {
+      id: 'labu-sinkron',
+      order: 9,
+      title: 'Labu (Laporan Bulanan) & Sinkronisasi 2 Arah',
+      shortTitle: 'Labu (Laporan Bulanan)',
+      category: 'Laporan & Otomasi',
+      targetTab: 'labu',
+      durationSec: 14,
+      accentColor: 'from-teal-700 to-cyan-800',
+      iconName: 'labu',
+      summary: `Format resmi Laporan Bulanan LABU (${labuCount} baris terekap) yang terhubung 2 arah secara real-time dengan Jurnal Mengajar, Absensi, Data Santri, Tugas Tambahan, dan ringkasan Kaldik Pondok bulan aktif.`,
+      narrationScript: `Bab sembilan: Laporan Bulanan atau Labu. Saat ini terdapat ${labuCount} baris rekaman Labu. Setiap perubahan pada Jurnal Mengajar otomatis memperbarui tabel Labu secara real-time, lengkap dengan rekap jam mengajar, tugas tambahan, ketidakhadiran siswa, serta daftar agenda Kaldik Pondok pada bulan laporan tersebut.`,
+      highlights: [
+        'Otomatis terupdate real-time setiap ada perubahan di Jurnal Mengajar',
+        'Hitung otomatis murid L/P, absen guru/siswa, JP & ringkasan Kaldik bulan aktif',
+        'Ekspor Excel & PDF persis format resmi LABU Pesantren Trubus Iman',
+      ],
+      steps: [
+        {
+          stepNumber: 1,
+          title: 'Pilih Bulan & Tahun Laporan Labu',
+          detail:
+            'Data Labu beserta agenda Kaldik Pondok bulan berjalan langsung tampil otomatis.',
+          badge: 'Auto-Sync Jurnal',
+        },
+        {
+          stepNumber: 2,
+          title: 'Periksa Tugas Tambahan & Rekap Absensi',
+          detail:
+            'Jam tugas tambahan non-KBM dan ketidakhadiran siswa/guru terakumulasi secara presisi.',
+          badge: 'Rekap Presisi',
+        },
+        {
+          stepNumber: 3,
+          title: 'Preview & Unduh PDF / Excel Format LABU',
+          detail:
+            'Cetak halaman Labu lengkap dengan Kop Pesantren dan blok tanda tangan resmi.',
+          badge: 'Standar Resmi',
+        },
+      ],
+    },
+    {
+      id: 'kalender-akademik',
+      order: 10,
+      title: 'Kaldik Pondok (Impor PDF/Excel, Rujukan Global & Kelola Fleksibel)',
+      shortTitle: 'Kaldik Pondok',
+      category: 'Laporan & Otomasi',
+      targetTab: 'kalender',
+      durationSec: 14,
+      accentColor: 'from-indigo-600 to-blue-700',
+      iconName: 'kalender',
+      updatedInVersion: appVersion,
+      summary: `Impor Kaldik Pondok dari file PDF atau Excel (${kaldikCount} agenda aktif tersimpan) menjadi kalender rujukan seluruh data aplikasi. Mendukung edit, tambah, serta hapus sebagian terpilih maupun menyeluruh.`,
+      narrationScript: `Bab sepuluh: Kaldik Pondok. Saat ini terdapat ${kaldikCount} agenda Kaldik Pondok aktif. Anda dapat mengimpor jadwal langsung dari file PDF atau Excel Kaldik Pondok Trubus Iman. Data ini menjadi rujukan di Beranda, Jadwal, Absensi, Jurnal, Terusan Otomatis, Labu, dan Bundel Portofolio, serta bebas diedit, ditambah, atau dihapus sebagian terpilih maupun menyeluruh.`,
+      highlights: [
+        `Impor PDF/Excel resmi (${kaldikCount} agenda Kaldik aktif tersimpan)`,
+        'Kalender rujukan terpadu untuk Beranda, Jadwal, Absensi, Jurnal & Labu',
+        'Bisa tambah, edit massal/satuan, hapus sebagian, atau hapus menyeluruh',
+      ],
+      steps: [
+        {
+          stepNumber: 1,
+          title: 'Impor PDF atau Excel Kaldik Pondok',
+          detail:
+            'Unggah PDF Kaldik Pondok, file Excel, atau muat langsung PDF Kaldik Ponpes Trubus Iman.',
+          badge: 'Impor PDF/Excel',
+        },
+        {
+          stepNumber: 2,
+          title: 'Edit, Tambah, Hapus Sebagian atau Menyeluruh',
+          detail:
+            'Centang baris pilihan untuk ubah kategori atau hapus sebagian, maupun hapus menyeluruh dengan konfirmasi aman.',
+          badge: 'CRUD Lengkap',
+        },
+        {
+          stepNumber: 3,
+          title: 'Rujukan Otomatis di Seluruh Fitur Aplikasi',
+          detail:
+            'Tanggal libur & ujian pondok otomatis muncul di Beranda, Jadwal, Absensi, Jurnal, dan Terusan Otomatis.',
+          badge: 'Rujukan Global',
+        },
+      ],
+    },
+    {
+      id: 'buku-konseling-wa',
+      order: 11,
+      title: 'Buku Konseling, Adab, Prestasi & WA Wali Santri',
+      shortTitle: 'Konseling & WA Wali',
+      category: 'Akademik & KBM',
+      targetTab: 'konseling',
+      durationSec: 12,
+      accentColor: 'from-rose-600 to-pink-700',
+      iconName: 'konseling',
+      summary: `Catat pembinaan adab, capaian tahfidz, prestasi, atau pelanggaran santri (${counselingCount} catatan tersimpan) dengan sistem poin dan tombol kirim laporan WhatsApp ke Wali Santri.`,
+      narrationScript: `Bab sebelas: Buku Konseling, Adab, Prestasi, dan Tahfidz. Saat ini tercatat ${counselingCount} riwayat pembinaan. Tersedia tombol Kirim WhatsApp Satu Klik untuk menyampaikan laporan pembinaan yang santun dan terformat rapi langsung ke nomor orang tua atau wali santri.`,
+      highlights: [
+        'Kategori Adab, Tahfidz, Prestasi, Pembinaan & Pelanggaran',
+        `Rekap skor poin kebaikan (${counselingCount} catatan tercatat)`,
+        '1-Klik Kirim Laporan WhatsApp otomatis ke Orang Tua / Wali Santri',
+      ],
+      steps: [
+        {
+          stepNumber: 1,
+          title: 'Pilih Santri & Kategori Catatan',
+          detail:
+            'Tentukan apakah catatan berupa Prestasi, Tahfidz, Adab, atau Pembinaan/Pelanggaran.',
+          badge: 'Rekam Jejak',
+        },
+        {
+          stepNumber: 2,
+          title: 'Isi Deskripsi, Tindak Lanjut & Nomor WA Wali',
+          detail:
+            'Tuliskan kronologi singkat serta solusi pembinaan yang telah dilakukan guru.',
+          badge: 'Pembinaan',
+        },
+        {
+          stepNumber: 3,
+          title: 'Klik "Kirim WA Wali" atau Cetak PDF',
+          detail:
+            'Pesan laporan resmi berformat sopan siap dikirimkan ke WhatsApp wali santri.',
+          badge: 'Komunikasi Wali',
+        },
+      ],
+    },
+    {
+      id: 'portofolio-ttd-digital',
+      order: 12,
+      title: 'Kop, TTD/Stempel Digital & Bundel Portofolio 1-Klik',
+      shortTitle: 'TTD Digital & Portofolio',
+      category: 'Laporan & Otomasi',
+      targetTab: 'reports',
+      durationSec: 14,
+      accentColor: 'from-slate-800 to-emerald-800',
+      iconName: 'reports',
+      summary:
+        'Unggah gambar tanda tangan digital & stempel transparan, lalu cetak Bundel Portofolio Administrasi Guru Lengkap (8 Bagian PDF / 9 Sheet Excel termasuk Kaldik Pondok) dalam 1 klik.',
+      narrationScript:
+        'Bab dua belas: Tanda Tangan Digital dan Cetak Bundel Portofolio Lengkap. Unggah tanda tangan Guru, Kepala Madrasah, Pengawas, dan Stempel transparan di Pengaturan Kop. Di Pusat Laporan, satu klik langsung mengunduh Bundel Portofolio Lengkap berisi delapan bagian PDF atau sembilan sheet Excel termasuk Kaldik Pondok siap supervisi dan akreditasi.',
+      highlights: [
+        'Unggah Tanda Tangan Digital (Guru, Kepala, Pengawas) & Stempel',
+        '1-Klik Bundel Portofolio PDF Lengkap (Sampul + 8 Dokumen Resmi)',
+        '1-Klik Workbook Excel Lengkap (9 Sheet termasuk Kaldik Pondok)',
+      ],
+      steps: [
+        {
+          stepNumber: 1,
+          title: 'Atur Kop Surat, TTD Digital & Stempel',
+          detail:
+            'Unggah PNG transparan tanda tangan dan stempel di menu Pengaturan Kop & Format.',
+          badge: 'Legalisasi Digital',
+        },
+        {
+          stepNumber: 2,
+          title: 'Pilih Ukuran Kertas A4 / F4 & Orientasi',
+          detail:
+            'Sesuaikan ukuran kertas cetak dan tampilkan Preview dokumen sebelum diunduh.',
+          badge: 'A4 & F4 Resmi',
+        },
+        {
+          stepNumber: 3,
+          title: 'Klik "Unduh Bundel Portofolio Lengkap"',
+          detail:
+            'Dapatkan 1 file PDF atau Excel berisi seluruh dokumen administrasi guru sekaligus!',
+          badge: '1-Klik Lengkap',
+        },
+      ],
+    },
+  ];
+
+  // Bab 13 Dinamis: Otomatis tersusun dari Riwayat Versi / Pembaruan Terbaru Aplikasi
+  const latestChanges = latestRelease?.changes || [];
+  const topThreeChanges = latestChanges.slice(0, 3);
+  const dynamicUpdateHighlights = [
+    topThreeChanges[0]?.summary ||
+      `Aplikasi diperbarui ke versi v${appVersion} (${latestRelease?.title || 'Rilis Terbaru'})`,
+    topThreeChanges[1]?.summary ||
+      'Sinkronisasi Mode Online mempertahankan seluruh data perangkat versi sebelumnya',
+    topThreeChanges[2]?.summary ||
+      'Petunjuk Audio-Visual otomatis memperbarui narasi & langkah setiap ada rilis baru',
+  ];
+
+  const dynamicUpdateSteps: DynamicGuideStepItem[] = [
+    {
+      stepNumber: 1,
+      title: topThreeChanges[0]
+        ? `[${topThreeChanges[0].type}] Pembaruan Utama v${appVersion}`
+        : `Pembaruan Sistem Versi ${appVersion}`,
+      detail:
+        topThreeChanges[0]?.summary ||
+        `Rilis versi ${appVersion} membawa peningkatan fitur terbaru di aplikasi ini.`,
+      badge: latestRelease?.releasedAt || `v${appVersion}`,
+    },
+    {
+      stepNumber: 2,
+      title: topThreeChanges[1]
+        ? `[${topThreeChanges[1].type}] Peningkatan Fitur & Integrasi`
+        : 'Integrasi & Sinkronisasi Aman',
+      detail:
+        topThreeChanges[1]?.summary ||
+        'Seluruh fitur saling terhubung secara otomatis tanpa menghilangkan data perangkat versi lama.',
+      badge: topThreeChanges[1]?.type || 'Terintegrasi',
+    },
+    {
+      stepNumber: 3,
+      title: topThreeChanges[2]
+        ? `[${topThreeChanges[2].type}] Pembaruan Panduan & Stabilitas`
+        : 'Cek Catatan Lengkap di Riwayat Versi',
+      detail:
+        topThreeChanges[2]?.summary ||
+        `Total ${db.versionHistory?.length || 1} versi tercatat${
+          prevRelease ? ` (sebelumnya v${prevRelease.version})` : ''
+        }. Halaman Petunjuk ini otomatis mengikuti setiap pembaruan terbaru.`,
+      badge: 'Auto-Update Guide',
+    },
+  ];
+
+  const changeNarrations = latestChanges
+    .slice(0, 4)
+    .map((c, idx) => `Pembaruan ke-${idx + 1}: ${c.summary}.`)
+    .join(' ');
+
+  const latestUpdateChapter: DynamicGuideChapter = {
+    id: 'pembaruan-terbaru',
+    order: 13,
+    title: `Pembaruan Terbaru v${appVersion}: ${latestRelease?.title || 'Fitur & Sistem Terkini'}`,
+    shortTitle: `Update v${appVersion}`,
+    category: 'Pembaruan Terbaru',
+    targetTab: 'versions',
+    durationSec: 15,
+    accentColor: 'from-amber-500 via-orange-600 to-rose-600',
+    iconName: 'sparkles',
+    updatedInVersion: appVersion,
+    summary: `Ringkasan otomatis rilis versi ${appVersion} (${
+      latestRelease?.releasedAt || 'terbaru'
+    }): ${
+      latestRelease?.title || 'Peningkatan fitur aplikasi'
+    }. Bab ini otomatis diperbarui setiap kali aplikasi mendapat update versi baru maupun Sinkronisasi GitHub Mode Online.`,
+    narrationScript: `Bab tiga belas: Pembaruan Terbaru Aplikasi versi ${appVersion}, yaitu ${
+      latestRelease?.title || 'pembaruan sistem dan fitur terkini'
+    }. ${
+      changeNarrations ||
+      'Aplikasi telah diperbarui dengan menjaga seluruh data sebelumnya tetap aman.'
+    } Halaman petunjuk audio visual ini akan selalu terupdate otomatis setiap kali ada pembaruan aplikasi di perangkat Anda.`,
+    highlights: dynamicUpdateHighlights,
+    steps: dynamicUpdateSteps,
+  };
+
+  // Gabungkan bab bawaan + bab pembaruan terbaru + dynamicGuideChapters dari GitHub Mode Online (jika ada)
+  const mergedChapters: DynamicGuideChapter[] = [...baseChapters, latestUpdateChapter];
+
+  if (Array.isArray(db.dynamicGuideChapters) && db.dynamicGuideChapters.length > 0) {
+    for (const remoteChap of db.dynamicGuideChapters) {
+      if (!remoteChap || !remoteChap.id || !remoteChap.title) continue;
+      const sanitizedRemote: DynamicGuideChapter = {
+        ...remoteChap,
+        highlights:
+          Array.isArray(remoteChap.highlights) && remoteChap.highlights.length > 0
+            ? remoteChap.highlights
+            : ['Pembaruan panduan otomatis dari pusat'],
+        steps:
+          Array.isArray(remoteChap.steps) && remoteChap.steps.length > 0
+            ? remoteChap.steps
+            : [
+                {
+                  stepNumber: 1,
+                  title: remoteChap.shortTitle || remoteChap.title,
+                  detail: remoteChap.summary || 'Ikuti langkah terbaru pada fitur ini.',
+                  badge: remoteChap.updatedInVersion
+                    ? `v${remoteChap.updatedInVersion}`
+                    : 'Baru',
+                },
+              ],
+      };
+
+      const existingIdx = mergedChapters.findIndex((c) => c.id === sanitizedRemote.id);
+      if (existingIdx >= 0) {
+        mergedChapters[existingIdx] = sanitizedRemote;
+      } else {
+        mergedChapters.push(sanitizedRemote);
+      }
+    }
+  }
+
+  return mergedChapters
+    .sort((a, b) => a.order - b.order)
+    .map((chap, idx) => ({
+      ...chap,
+      order: idx + 1,
+    }));
 }
 
-export interface GuideChapter {
-  id: string;
-  order: number;
-  title: string;
-  shortTitle: string;
-  category: 'Utama' | 'Akademik & KBM' | 'Laporan & Otomasi';
-  targetTab: NavTab;
-  openProfileModal?: boolean;
-  durationSec: number;
-  accentColor: string;
-  iconName:
-    | 'home'
-    | 'globe'
-    | 'calendar'
-    | 'perangkat'
-    | 'users'
-    | 'attendance'
-    | 'grades'
-    | 'journal'
-    | 'labu'
-    | 'kalender'
-    | 'konseling'
-    | 'reports';
-  summary: string;
-  narrationScript: string;
-  highlights: string[];
-  steps: GuideStepItem[];
-}
-
-const GUIDE_CHAPTERS: GuideChapter[] = [
-  {
-    id: 'beranda-biodata',
-    order: 1,
-    title: 'Beranda, Biodata & Foto Profil Guru',
-    shortTitle: 'Beranda & Biodata',
-    category: 'Utama',
-    targetTab: 'dashboard',
-    openProfileModal: true,
-    durationSec: 12,
-    accentColor: 'from-emerald-600 to-teal-700',
-    iconName: 'home',
-    summary:
-      'Pusat kendali harian guru dengan tampilan Logo Pesantren di atas Foto Profil, ringkasan jadwal hari ini, serta pintasan cepat ke seluruh fitur.',
-    narrationScript:
-      'Bab satu: Beranda dan Biodata Guru. Di halaman Beranda, Anda dapat melihat ringkasan jadwal mengajar hari ini, pengumuman pesantren, serta tombol Biodata Guru untuk mengatur nama lengkap, gelar, sapaan suara alarm, dan mengunggah foto profil diri yang tampil rapi di bawah logo Trubus Iman.',
-    highlights: [
-      'Logo Trubus Iman otomatis tampil di atas Foto Profil Guru',
-      'Pengaturan Nama Lengkap, NIP/NIY & Sapaan Alarm Suara',
-      'Pintasan 1-Klik ke Bagikan APK Android & Seluruh Modul',
-    ],
-    steps: [
-      {
-        stepNumber: 1,
-        title: 'Buka Pengaturan Biodata & Lembaga',
-        detail: 'Klik tombol "Biodata Guru" di kartu utama Beranda untuk mengisi identitas lengkap dan tahun ajaran.',
-        badge: 'Identitas Guru',
-      },
-      {
-        stepNumber: 2,
-        title: 'Unggah Foto Data Diri Guru',
-        detail: 'Pilih foto profil terbaik Anda; sistem otomatis merapikan ukuran gambar agar ringan dan tampil di bawah logo.',
-        badge: 'Foto Profil',
-      },
-      {
-        stepNumber: 3,
-        title: 'Pantau Ringkasan KBM Harian',
-        detail: 'Lihat jadwal aktif hari ini, status pengingat, dan akses cepat ke seluruh modul administrasi.',
-        badge: 'Monitoring Harian',
-      },
-    ],
-  },
-  {
-    id: 'mode-operasi-sync',
-    order: 2,
-    title: 'Mode Operasi: Offline Perangkat vs Online GitHub',
-    shortTitle: 'Mode Offline & Online',
-    category: 'Utama',
-    targetTab: 'dashboard',
-    durationSec: 12,
-    accentColor: 'from-blue-600 to-indigo-700',
-    iconName: 'globe',
-    summary:
-      'Bekerja 100% tanpa internet di kelas (Offline) atau klik Mode Online untuk menyinkronkan pembaruan seluruh fitur dan data pusat dari GitHub.',
-    narrationScript:
-      'Bab dua: Mode Operasi Offline dan Online. Aplikasi ini menyimpan seluruh data secara aman di perangkat Anda meski tanpa sinyal internet. Saat Anda mengeklik tombol Mode Online Sinkronisasi GitHub di Beranda, aplikasi otomatis memperbarui seluruh fitur, jadwal, jurnal, Labu, dan pengumuman terbaru.',
-    highlights: [
-      'Mode Offline: Data tersimpan aman di memori perangkat (IndexedDB)',
-      'Klik Mode Online: Otomatis tarik & perbarui seluruh fitur terbaru',
-      'Dilengkapi Cadangkan & Pulihkan JSON/ZIP kapan saja',
-    ],
-    steps: [
-      {
-        stepNumber: 1,
-        title: 'Gunakan Mode Offline Saat Mengajar',
-        detail: 'Input absensi, nilai, dan jurnal di dalam kelas tanpa khawatir koneksi internet terputus.',
-        badge: '100% Offline-First',
-      },
-      {
-        stepNumber: 2,
-        title: 'Klik Tombol "Online (Sinkronisasi GitHub)"',
-        detail: 'Satu klik pada tombol Online di Beranda langsung menyinkronkan data dan pembaruan fitur aplikasi.',
-        badge: 'Auto-Update',
-      },
-      {
-        stepNumber: 3,
-        title: 'Cek Status & Riwayat Pembaruan',
-        detail: 'Waktu sinkronisasi terakhir dan versi data terbaru langsung tercatat secara transparan.',
-        badge: 'Terverifikasi',
-      },
-    ],
-  },
-  {
-    id: 'jadwal-alarm',
-    order: 3,
-    title: 'Jadwal Mengajar & Alarm Suara Otomatis',
-    shortTitle: 'Jadwal & Alarm Suara',
-    category: 'Akademik & KBM',
-    targetTab: 'schedule',
-    durationSec: 12,
-    accentColor: 'from-teal-600 to-emerald-700',
-    iconName: 'calendar',
-    summary:
-      'Kelola kelas, mata pelajaran, dan jam mengajar mingguan lengkap dengan pengingat alarm suara Bahasa Indonesia otomatis sebelum kelas dimulai.',
-    narrationScript:
-      'Bab tiga: Jadwal Mengajar dan Alarm Suara. Tambahkan daftar kelas beserta mata pelajaran yang diampu, lalu susun jadwal mingguan dari Senin hingga Ahad. Aplikasi akan membunyikan bel dan menyapa nama Anda dengan suara Bahasa Indonesia beberapa menit sebelum jam mengajar dimulai.',
-    highlights: [
-      'Alarm suara Bahasa Indonesia menyapa nama panggilan guru',
-      'Pengaturan pengingat 5, 10, atau 15 menit sebelum masuk kelas',
-      'Terhubung otomatis dengan Jurnal Mengajar & Terusan Otomatis',
-    ],
-    steps: [
-      {
-        stepNumber: 1,
-        title: 'Atur Daftar Kelas & Mata Pelajaran',
-        detail: 'Buat kelas (misal Kelas 7A, KMI 1) dan daftarkan mata pelajaran yang Anda ajarkan.',
-        badge: 'Master Kelas',
-      },
-      {
-        stepNumber: 2,
-        title: 'Input Jam Mengajar Mingguan',
-        detail: 'Tentukan hari, jam ke, waktu mulai-selesai, serta aktifkan pengingat alarm untuk tiap sesi.',
-        badge: 'Jadwal KBM',
-      },
-      {
-        stepNumber: 3,
-        title: 'Uji & Dengarkan Sapaan Alarm Suara',
-        detail: 'Klik tombol Uji Alarm Suara untuk memastikan volume dan kecepatan bicara sudah pas.',
-        badge: 'Voice TTS',
-      },
-    ],
-  },
-  {
-    id: 'perangkat-ajar',
-    order: 4,
-    title: 'Generator Perangkat Ajar (Prota, Promes & RPP 1 Hal)',
-    shortTitle: 'Prota, Promes & RPP',
-    category: 'Akademik & KBM',
-    targetTab: 'perangkat',
-    durationSec: 12,
-    accentColor: 'from-violet-600 to-purple-700',
-    iconName: 'perangkat',
-    summary:
-      'Susun Program Tahunan (Prota), Program Semester (Promes), dan Modul Ajar/RPP 1 Halaman yang materinya otomatis menjadi saran di Jurnal Mengajar.',
-    narrationScript:
-      'Bab empat: Generator Perangkat Ajar. Anda dapat menyusun Program Tahunan, Program Semester, dan Modul Ajar atau RPP Satu Halaman dengan cepat. Setiap topik materi yang disimpan di Perangkat Ajar akan otomatis muncul sebagai pilihan materi siap pakai saat Anda mengisi Jurnal Mengajar.',
-    highlights: [
-      'Template cepat Prota, Promes, dan Modul Ajar / RPP 1 Halaman',
-      'Topik materi otomatis terhubung ke saran input Jurnal Mengajar',
-      'Cetak langsung ke dokumen PDF resmi atau tabel Excel',
-    ],
-    steps: [
-      {
-        stepNumber: 1,
-        title: 'Pilih Jenis Dokumen (Prota / Promes / Modul RPP)',
-        detail: 'Isi kompetensi, materi pokok, alokasi JP, tujuan pembelajaran, dan langkah kegiatan.',
-        badge: 'Perencanaan',
-      },
-      {
-        stepNumber: 2,
-        title: 'Gunakan Materi Otomatis di Jurnal',
-        detail: 'Saat mengisi Jurnal Mengajar, pilih topik dari Perangkat Ajar tanpa perlu mengetik ulang.',
-        badge: 'Integrasi Jurnal',
-      },
-      {
-        stepNumber: 3,
-        title: 'Ekspor PDF RPP 1 Halaman & Excel',
-        detail: 'Unduh dokumen perangkat ajar lengkap dengan blok pengesahan Kepala Madrasah dan Guru.',
-        badge: 'Cetak Resmi',
-      },
-    ],
-  },
-  {
-    id: 'data-santri',
-    order: 5,
-    title: 'Data Santri / Siswa & Impor Massal',
-    shortTitle: 'Data Santri / Siswa',
-    category: 'Akademik & KBM',
-    targetTab: 'students',
-    durationSec: 11,
-    accentColor: 'from-cyan-600 to-blue-700',
-    iconName: 'users',
-    summary:
-      'Kelola database santri per kelas lengkap dengan NIS dan jenis kelamin (L/P) yang otomatis menghitung jumlah murid di Labu dan Absensi.',
-    narrationScript:
-      'Bab lima: Data Santri dan Siswa. Masukkan data santri satu per satu atau tempel daftar nama santri sekaligus secara massal. Jumlah santri laki-laki dan perempuan per kelas akan dihitung secara otomatis untuk tabel Absensi, Daftar Nilai, dan Laporan Bulanan Labu.',
-    highlights: [
-      'Input satuan atau tambah massal banyak santri sekaligus',
-      'Rekap jumlah santri Laki-laki (L) & Perempuan (P) otomatis',
-      'Tersinkron langsung ke Absensi, Nilai, Konseling & Labu',
-    ],
-    steps: [
-      {
-        stepNumber: 1,
-        title: 'Pilih Kelas & Tambah Santri',
-        detail: 'Gunakan fitur Tambah Massal untuk menyalin daftar nama santri dari file sekolah dengan cepat.',
-        badge: 'Input Cepat',
-      },
-      {
-        stepNumber: 2,
-        title: 'Verifikasi NIS & Jenis Kelamin (L/P)',
-        detail: 'Pastikan data L/P sesuai agar perhitungan kolom murid di Labu akurat.',
-        badge: 'Akurasi Data',
-      },
-      {
-        stepNumber: 3,
-        title: 'Kelola Perpindahan atau Pembaruan',
-        detail: 'Edit atau cari nama santri lintas kelas dalam hitungan detik.',
-        badge: 'Manajemen Kelas',
-      },
-    ],
-  },
-  {
-    id: 'absensi-santri',
-    order: 6,
-    title: 'Absensi Santri Harian & Per Mata Pelajaran',
-    shortTitle: 'Absensi Santri (H/S/I/A)',
-    category: 'Akademik & KBM',
-    targetTab: 'attendance',
-    durationSec: 12,
-    accentColor: 'from-emerald-600 to-green-700',
-    iconName: 'attendance',
-    summary:
-      'Catat kehadiran santri (Hadir, Sakit, Izin, Alpa) dengan tombol "Hadir Semua" 1-klik dan sinkronkan langsung ke rekap ketidakhadiran Labu.',
-    narrationScript:
-      'Bab enam: Absensi Santri. Pilih kelas, mata pelajaran, dan tanggal, lalu tekan Hadir Semua untuk mempercepat pencatatan, dan cukup ubah santri yang Sakit, Izin, atau Alpa. Data ketidakhadiran santri ini juga dapat ditarik otomatis ke Jurnal dan Laporan Bulanan Labu.',
-    highlights: [
-      'Tombol 1-Klik "Set Hadir Semua" menghemat waktu di kelas',
-      'Status H (Hadir), S (Sakit), I (Izin), A (Alpa) + catatan',
-      'Rekap persentase kehadiran otomatis per bulan & semester',
-    ],
-    steps: [
-      {
-        stepNumber: 1,
-        title: 'Pilih Kelas, Mapel & Tanggal KBM',
-        detail: 'Sistem menampilkan daftar seluruh santri di kelas tersebut secara instan.',
-        badge: 'Siap Absen',
-      },
-      {
-        stepNumber: 2,
-        title: 'Tandai Status H / S / I / A',
-        detail: 'Klik tombol status warna-warni untuk setiap santri dan tambahkan keterangan bila perlu.',
-        badge: '1-Klik Status',
-      },
-      {
-        stepNumber: 3,
-        title: 'Simpan & Lihat Persentase Kehadiran',
-        detail: 'Data tersimpan otomatis dan siap dicetak di Pusat Laporan atau disinkronkan ke Labu.',
-        badge: 'Terekap Otomatis',
-      },
-    ],
-  },
-  {
-    id: 'daftar-nilai-kkm',
-    order: 7,
-    title: 'Daftar Nilai, Analisis KKM & Rapor Bayangan PDF',
-    shortTitle: 'Nilai, KKM & Rapor',
-    category: 'Akademik & KBM',
-    targetTab: 'grades',
-    durationSec: 13,
-    accentColor: 'from-amber-600 to-orange-700',
-    iconName: 'grades',
-    summary:
-      'Input nilai Tugas, UH, PTS, dan PAS dengan perhitungan rata-rata otomatis, analisis ketuntasan KKM (Remedial/Pengayaan), serta cetak Rapor Bayangan.',
-    narrationScript:
-      'Bab tujuh: Daftar Nilai dan Analisis KKM. Masukkan nilai Tugas, Ulangan Harian, PTS, dan PAS. Aplikasi otomatis menghitung nilai akhir, predikat A sampai D, memisahkan santri yang Tuntas Pengayaan atau Belum Tuntas Remedial sesuai standar KKM, serta mencetak Kartu Rapor Bayangan PDF per santri.',
-    highlights: [
-      'Hitung otomatis Rata-rata, Predikat (A/B/C/D) & Peringkat',
-      'Analisis KKM interaktif: Daftar Santri Remedial vs Pengayaan',
-      'Cetak Kartu Rapor Bayangan PDF individual maupun kolektif',
-    ],
-    steps: [
-      {
-        stepNumber: 1,
-        title: 'Atur Bobot / Standar KKM & Input Nilai',
-        detail: 'Ketik nilai Tugas 1-3, UH 1-2, PTS, dan PAS langsung pada tabel interaktif.',
-        badge: 'Tabel Nilai',
-      },
-      {
-        stepNumber: 2,
-        title: 'Buka Panel Analisis Ketuntasan KKM',
-        detail: 'Lihat jumlah santri yang lulus KKM dan daftar santri yang membutuhkan program Remedial.',
-        badge: 'Analisis KKM',
-      },
-      {
-        stepNumber: 3,
-        title: 'Cetak Rapor Bayangan Santri (PDF)',
-        detail: 'Unduh kartu laporan capaian akademik santri siap bagikan ke wali santri.',
-        badge: 'Rapor Bayangan',
-      },
-    ],
-  },
-  {
-    id: 'jurnal-mengajar',
-    order: 8,
-    title: 'Jurnal Mengajar, Impor Excel & Terusan Otomatis',
-    shortTitle: 'Jurnal & Terusan Otomatis',
-    category: 'Laporan & Otomasi',
-    targetTab: 'journal',
-    durationSec: 14,
-    accentColor: 'from-emerald-700 to-teal-800',
-    iconName: 'journal',
-    summary:
-      'Catat kegiatan mengajar KBM & Non-KBM, impor file Excel jurnal, atau gunakan Terusan Otomatis untuk men-generate jurnal sebulan penuh dalam 1 klik.',
-    narrationScript:
-      'Bab delapan: Jurnal Mengajar dan Terusan Otomatis. Anda dapat mencatat jurnal harian, memilih materi dari Perangkat Ajar, mengimpor file Excel jurnal yang sudah ada, atau menggunakan fitur Terusan Otomatis untuk mengisi jurnal satu bulan penuh berdasarkan Jadwal Mengajar dengan melewati hari libur Kalender Akademik.',
-    highlights: [
-      'Sinkronisasi 2 Arah: Setiap perubahan Jurnal otomatis mengupdate Labu',
-      'Terusan Otomatis 1 Bulan Penuh (otomatis melewati hari libur)',
-      'Impor file Excel/CSV & Preview PDF resmi ber-Kop Pesantren',
-    ],
-    steps: [
-      {
-        stepNumber: 1,
-        title: 'Input Jurnal atau Pilih Materi dari RPP',
-        detail: 'Catat tanggal, kelas, jam ke, materi, serta kehadiran guru dan siswa.',
-        badge: 'Input & Saran RPP',
-      },
-      {
-        stepNumber: 2,
-        title: 'Gunakan "Terusan Otomatis" / Impor Excel',
-        detail: 'Generate kegiatan mengajar sebulan penuh dari Jadwal Mengajar hanya dalam satu klik.',
-        badge: 'Otomasi Bulan',
-      },
-      {
-        stepNumber: 3,
-        title: 'Preview & Cetak PDF / Excel Ber-Kop',
-        detail: 'Lihat tampilan dokumen sebelum dicetak lengkap dengan kop surat dan tanda tangan.',
-        badge: 'Siap Cetak',
-      },
-    ],
-  },
-  {
-    id: 'labu-sinkron',
-    order: 9,
-    title: 'Labu (Laporan Bulanan) & Sinkronisasi 2 Arah',
-    shortTitle: 'Labu (Laporan Bulanan)',
-    category: 'Laporan & Otomasi',
-    targetTab: 'labu',
-    durationSec: 14,
-    accentColor: 'from-teal-700 to-cyan-800',
-    iconName: 'labu',
-    summary:
-      'Format resmi Laporan Bulanan (LABU) yang terhubung 2 arah secara real-time dengan Jurnal Mengajar, Absensi, Data Santri, dan Tugas Tambahan.',
-    narrationScript:
-      'Bab sembilan: Laporan Bulanan atau Labu. Labu dirancang persis mengikuti format standar laporan bulanan pesantren. Setiap kali Anda menambah, mengubah, atau menghapus data di Jurnal Mengajar, tabel Labu pada bulan tersebut otomatis ikut berubah secara real-time, lengkap dengan rekap jam mengajar dan tugas tambahan.',
-    highlights: [
-      'Otomatis terupdate real-time setiap ada perubahan di Jurnal Mengajar',
-      'Hitung otomatis jumlah murid L/P, absen guru, absen siswa & total JP',
-      'Ekspor Excel & PDF persis format resmi LABU Pesantren Trubus Iman',
-    ],
-    steps: [
-      {
-        stepNumber: 1,
-        title: 'Pilih Bulan & Tahun Laporan Labu',
-        detail: 'Data Labu langsung terisi otomatis dari Jurnal Mengajar dan Jadwal pada bulan tersebut.',
-        badge: 'Auto-Sync Jurnal',
-      },
-      {
-        stepNumber: 2,
-        title: 'Periksa Tugas Tambahan & Rekap Absensi',
-        detail: 'Jam tugas tambahan non-KBM dan ketidakhadiran siswa/guru terakumulasi secara presisi.',
-        badge: 'Rekap Presisi',
-      },
-      {
-        stepNumber: 3,
-        title: 'Preview & Unduh PDF / Excel Format LABU',
-        detail: 'Cetak halaman Labu lengkap dengan Kop Pesantren dan blok tanda tangan resmi.',
-        badge: 'Standar Resmi',
-      },
-    ],
-  },
-  {
-    id: 'kalender-akademik',
-    order: 10,
-    title: 'Kalender Akademik & Hari Libur Pesantren',
-    shortTitle: 'Kalender Akademik',
-    category: 'Laporan & Otomasi',
-    targetTab: 'kalender',
-    durationSec: 11,
-    accentColor: 'from-indigo-600 to-blue-700',
-    iconName: 'kalender',
-    summary:
-      'Atur tanggal libur nasional, libur pesantren, dan pekan ujian agar fitur Terusan Otomatis Jurnal melewati tanggal-tanggal libur secara cerdas.',
-    narrationScript:
-      'Bab sepuluh: Kalender Akademik dan Hari Libur Pesantren. Daftarkan agenda pesantren, ujian semester, maupun hari libur. Tanggal yang ditandai sebagai hari libur akan otomatis dilewati saat Anda menjalankan fitur Terusan Otomatis di Jurnal Mengajar.',
-    highlights: [
-      'Tandai Hari Libur Nasional, Libur Pesantren, Ujian & Agenda',
-      'Terintegrasi langsung dengan filter libur Terusan Otomatis Jurnal',
-      'Dilengkapi preset agenda akademik pesantren siap pakai',
-    ],
-    steps: [
-      {
-        stepNumber: 1,
-        title: 'Tambah Agenda atau Rentang Hari Libur',
-        detail: 'Masukkan tanggal mulai dan selesai beserta kategori agenda akademik.',
-        badge: 'Jadwal Libur',
-      },
-      {
-        stepNumber: 2,
-        title: 'Aktifkan Opsi "Lewati di Terusan Jurnal"',
-        detail: 'Pastikan jurnal otomatis tidak terbuat pada tanggal merah atau libur pesantren.',
-        badge: 'Filter Cerdas',
-      },
-      {
-        stepNumber: 3,
-        title: 'Pantau Timeline Akademik Tahunan',
-        detail: 'Lihat seluruh agenda penting semester berjalan dalam satu tampilan rapi.',
-        badge: 'Kalender Terpadu',
-      },
-    ],
-  },
-  {
-    id: 'buku-konseling-wa',
-    order: 11,
-    title: 'Buku Konseling, Adab, Prestasi & WA Wali Santri',
-    shortTitle: 'Konseling & WA Wali',
-    category: 'Akademik & KBM',
-    targetTab: 'konseling',
-    durationSec: 12,
-    accentColor: 'from-rose-600 to-pink-700',
-    iconName: 'konseling',
-    summary:
-      'Catat pembinaan adab, capaian tahfidz, prestasi, atau pelanggaran santri dengan sistem poin dan tombol kirim laporan WhatsApp ke Wali Santri.',
-    narrationScript:
-      'Bab sebelas: Buku Konseling, Adab, Prestasi, dan Tahfidz. Catat perkembangan akhlak, hafalan tahfidz, prestasi, maupun pembinaan santri. Tersedia tombol Kirim WhatsApp Satu Klik untuk menyampaikan laporan pembinaan yang santun dan terformat rapi langsung ke nomor orang tua atau wali santri.',
-    highlights: [
-      'Kategori Adab, Tahfidz, Prestasi, Pembinaan & Pelanggaran',
-      'Rekap skor poin kebaikan dan riwayat pembinaan per santri',
-      '1-Klik Kirim Laporan WhatsApp otomatis ke Orang Tua / Wali Santri',
-    ],
-    steps: [
-      {
-        stepNumber: 1,
-        title: 'Pilih Santri & Kategori Catatan',
-        detail: 'Tentukan apakah catatan berupa Prestasi, Tahfidz, Adab, atau Pembinaan/Pelanggaran.',
-        badge: 'Rekam Jejak',
-      },
-      {
-        stepNumber: 2,
-        title: 'Isi Deskripsi, Tindak Lanjut & Nomor WA Wali',
-        detail: 'Tuliskan kronologi singkat serta solusi pembinaan yang telah dilakukan guru.',
-        badge: 'Pembinaan',
-      },
-      {
-        stepNumber: 3,
-        title: 'Klik "Kirim WA Wali" atau Cetak PDF',
-        detail: 'Pesan laporan resmi berformat sopan siap dikirimkan ke WhatsApp wali santri.',
-        badge: 'Komunikasi Wali',
-      },
-    ],
-  },
-  {
-    id: 'portofolio-ttd-digital',
-    order: 12,
-    title: 'Kop, TTD/Stempel Digital & Bundel Portofolio 1-Klik',
-    shortTitle: 'TTD Digital & Portofolio',
-    category: 'Laporan & Otomasi',
-    targetTab: 'reports',
-    durationSec: 14,
-    accentColor: 'from-slate-800 to-emerald-800',
-    iconName: 'reports',
-    summary:
-      'Unggah gambar tanda tangan digital & stempel transparan, lalu cetak Bundel Portofolio Administrasi Guru Lengkap (8 Bagian PDF / 8 Sheet Excel) dalam 1 klik.',
-    narrationScript:
-      'Bab dua belas: Tanda Tangan Digital dan Cetak Bundel Portofolio Lengkap. Di Pengaturan Kop dan Format Halaman, Anda dapat mengunggah gambar tanda tangan Guru, Kepala Madrasah, Pengawas, serta Stempel transparan. Kemudian di Pusat Laporan, cukup satu klik untuk mengunduh Bundel Portofolio Administrasi Guru Lengkap delapan bagian siap supervisi dan akreditasi.',
-    highlights: [
-      'Unggah Tanda Tangan Digital (Guru, Kepala, Pengawas) & Stempel',
-      '1-Klik Bundel Portofolio PDF Lengkap (Sampul + 8 Dokumen Resmi)',
-      '1-Klik Workbook Excel Lengkap (8 Sheet Administrasi Terpadu)',
-    ],
-    steps: [
-      {
-        stepNumber: 1,
-        title: 'Atur Kop Surat, TTD Digital & Stempel',
-        detail: 'Unggah PNG transparan tanda tangan dan stempel di menu Pengaturan Kop & Format.',
-        badge: 'Legalisasi Digital',
-      },
-      {
-        stepNumber: 2,
-        title: 'Pilih Ukuran Kertas A4 / F4 & Orientasi',
-        detail: 'Sesuaikan ukuran kertas cetak dan tampilkan Preview dokumen sebelum diunduh.',
-        badge: 'A4 & F4 Resmi',
-      },
-      {
-        stepNumber: 3,
-        title: 'Klik "Unduh Bundel Portofolio Lengkap"',
-        detail: 'Dapatkan 1 file PDF atau Excel berisi seluruh 8 dokumen administrasi guru sekaligus!',
-        badge: '1-Klik 8 Dokumen',
-      },
-    ],
-  },
-];
-
-function renderChapterIcon(iconName: GuideChapter['iconName'], className = 'w-5 h-5') {
+function renderChapterIcon(
+  iconName: DynamicGuideChapter['iconName'],
+  className = 'w-5 h-5'
+) {
   switch (iconName) {
     case 'home':
       return <Home className={className} />;
@@ -589,6 +730,9 @@ function renderChapterIcon(iconName: GuideChapter['iconName'], className = 'w-5 
       return <HeartHandshake className={className} />;
     case 'reports':
       return <Printer className={className} />;
+    case 'sparkles':
+    default:
+      return <Sparkles className={className} />;
   }
 }
 
@@ -597,6 +741,8 @@ export const GuidePage: React.FC<GuidePageProps> = ({
   onNavigate,
   onOpenProfile,
 }) => {
+  const chapters = useMemo(() => buildLiveGuideChapters(db), [db]);
+
   const [playMode, setPlayMode] = useState<GuidePlayMode>('sequential');
   const [activeIndex, setActiveIndex] = useState<number>(0);
   const [isPlaying, setIsPlaying] = useState<boolean>(false);
@@ -612,13 +758,22 @@ export const GuidePage: React.FC<GuidePageProps> = ({
   const activeIndexRef = useRef<number>(activeIndex);
   const isPlayingRef = useRef<boolean>(isPlaying);
   const voiceEnabledRef = useRef<boolean>(voiceEnabled);
+  const chaptersRef = useRef<DynamicGuideChapter[]>(chapters);
 
   playModeRef.current = playMode;
   activeIndexRef.current = activeIndex;
   isPlayingRef.current = isPlaying;
   voiceEnabledRef.current = voiceEnabled;
+  chaptersRef.current = chapters;
 
-  const currentChapter = GUIDE_CHAPTERS[activeIndex] || GUIDE_CHAPTERS[0];
+  // Pastikan activeIndex selalu aman jika jumlah bab berubah setelah update versi / GitHub sync
+  useEffect(() => {
+    if (activeIndex >= chapters.length && chapters.length > 0) {
+      setActiveIndex(chapters.length - 1);
+    }
+  }, [activeIndex, chapters.length]);
+
+  const currentChapter = chapters[activeIndex] || chapters[0];
   const teacherGreetingName =
     db.profile.nickName?.trim() || db.profile.fullName?.trim() || 'Ustadz Miftah';
 
@@ -628,25 +783,24 @@ export const GuidePage: React.FC<GuidePageProps> = ({
 
   const advanceOrFinishChapter = useCallback(() => {
     const idx = activeIndexRef.current;
-    const chap = GUIDE_CHAPTERS[idx];
+    const list = chaptersRef.current;
+    const chap = list[idx];
     if (chap) {
       markChapterCompleted(chap.id);
     }
 
     if (playModeRef.current === 'sequential') {
-      if (idx < GUIDE_CHAPTERS.length - 1) {
+      if (idx < list.length - 1) {
         const nextIdx = idx + 1;
         setActiveIndex(nextIdx);
         setProgressPct(0);
         setActiveStepIdx(0);
       } else {
-        // Finished all 12 chapters
         setIsPlaying(false);
         setProgressPct(100);
         stopSpeech();
       }
     } else {
-      // Selective mode: stop after playing the chosen chapter
       setIsPlaying(false);
       setProgressPct(100);
       stopSpeech();
@@ -661,14 +815,14 @@ export const GuidePage: React.FC<GuidePageProps> = ({
     }
 
     speechDoneRef.current = false;
-    const chapter = GUIDE_CHAPTERS[activeIndex];
+    const chapter = chapters[activeIndex];
     if (!chapter) return;
 
     if (voiceEnabled) {
       playGuideTransitionTone(db.profile.alarmVolume ?? 0.6);
       const introPrefix =
         activeIndex === 0 && playMode === 'sequential'
-          ? `Assalamualaikum ${teacherGreetingName}. Selamat datang di panduan audio visual aplikasi Administrasi Guru Pesantren Trubus Iman. `
+          ? `Assalamualaikum ${teacherGreetingName}. Selamat datang di panduan audio visual aplikasi Administrasi Guru Pesantren Trubus Iman versi ${db.installedAppVersion}. `
           : '';
       const started = speakIndonesianWithCallback(
         `${introPrefix}${chapter.narrationScript}`,
@@ -696,18 +850,21 @@ export const GuidePage: React.FC<GuidePageProps> = ({
   }, [
     isPlaying,
     activeIndex,
+    chapters,
     voiceEnabled,
     voiceRate,
     playMode,
     teacherGreetingName,
     db.profile.alarmVolume,
+    db.installedAppVersion,
   ]);
 
   // Smooth visual animation timer that drives step highlights and chapter completion
   useEffect(() => {
     if (!isPlaying) return;
 
-    const chapter = GUIDE_CHAPTERS[activeIndex];
+    const chapter = chapters[activeIndex];
+    const totalSteps = Math.max(1, chapter?.steps.length || 3);
     const totalMs = (chapter?.durationSec || 12) * 1000;
     const tickMs = 120;
     const increment = (tickMs / totalMs) * 100;
@@ -716,16 +873,12 @@ export const GuidePage: React.FC<GuidePageProps> = ({
       setProgressPct((prev) => {
         const next = Math.min(100, prev + increment);
 
-        // Update highlighted step (0, 1, 2) smoothly based on progress
-        if (next < 34) {
-          setActiveStepIdx(0);
-        } else if (next < 68) {
-          setActiveStepIdx(1);
-        } else {
-          setActiveStepIdx(2);
-        }
+        const stepIdx = Math.min(
+          totalSteps - 1,
+          Math.floor((next / 100) * totalSteps)
+        );
+        setActiveStepIdx(stepIdx);
 
-        // If visual progress reaches 100%, check if TTS finished (or wait up to a tiny buffer)
         if (next >= 100) {
           const synthSpeaking =
             typeof window !== 'undefined' &&
@@ -746,7 +899,7 @@ export const GuidePage: React.FC<GuidePageProps> = ({
     }, tickMs);
 
     return () => window.clearInterval(timer);
-  }, [isPlaying, activeIndex, advanceOrFinishChapter]);
+  }, [isPlaying, activeIndex, chapters, advanceOrFinishChapter]);
 
   // Clean up speech on unmount
   useEffect(() => {
@@ -759,6 +912,17 @@ export const GuidePage: React.FC<GuidePageProps> = ({
     stopSpeech();
     setPlayMode('sequential');
     setActiveIndex(0);
+    setProgressPct(0);
+    setActiveStepIdx(0);
+    setIsPlaying(true);
+  };
+
+  const handleJumpToLatestUpdate = () => {
+    const updateIdx = chapters.findIndex((c) => c.id === 'pembaruan-terbaru');
+    const targetIdx = updateIdx >= 0 ? updateIdx : chapters.length - 1;
+    stopSpeech();
+    setPlayMode('selective');
+    setActiveIndex(targetIdx);
     setProgressPct(0);
     setActiveStepIdx(0);
     setIsPlaying(true);
@@ -789,7 +953,7 @@ export const GuidePage: React.FC<GuidePageProps> = ({
 
   const handlePrevChapter = () => {
     stopSpeech();
-    const prevIdx = activeIndex > 0 ? activeIndex - 1 : GUIDE_CHAPTERS.length - 1;
+    const prevIdx = activeIndex > 0 ? activeIndex - 1 : chapters.length - 1;
     setActiveIndex(prevIdx);
     setProgressPct(0);
     setActiveStepIdx(0);
@@ -797,7 +961,7 @@ export const GuidePage: React.FC<GuidePageProps> = ({
 
   const handleNextChapter = () => {
     stopSpeech();
-    const nextIdx = activeIndex < GUIDE_CHAPTERS.length - 1 ? activeIndex + 1 : 0;
+    const nextIdx = activeIndex < chapters.length - 1 ? activeIndex + 1 : 0;
     setActiveIndex(nextIdx);
     setProgressPct(0);
     setActiveStepIdx(0);
@@ -810,7 +974,7 @@ export const GuidePage: React.FC<GuidePageProps> = ({
     setIsPlaying(true);
   };
 
-  const handleOpenTargetFeature = (chapter: GuideChapter) => {
+  const handleOpenTargetFeature = (chapter: DynamicGuideChapter) => {
     stopSpeech();
     setIsPlaying(false);
     onNavigate(chapter.targetTab);
@@ -821,8 +985,12 @@ export const GuidePage: React.FC<GuidePageProps> = ({
 
   const filteredChapters =
     categoryFilter === 'Semua'
-      ? GUIDE_CHAPTERS
-      : GUIDE_CHAPTERS.filter((c) => c.category === categoryFilter);
+      ? chapters
+      : chapters.filter((c) => c.category === categoryFilter);
+
+  const completedValidCount = completedIds.filter((id) =>
+    chapters.some((c) => c.id === id)
+  ).length;
 
   return (
     <div className="space-y-5 pb-8">
@@ -830,22 +998,33 @@ export const GuidePage: React.FC<GuidePageProps> = ({
       <div className="bg-gradient-to-br from-emerald-900 via-emerald-800 to-teal-900 text-white rounded-2xl p-5 shadow-lg border border-emerald-700/50">
         <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
           <div className="space-y-1.5">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-700/60 border border-emerald-500/40 text-emerald-100 text-xs font-semibold">
-              <Sparkles className="w-3.5 h-3.5 text-amber-300 animate-pulse" />
-              <span>Panduan Interaktif Audio-Visual Animatif (12 Fitur Utama)</span>
+            <div className="flex flex-wrap items-center gap-2">
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-700/60 border border-emerald-500/40 text-emerald-100 text-xs font-semibold">
+                <Sparkles className="w-3.5 h-3.5 text-amber-300 animate-pulse" />
+                <span>
+                  Panduan Audio-Visual Animatif ({chapters.length} Fitur & Update)
+                </span>
+              </div>
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-400/20 border border-amber-300/40 text-amber-200 text-xs font-bold">
+                <RefreshCw className="w-3 h-3" />
+                <span>Auto-Update · Tersinkron v{db.installedAppVersion}</span>
+              </span>
             </div>
+
             <h2 className="text-xl sm:text-2xl font-bold tracking-tight">
               Petunjuk Penggunaan Aplikasi & Penjelasan Fitur
             </h2>
             <p className="text-xs sm:text-sm text-emerald-100/90 max-w-2xl leading-relaxed">
-              Dengarkan penjelasan suara Bahasa Indonesia disertai simulasi animasi langkah demi
-              langkah. Anda dapat memutar penjelasan <strong>secara teratur berurutan (Bab 1–12)</strong>{' '}
-              atau <strong>memilih langsung topik fitur</strong> yang diinginkan.
+              Dengarkan penjelasan suara Bahasa Indonesia disertai simulasi animasi
+              langkah demi langkah. Konten panduan dan{' '}
+              <strong>Bab Pembaruan Terbaru (v{db.installedAppVersion})</strong>{' '}
+              otomatis terupdate setiap kali aplikasi mendapat pembaruan sistem atau
+              Sinkronisasi GitHub.
             </p>
           </div>
 
-          {/* 2 Mode Selector Buttons */}
-          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 shrink-0">
+          {/* Mode Selector & Quick Latest Update Buttons */}
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 shrink-0 flex-wrap">
             <button
               type="button"
               onClick={handleStartSequentialFromBeginning}
@@ -856,7 +1035,7 @@ export const GuidePage: React.FC<GuidePageProps> = ({
               }`}
             >
               <ListOrdered className="w-4 h-4" />
-              <span>Putar Teratur Semua Fitur (1–12)</span>
+              <span>Putar Teratur Semua (1–{chapters.length})</span>
             </button>
 
             <button
@@ -871,7 +1050,17 @@ export const GuidePage: React.FC<GuidePageProps> = ({
               }`}
             >
               <MousePointerClick className="w-4 h-4" />
-              <span>Mode Pilih Penjelasan Fitur</span>
+              <span>Pilih Fitur</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={handleJumpToLatestUpdate}
+              className="flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-gradient-to-r from-orange-500 to-amber-500 text-white hover:from-orange-400 hover:to-amber-400 shadow-md transition"
+              title={`Putar penjelasan pembaruan versi ${db.installedAppVersion}`}
+            >
+              <Sparkles className="w-4 h-4" />
+              <span>Update v{db.installedAppVersion}</span>
             </button>
           </div>
         </div>
@@ -879,9 +1068,10 @@ export const GuidePage: React.FC<GuidePageProps> = ({
         {/* Overall Sequence Timeline Mini Dots */}
         <div className="mt-4 pt-3 border-t border-emerald-700/60 flex items-center justify-between gap-2 flex-wrap">
           <div className="flex items-center gap-1.5 flex-wrap">
-            {GUIDE_CHAPTERS.map((chap, idx) => {
+            {chapters.map((chap, idx) => {
               const isCurrent = idx === activeIndex;
               const isDone = completedIds.includes(chap.id);
+              const isLatestUpdate = chap.category === 'Pembaruan Terbaru';
               return (
                 <button
                   key={chap.id}
@@ -891,13 +1081,15 @@ export const GuidePage: React.FC<GuidePageProps> = ({
                   className={`h-7 px-2.5 rounded-lg text-xs font-bold transition flex items-center gap-1 ${
                     isCurrent
                       ? 'bg-amber-400 text-slate-950 shadow scale-105'
-                      : isDone
-                        ? 'bg-emerald-600/80 text-white hover:bg-emerald-500'
-                        : 'bg-emerald-950/60 text-emerald-200/80 hover:bg-emerald-800/80'
+                      : isLatestUpdate
+                        ? 'bg-orange-500/80 text-white hover:bg-orange-400 border border-amber-300/60'
+                        : isDone
+                          ? 'bg-emerald-600/80 text-white hover:bg-emerald-500'
+                          : 'bg-emerald-950/60 text-emerald-200/80 hover:bg-emerald-800/80'
                   }`}
                 >
                   <span>{chap.order}</span>
-                  <span className="hidden xl:inline max-w-[90px] truncate">
+                  <span className="hidden xl:inline max-w-[95px] truncate">
                     {chap.shortTitle}
                   </span>
                 </button>
@@ -905,9 +1097,9 @@ export const GuidePage: React.FC<GuidePageProps> = ({
             })}
           </div>
 
-          <div className="text-xs text-emerald-200 font-medium flex items-center gap-2">
+          <div className="text-xs text-emerald-200 font-medium flex items-center gap-2 flex-wrap">
             <span>
-              Mode Aktif:{' '}
+              Mode:{' '}
               <strong className="text-amber-300">
                 {playMode === 'sequential'
                   ? 'Putar Berurutan Otomatis'
@@ -916,8 +1108,23 @@ export const GuidePage: React.FC<GuidePageProps> = ({
             </span>
             <span>•</span>
             <span>
-              Selesai: <strong>{completedIds.length}/12 Bab</strong>
+              Selesai:{' '}
+              <strong>
+                {completedValidCount}/{chapters.length} Bab
+              </strong>
             </span>
+            <button
+              type="button"
+              onClick={() => {
+                stopSpeech();
+                setIsPlaying(false);
+                onNavigate('versions');
+              }}
+              className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-emerald-950/60 hover:bg-emerald-950 text-emerald-200 border border-emerald-600/40 transition"
+            >
+              <History className="w-3 h-3" />
+              <span>Riwayat Versi</span>
+            </button>
           </div>
         </div>
       </div>
@@ -931,10 +1138,15 @@ export const GuidePage: React.FC<GuidePageProps> = ({
               {currentChapter.order}
             </span>
             <div>
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-2 flex-wrap">
                 <span className="text-[11px] uppercase tracking-wider font-bold text-emerald-400">
                   {currentChapter.category}
                 </span>
+                {currentChapter.updatedInVersion && (
+                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-400/20 border border-amber-300/40 text-amber-300 text-[10px] font-bold">
+                    Update v{currentChapter.updatedInVersion}
+                  </span>
+                )}
                 {isPlaying && (
                   <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-rose-500/20 border border-rose-400/40 text-rose-300 text-[10px] font-bold">
                     <Radio className="w-3 h-3 animate-ping" />
@@ -976,7 +1188,11 @@ export const GuidePage: React.FC<GuidePageProps> = ({
               ) : (
                 <>
                   <Play className="w-4 h-4 fill-current" />
-                  <span>{progressPct > 0 && progressPct < 100 ? 'Lanjutkan' : 'Putar Penjelasan'}</span>
+                  <span>
+                    {progressPct > 0 && progressPct < 100
+                      ? 'Lanjutkan'
+                      : 'Putar Penjelasan'}
+                  </span>
                 </>
               )}
             </button>
@@ -1065,7 +1281,8 @@ export const GuidePage: React.FC<GuidePageProps> = ({
                 </div>
                 <div>
                   <span className="text-[11px] text-emerald-300 font-semibold block">
-                    Simulasi Visual Interaktif • Bab {currentChapter.order} dari 12
+                    Simulasi Visual Interaktif • Bab {currentChapter.order} dari{' '}
+                    {chapters.length}
                   </span>
                   <h4 className="text-sm sm:text-base font-bold text-white">
                     {currentChapter.shortTitle}
@@ -1109,7 +1326,8 @@ export const GuidePage: React.FC<GuidePageProps> = ({
               <div className="flex items-center justify-between gap-2 mb-3">
                 <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-500/20 text-emerald-300 text-xs font-bold">
                   <Sparkles className="w-3.5 h-3.5" />
-                  Langkah {currentChapter.steps[activeStepIdx]?.stepNumber || 1}:{' '}
+                  Langkah{' '}
+                  {currentChapter.steps[activeStepIdx]?.stepNumber || activeStepIdx + 1}:{' '}
                   {currentChapter.steps[activeStepIdx]?.badge}
                 </span>
                 <span className="text-xs text-slate-400 font-mono">
@@ -1127,7 +1345,8 @@ export const GuidePage: React.FC<GuidePageProps> = ({
               {/* Animated Visual Feature Highlights Chips */}
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-3 border-t border-slate-800">
                 {currentChapter.highlights.map((hl, idx) => {
-                  const isHighlighted = idx === activeStepIdx;
+                  const isHighlighted =
+                    idx === activeStepIdx % Math.max(1, currentChapter.highlights.length);
                   return (
                     <div
                       key={idx}
@@ -1139,7 +1358,9 @@ export const GuidePage: React.FC<GuidePageProps> = ({
                     >
                       <CheckCircle2
                         className={`w-4 h-4 shrink-0 mt-0.5 ${
-                          isHighlighted ? 'text-amber-300 animate-pulse' : 'text-emerald-500'
+                          isHighlighted
+                            ? 'text-amber-300 animate-pulse'
+                            : 'text-emerald-500'
                         }`}
                       />
                       <span className="leading-snug font-medium">{hl}</span>
@@ -1163,7 +1384,8 @@ export const GuidePage: React.FC<GuidePageProps> = ({
 
               <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
                 <span className="text-xs text-slate-300">
-                  Ingin langsung mencoba fitur <strong>{currentChapter.shortTitle}</strong>?
+                  Ingin langsung mencoba{' '}
+                  <strong>{currentChapter.shortTitle}</strong>?
                 </span>
                 <button
                   type="button"
@@ -1182,7 +1404,7 @@ export const GuidePage: React.FC<GuidePageProps> = ({
             <div>
               <div className="flex items-center justify-between gap-2 mb-2">
                 <span className="text-xs font-bold uppercase tracking-wider text-emerald-700">
-                  Alur Penggunaan (3 Langkah Mudah)
+                  Alur Penggunaan ({currentChapter.steps.length} Langkah Mudah)
                 </span>
                 <span className="text-xs text-slate-500">
                   Klik langkah untuk melihat detail
@@ -1195,13 +1417,16 @@ export const GuidePage: React.FC<GuidePageProps> = ({
               <div className="space-y-3">
                 {currentChapter.steps.map((st, idx) => {
                   const isStepActive = idx === activeStepIdx;
+                  const totalSteps = Math.max(1, currentChapter.steps.length);
                   return (
                     <button
-                      key={st.stepNumber}
+                      key={`${currentChapter.id}-step-${st.stepNumber}-${idx}`}
                       type="button"
                       onClick={() => {
                         setActiveStepIdx(idx);
-                        setProgressPct(idx === 0 ? 15 : idx === 1 ? 50 : 85);
+                        setProgressPct(
+                          Math.min(95, Math.round(((idx + 0.5) / totalSteps) * 100))
+                        );
                       }}
                       className={`w-full text-left p-3.5 rounded-xl border transition-all duration-200 flex items-start gap-3 ${
                         isStepActive
@@ -1256,7 +1481,7 @@ export const GuidePage: React.FC<GuidePageProps> = ({
                 type="button"
                 onClick={() => {
                   const nextIdx =
-                    activeIndex < GUIDE_CHAPTERS.length - 1 ? activeIndex + 1 : 0;
+                    activeIndex < chapters.length - 1 ? activeIndex + 1 : 0;
                   handleSelectChapter(nextIdx, true);
                 }}
                 className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold transition shadow-sm"
@@ -1276,26 +1501,36 @@ export const GuidePage: React.FC<GuidePageProps> = ({
             <div className="flex items-center gap-2">
               <Layers className="w-5 h-5 text-emerald-700" />
               <h3 className="text-base sm:text-lg font-bold text-slate-900">
-                Daftar Pilihan Penjelasan Fitur (Klik Topik untuk Memutar)
+                Daftar Pilihan Penjelasan Fitur ({chapters.length} Bab Terupdate)
               </h3>
             </div>
             <p className="text-xs text-slate-500 mt-0.5">
-              Pilih salah satu kartu fitur di bawah ini untuk langsung mendengarkan penjelasan suara
-              dan melihat animasi penggunaannya.
+              Pilih salah satu kartu fitur di bawah ini untuk langsung mendengarkan
+              penjelasan suara dan melihat animasi penggunaannya.
             </p>
           </div>
 
           {/* Category Filter Tabs */}
           <div className="flex items-center gap-1.5 flex-wrap">
-            {['Semua', 'Utama', 'Akademik & KBM', 'Laporan & Otomasi'].map((cat) => (
+            {[
+              'Semua',
+              'Pembaruan Terbaru',
+              'Utama',
+              'Akademik & KBM',
+              'Laporan & Otomasi',
+            ].map((cat) => (
               <button
                 key={cat}
                 type="button"
                 onClick={() => setCategoryFilter(cat)}
                 className={`px-3 py-1.5 rounded-xl text-xs font-bold transition ${
                   categoryFilter === cat
-                    ? 'bg-emerald-700 text-white shadow-sm'
-                    : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                    ? cat === 'Pembaruan Terbaru'
+                      ? 'bg-amber-500 text-slate-950 shadow-sm'
+                      : 'bg-emerald-700 text-white shadow-sm'
+                    : cat === 'Pembaruan Terbaru'
+                      ? 'bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100'
+                      : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
                 }`}
               >
                 {cat}
@@ -1304,12 +1539,13 @@ export const GuidePage: React.FC<GuidePageProps> = ({
           </div>
         </div>
 
-        {/* 12 Feature Cards Grid */}
+        {/* Dynamic Feature Cards Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3.5">
           {filteredChapters.map((chapter) => {
-            const realIndex = GUIDE_CHAPTERS.findIndex((c) => c.id === chapter.id);
+            const realIndex = chapters.findIndex((c) => c.id === chapter.id);
             const isSelected = realIndex === activeIndex;
             const isCompleted = completedIds.includes(chapter.id);
+            const isLatestUpdate = chapter.category === 'Pembaruan Terbaru';
 
             return (
               <div
@@ -1317,7 +1553,9 @@ export const GuidePage: React.FC<GuidePageProps> = ({
                 className={`rounded-2xl border p-4 transition-all flex flex-col justify-between gap-3 ${
                   isSelected
                     ? 'border-emerald-600 bg-emerald-50/60 shadow-md ring-2 ring-emerald-500/20'
-                    : 'border-slate-200 bg-white hover:border-emerald-300 hover:shadow-sm'
+                    : isLatestUpdate
+                      ? 'border-amber-300 bg-amber-50/40 hover:border-amber-400 hover:shadow-sm'
+                      : 'border-slate-200 bg-white hover:border-emerald-300 hover:shadow-sm'
                 }`}
               >
                 <div>
@@ -1329,7 +1567,11 @@ export const GuidePage: React.FC<GuidePageProps> = ({
                         {renderChapterIcon(chapter.iconName, 'w-4 h-4')}
                       </div>
                       <div>
-                        <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-700 block">
+                        <span
+                          className={`text-[10px] font-bold uppercase tracking-wider block ${
+                            isLatestUpdate ? 'text-amber-700' : 'text-emerald-700'
+                          }`}
+                        >
                           Bab {chapter.order} • {chapter.category}
                         </span>
                         <h4 className="text-sm font-bold text-slate-900 leading-snug">
@@ -1338,7 +1580,7 @@ export const GuidePage: React.FC<GuidePageProps> = ({
                       </div>
                     </div>
 
-                    {isCompleted && (
+                    {isCompleted ? (
                       <span
                         className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-bold shrink-0"
                         title="Sudah dipelajari"
@@ -1346,7 +1588,11 @@ export const GuidePage: React.FC<GuidePageProps> = ({
                         <CheckCircle2 className="w-3 h-3" />
                         Selesai
                       </span>
-                    )}
+                    ) : chapter.updatedInVersion ? (
+                      <span className="inline-flex items-center px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-bold shrink-0">
+                        v{chapter.updatedInVersion}
+                      </span>
+                    ) : null}
                   </div>
 
                   <p className="text-xs text-slate-600 leading-relaxed line-clamp-2">

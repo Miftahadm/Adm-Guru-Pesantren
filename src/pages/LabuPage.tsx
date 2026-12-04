@@ -39,6 +39,7 @@ import {
 import { LabuTerusanModal } from '../components/LabuTerusanModal';
 import { ReportFormatSettingsModal } from '../components/ReportFormatSettingsModal';
 import { TerusanInfoModal } from '../components/TerusanInfoModal';
+import { getKaldikEventsForMonth } from '../utils/kaldikPondok';
 
 interface LabuPageProps {
   db: AppDatabase;
@@ -437,6 +438,27 @@ export const LabuPage: React.FC<LabuPageProps> = ({
           </button>
         </div>
       </div>
+
+      {(() => {
+        const monthKaldik = getKaldikEventsForMonth(db.academicCalendar, viewYear, viewMonth);
+        if (monthKaldik.length === 0) return null;
+        return (
+          <div className="rounded-2xl bg-emerald-50/70 border border-emerald-200 px-4 py-2.5 text-xs text-emerald-950 flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <span className="font-bold">
+                Rujukan Kaldik Pondok ({BULAN_INDONESIA[viewMonth]} {viewYear}):{' '}
+              </span>
+              <span>
+                {monthKaldik.slice(0, 3).map((e) => e.title).join(' · ')}
+                {monthKaldik.length > 3 ? ` (+${monthKaldik.length - 3} agenda lain)` : ''}
+              </span>
+            </div>
+            <span className="text-[11px] font-bold text-rose-800">
+              {monthKaldik.filter((e) => e.skipInTerusan).length} agenda libur KBM
+            </span>
+          </div>
+        );
+      })()}
 
       {feedback && (
         <div className="rounded-2xl bg-emerald-50 border border-emerald-200 px-4 py-3 flex items-center justify-between gap-2 text-xs text-emerald-950 font-medium">
