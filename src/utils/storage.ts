@@ -154,14 +154,28 @@ export function downloadTwaManifest(appName: string, version: string, originUrl:
   URL.revokeObjectURL(url);
 }
 
-async function readFromIDB(): Promise<AppDatabase | null> {
+function resolveStorageKeys(scopeKey?: string) {
+  if (!scopeKey) {
+    return {
+      lsKey: LS_KEY,
+      idbKey: IDB_RECORD_KEY,
+    };
+  }
+  const safeScope = scopeKey.replace(/[^a-zA-Z0-9_-]/g, '_');
+  return {
+    lsKey: `${LS_KEY}_uid_${safeScope}`,
+    idbKey: `${IDB_RECORD_KEY}_uid_${safeScope}`,
+  };
+}
+
+async function readFromIDB(idbKey = IDB_RECORD_KEY): Promise<AppDatabase | null> {
   const db = await openIDB();
   if (!db) return null;
   return new Promise((resolve) => {
     try {
       const tx = db.transaction(IDB_STORE, 'readonly');
       const store = tx.objectStore(IDB_STORE);
-      const req = store.get(IDB_RECORD_KEY);
+      const req = store.get(idbKey);
       req.onsuccess = () => resolve((req.result as AppDatabase) || null);
       req.onerror = () => resolve(null);
     } catch {
@@ -170,14 +184,14 @@ async function readFromIDB(): Promise<AppDatabase | null> {
   });
 }
 
-async function writeToIDB(data: AppDatabase): Promise<void> {
+async function writeToIDB(data: AppDatabase, idbKey = IDB_RECORD_KEY): Promise<void> {
   const db = await openIDB();
   if (!db) return;
   return new Promise((resolve) => {
     try {
       const tx = db.transaction(IDB_STORE, 'readwrite');
       const store = tx.objectStore(IDB_STORE);
-      store.put(data, IDB_RECORD_KEY);
+      store.put(data, idbKey);
       tx.oncomplete = () => resolve();
       tx.onerror = () => resolve();
     } catch {
@@ -186,8 +200,20 @@ async function writeToIDB(data: AppDatabase): Promise<void> {
   });
 }
 
-function readFromAnyLocalStorageKey(): AppDatabase | null {
+function readFromAnyLocalStorageKey(scopeKey?: string): AppDatabase | null {
   try {
+    if (scopeKey) {
+      const { lsKey } = resolveStorageKeys(scopeKey);
+      const raw = localStorage.getItem(lsKey);
+      if (raw) {
+        const parsed = JSON.parse(raw) as AppDatabase;
+        if (parsed && typeof parsed === 'object' && parsed.profile) {
+          return parsed;
+        }
+      }
+      return null;
+    }
+
     for (const key of LEGACY_LS_KEYS) {
       const lsRaw = localStorage.getItem(key);
       if (lsRaw) {
@@ -203,22 +229,13 @@ function readFromAnyLocalStorageKey(): AppDatabase | null {
   return null;
 }
 
-/**
- * Loads the persisted database from IndexedDB (primary) or localStorage (including legacy keys),
- * automatically runs non-destructive version reconciliation & schema migration while keeping
- * 100% of existing user data from previous versions intact.
- */
-export async function loadDatabase(): Promise<{
-  database: AppDatabase;
-  upgradedFrom: string | null;
-}> {
-  const idbRaw: AppDatabase | null = await readFromIDB();
-  const lsRaw: AppDatabase | null = readFromAnyLocalStorageKey();
-  let raw: AppDatabase | null = idbRaw || lsRaw;
-
-  // If both exist, ensure large binary images stored in IDB are preserved even if LS had a light mirror
+export async function readRawDatabaseForScope(scopeKey?: string): Promise<AppDatabase | null> {
+  const { idbKey } = resolveStorageKeys(scopeKey);
+  const idbRaw = await readFromIDB(idbKey);
+  const lsRaw = readFromAnyLocalStorageKey(scopeKey);
+  if (!idbRaw && !lsRaw) return null;
   if (idbRaw && lsRaw) {
-    raw = {
+    return {
       ...lsRaw,
       ...idbRaw,
       profile: {
@@ -235,15 +252,14 @@ export async function loadDatabase(): Promise<{
       },
     };
   }
+  return idbRaw || lsRaw;
+}
 
-  if (!raw || typeof raw !== 'object' || !raw.profile) {
-    const initial = createInitialDatabase();
-    await saveDatabase(initial);
-    return { database: initial, upgradedFrom: null };
-  }
-
+export function normalizeAndReconcileDatabase(raw: Partial<AppDatabase>): {
+  database: AppDatabase;
+  upgradedFrom: string | null;
+} {
   const defaults = createInitialDatabase();
-  // Safe non-destructive merge: existing device records always take priority, newly added schema fields get defaults
   const merged: AppDatabase = {
     ...defaults,
     ...raw,
@@ -336,25 +352,48 @@ export async function loadDatabase(): Promise<{
         })
       : currentDb.journals;
 
-  const finalDb: AppDatabase = {
-    ...currentDb,
-    journals: syncedJournals,
-    labuEntries: syncedLabu.labuEntries,
-    labuMonthlyExtras: syncedLabu.labuMonthlyExtras,
+  return {
+    database: {
+      ...currentDb,
+      journals: syncedJournals,
+      labuEntries: syncedLabu.labuEntries,
+      labuMonthlyExtras: syncedLabu.labuMonthlyExtras,
+    },
+    upgradedFrom: reconciled.upgradedFrom,
   };
+}
 
-  await saveDatabase(finalDb);
-  return { database: finalDb, upgradedFrom: reconciled.upgradedFrom };
+/**
+ * Loads the persisted database from IndexedDB (primary) or localStorage (including legacy keys),
+ * automatically runs non-destructive version reconciliation & schema migration while keeping
+ * 100% of existing user data from previous versions intact.
+ */
+export async function loadDatabase(scopeKey?: string): Promise<{
+  database: AppDatabase;
+  upgradedFrom: string | null;
+}> {
+  const raw = await readRawDatabaseForScope(scopeKey);
+
+  if (!raw || typeof raw !== 'object' || !raw.profile) {
+    const initial = createInitialDatabase();
+    await saveDatabase(initial, scopeKey);
+    return { database: initial, upgradedFrom: null };
+  }
+
+  const normalized = normalizeAndReconcileDatabase(raw);
+  await saveDatabase(normalized.database, scopeKey);
+  return normalized;
 }
 
 /**
  * Persists database to IndexedDB and mirrors to localStorage (gracefully
  * handling QuotaExceededError if large custom images are stored in IDB).
  */
-export async function saveDatabase(data: AppDatabase): Promise<void> {
-  await writeToIDB(data);
+export async function saveDatabase(data: AppDatabase, scopeKey?: string): Promise<void> {
+  const { lsKey, idbKey } = resolveStorageKeys(scopeKey);
+  await writeToIDB(data, idbKey);
   try {
-    localStorage.setItem(LS_KEY, JSON.stringify(data));
+    localStorage.setItem(lsKey, JSON.stringify(data));
   } catch {
     // If localStorage quota is exceeded (e.g., high-res logo/thumbnail), store light mirror in LS
     try {
@@ -398,7 +437,7 @@ export async function saveDatabase(data: AppDatabase): Promise<void> {
             }
           : undefined,
       };
-      localStorage.setItem(LS_KEY, JSON.stringify(lightCopy));
+      localStorage.setItem(lsKey, JSON.stringify(lightCopy));
     } catch {
       // IndexedDB already holds the full authoritative copy
     }

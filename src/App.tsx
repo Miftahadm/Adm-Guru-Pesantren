@@ -8,6 +8,7 @@ import { registerSW } from 'virtual:pwa-register';
 import { AppMode, NavTab, ScheduleItem } from './types';
 import { createDefaultReportSettings, getTodayDayOfWeek } from './data/defaultData';
 import { useAppStore } from './hooks/useAppStore';
+import { useTeacherAuth } from './hooks/useTeacherAuth';
 import { buildAlarmSpeechText, sendBrowserNotification } from './utils/audioAlarm';
 import { runGitHubSync } from './utils/githubSync';
 import {
@@ -15,6 +16,7 @@ import {
   reconcileLabuWithJournals,
   refreshLabuCountsFromStudentsAndAttendance,
 } from './utils/labuUtils';
+import { AuthScreen } from './components/AuthScreen';
 import { Layout } from './components/Layout';
 import { AlarmModal } from './components/AlarmModal';
 import { OnboardingModal } from './components/OnboardingModal';
@@ -40,7 +42,31 @@ import { QuestionBankPage } from './pages/QuestionBankPage';
 import { SupervisionArchivePage } from './pages/SupervisionArchivePage';
 
 export default function App() {
-  const { db, loaded, upgradedFrom, updateDb, replaceDb, dismissUpgradeNotice } = useAppStore();
+  const {
+    authReady,
+    user,
+    offlineGuestMode,
+    authLoading,
+    authError,
+    loginWithGoogle,
+    enterOfflineMode,
+    logout,
+  } = useTeacherAuth();
+
+  const {
+    db,
+    loaded,
+    upgradedFrom,
+    cloudSyncStatus,
+    cloudSyncError,
+    lastCloudSyncAt,
+    isNewAccountCreated,
+    syncNowWithCloud,
+    updateDb,
+    replaceDb,
+    dismissUpgradeNotice,
+    dismissNewAccountNotice,
+  } = useAppStore({ authReady, user, offlineGuestMode });
   const [activeTab, setActiveTab] = useState<NavTab>('dashboard');
   const [profileModalOpen, setProfileModalOpen] = useState(false);
   const [activeAlarm, setActiveAlarm] = useState<ScheduleItem | null>(null);
@@ -161,13 +187,41 @@ export default function App() {
     }, minutes * 60 * 1000);
   };
 
+  if (!authReady) {
+    return (
+      <div className="min-h-screen bg-[#F6F8F7] flex items-center justify-center p-6">
+        <div className="text-center space-y-2">
+          <div className="w-10 h-10 rounded-xl bg-emerald-800 mx-auto animate-pulse" />
+          <p className="text-sm font-semibold text-slate-700">
+            Memeriksa akun guru Pesantren Trubus Iman...
+          </p>
+        </div>
+      </div>
+    );
+  }
+
+  if (!user && !offlineGuestMode) {
+    return (
+      <AuthScreen
+        loading={authLoading}
+        error={authError}
+        onGoogleLogin={() => {
+          void loginWithGoogle();
+        }}
+        onEnterOfflineMode={enterOfflineMode}
+      />
+    );
+  }
+
   if (!loaded) {
     return (
       <div className="min-h-screen bg-[#F6F8F7] flex items-center justify-center p-6">
         <div className="text-center space-y-2">
           <div className="w-10 h-10 rounded-xl bg-emerald-800 mx-auto animate-pulse" />
           <p className="text-sm font-semibold text-slate-700">
-            Memuat data dari perangkat...
+            {user
+              ? `Menyinkronkan data akun ${user.email || 'Google'}...`
+              : 'Memuat data dari perangkat...'}
           </p>
         </div>
       </div>
@@ -185,6 +239,18 @@ export default function App() {
         isSyncing={isSyncing}
         upgradedFrom={upgradedFrom}
         onDismissUpgrade={dismissUpgradeNotice}
+        authUser={user}
+        offlineGuestMode={offlineGuestMode}
+        cloudSyncStatus={cloudSyncStatus}
+        onSyncCloud={() => {
+          void syncNowWithCloud();
+        }}
+        onSwitchAccount={() => {
+          void logout();
+        }}
+        onLoginGoogle={() => {
+          void loginWithGoogle();
+        }}
       >
         {activeTab === 'dashboard' && (
           <DashboardPage
@@ -196,6 +262,22 @@ export default function App() {
             onSyncNow={handleSyncNow}
             isSyncing={isSyncing}
             swUpdateReady={swUpdateReady}
+            authUser={user}
+            offlineGuestMode={offlineGuestMode}
+            cloudSyncStatus={cloudSyncStatus}
+            cloudSyncError={cloudSyncError}
+            lastCloudSyncAt={lastCloudSyncAt}
+            isNewAccountCreated={isNewAccountCreated}
+            onDismissNewAccount={dismissNewAccountNotice}
+            onSyncCloud={() => {
+              void syncNowWithCloud();
+            }}
+            onSwitchAccount={() => {
+              void logout();
+            }}
+            onLoginGoogle={() => {
+              void loginWithGoogle();
+            }}
           />
         )}
 
@@ -476,6 +558,18 @@ export default function App() {
             db={db}
             onNavigate={setActiveTab}
             onOpenProfile={() => setProfileModalOpen(true)}
+            authUser={user}
+            offlineGuestMode={offlineGuestMode}
+            cloudSyncStatus={cloudSyncStatus}
+            onSyncCloud={() => {
+              void syncNowWithCloud();
+            }}
+            onSwitchAccount={() => {
+              void logout();
+            }}
+            onLoginGoogle={() => {
+              void loginWithGoogle();
+            }}
           />
         )}
       </Layout>

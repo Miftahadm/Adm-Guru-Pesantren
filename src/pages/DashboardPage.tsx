@@ -13,10 +13,13 @@ import {
   ClipboardList,
   Clock,
   Cloud,
+  CloudOff,
   FileCheck2,
   FileSpreadsheet,
   HardDrive,
   HeartHandshake,
+  LogIn,
+  LogOut,
   Megaphone,
   RefreshCw,
   Share2,
@@ -25,7 +28,9 @@ import {
   Users,
   Volume2,
 } from 'lucide-react';
+import { User } from 'firebase/auth';
 import { AppDatabase, AppMode, NavTab, ScheduleItem } from '../types';
+import { CloudSyncState } from '../utils/cloudSync';
 import { DAY_NAMES, formatLocalDateISO, getTodayDayOfWeek } from '../data/defaultData';
 import { formatIndonesianDate, formatTodayIndonesian } from '../utils/exportOfficial';
 import { getUpcomingKaldikEvents, isKaldikHolidayDate } from '../utils/kaldikPondok';
@@ -42,6 +47,16 @@ interface DashboardPageProps {
   onSyncNow: () => void;
   isSyncing: boolean;
   swUpdateReady: boolean;
+  authUser?: User | null;
+  offlineGuestMode?: boolean;
+  cloudSyncStatus?: CloudSyncState;
+  cloudSyncError?: string | null;
+  lastCloudSyncAt?: string | null;
+  isNewAccountCreated?: boolean;
+  onDismissNewAccount?: () => void;
+  onSyncCloud?: () => void;
+  onSwitchAccount?: () => void;
+  onLoginGoogle?: () => void;
 }
 
 function getTimeGreeting(): string {
@@ -69,6 +84,16 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
   onSyncNow,
   isSyncing,
   swUpdateReady,
+  authUser,
+  offlineGuestMode,
+  cloudSyncStatus = 'idle',
+  cloudSyncError,
+  lastCloudSyncAt,
+  isNewAccountCreated,
+  onDismissNewAccount,
+  onSyncCloud,
+  onSwitchAccount,
+  onLoginGoogle,
 }) => {
   const [shareModalOpen, setShareModalOpen] = React.useState(false);
   const todayDow = getTodayDayOfWeek();
@@ -391,6 +416,151 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
           </div>
         )}
       </section>
+
+      {/* Akun Google Guru & Sinkronisasi Cloud Lintas Perangkat */}
+      {authUser ? (
+        <section className="rounded-2xl bg-white border border-emerald-200/90 p-4 sm:p-5 space-y-3">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="flex items-center gap-3 min-w-0">
+              {authUser.photoURL ? (
+                <img
+                  src={authUser.photoURL}
+                  alt={authUser.displayName || authUser.email || 'Guru'}
+                  referrerPolicy="no-referrer"
+                  className="w-10 h-10 rounded-full object-cover border border-emerald-300 shrink-0"
+                />
+              ) : (
+                <div className="w-10 h-10 rounded-full bg-emerald-800 text-white font-bold text-sm flex items-center justify-center shrink-0">
+                  {(authUser.displayName || authUser.email || 'G')[0].toUpperCase()}
+                </div>
+              )}
+              <div className="min-w-0">
+                <div className="flex flex-wrap items-center gap-2">
+                  <p className="text-sm font-bold text-slate-900 truncate">
+                    Akun Guru: {authUser.email}
+                  </p>
+                  <span
+                    className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-semibold ${
+                      cloudSyncStatus === 'syncing'
+                        ? 'bg-sky-50 border border-sky-200 text-sky-800'
+                        : cloudSyncStatus === 'offline'
+                          ? 'bg-amber-50 border border-amber-200 text-amber-800'
+                          : cloudSyncStatus === 'error'
+                            ? 'bg-rose-50 border border-rose-200 text-rose-800'
+                            : 'bg-emerald-50 border border-emerald-200 text-emerald-800'
+                    }`}
+                  >
+                    {cloudSyncStatus === 'syncing' ? (
+                      <>
+                        <RefreshCw className="w-3 h-3 animate-spin" /> Menyinkronkan Cloud...
+                      </>
+                    ) : cloudSyncStatus === 'offline' ? (
+                      <>
+                        <CloudOff className="w-3 h-3" /> Offline · Disimpan Lokal
+                      </>
+                    ) : cloudSyncStatus === 'error' ? (
+                      <>
+                        <CloudOff className="w-3 h-3" /> Gangguan Sync Cloud
+                      </>
+                    ) : (
+                      <>
+                        <Cloud className="w-3 h-3" /> Tersinkron Lintas Perangkat
+                      </>
+                    )}
+                  </span>
+                </div>
+                <p className="text-xs text-slate-500 mt-0.5">
+                  Buka aplikasi ini di HP, Tablet, atau Laptop manapun dengan email Google ini untuk
+                  mengakses data administrasi Anda yang sama.
+                  {lastCloudSyncAt && (
+                    <span className="text-slate-400 tabular-nums">
+                      {' · '}Sinkron: {new Date(lastCloudSyncAt).toLocaleTimeString('id-ID')}
+                    </span>
+                  )}
+                </p>
+              </div>
+            </div>
+
+            <div className="flex items-center gap-2 shrink-0">
+              {onSyncCloud && (
+                <button
+                  type="button"
+                  onClick={onSyncCloud}
+                  disabled={cloudSyncStatus === 'syncing'}
+                  className="min-h-[38px] px-3 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-900 text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap"
+                >
+                  <RefreshCw
+                    className={`w-3.5 h-3.5 ${cloudSyncStatus === 'syncing' ? 'animate-spin' : ''}`}
+                  />
+                  Sinkron Cloud
+                </button>
+              )}
+              {onSwitchAccount && (
+                <button
+                  type="button"
+                  onClick={onSwitchAccount}
+                  className="min-h-[38px] px-3 rounded-xl border border-slate-200 hover:bg-rose-50 hover:border-rose-200 hover:text-rose-700 text-slate-700 text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap"
+                >
+                  <LogOut className="w-3.5 h-3.5" />
+                  Ganti Akun
+                </button>
+              )}
+            </div>
+          </div>
+
+          {isNewAccountCreated && (
+            <div className="rounded-xl bg-emerald-50 border border-emerald-200 px-3.5 py-2.5 flex items-center justify-between gap-3 text-xs text-emerald-950">
+              <span>
+                Selamat datang! Akun Google Anda berhasil didaftarkan sebagai ruang data pribadi guru
+                Pesantren Trubus Iman. Silakan lengkapi biodata Anda melalui tombol Edit Biodata.
+              </span>
+              {onDismissNewAccount && (
+                <button
+                  type="button"
+                  onClick={onDismissNewAccount}
+                  className="text-emerald-800 font-semibold hover:underline shrink-0"
+                >
+                  Tutup
+                </button>
+              )}
+            </div>
+          )}
+
+          {cloudSyncError && (
+            <p className="text-xs text-rose-700 bg-rose-50 border border-rose-200 rounded-xl px-3 py-2">
+              {cloudSyncError}
+            </p>
+          )}
+        </section>
+      ) : (
+        offlineGuestMode &&
+        onLoginGoogle && (
+          <section className="rounded-2xl bg-amber-50/90 border border-amber-200/90 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="flex items-start gap-3">
+              <div className="w-9 h-9 rounded-xl bg-amber-100 text-amber-800 flex items-center justify-center shrink-0">
+                <Cloud className="w-5 h-5" />
+              </div>
+              <div>
+                <p className="text-sm font-bold text-amber-950">
+                  Mode Offline Perangkat (Belum Masuk Akun Google)
+                </p>
+                <p className="text-xs text-amber-900/80 mt-0.5">
+                  Masuk dengan akun Google masing-masing guru agar seluruh data otomatis tersinkron
+                  dan bisa dibuka di perangkat manapun.
+                </p>
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={onLoginGoogle}
+              className="min-h-[40px] px-4 rounded-xl bg-emerald-800 hover:bg-emerald-900 text-white text-xs font-semibold inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0"
+            >
+              <LogIn className="w-4 h-4" />
+              Masuk Akun Google
+            </button>
+          </section>
+        )
+      )}
 
       {/* Dual Mode Bar: Offline (Perangkat/APK) vs Online (Sinkronisasi GitHub) */}
       <section className="rounded-2xl bg-white border border-slate-200/90 p-4 sm:p-5 space-y-3">

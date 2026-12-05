@@ -1,0 +1,150 @@
+{
+  "entities": {
+    "TeacherWorkspace": {
+      "title": "TeacherWorkspace",
+      "description": "Public/non-PII workspace metadata for an authenticated Pesantren Trubus Iman teacher.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID of the teacher."
+        },
+        "displayName": {
+          "type": "string",
+          "maxLength": 160,
+          "description": "Display name of the teacher."
+        },
+        "nickName": {
+          "type": "string",
+          "maxLength": 80,
+          "description": "Preferred greeting name."
+        },
+        "schoolName": {
+          "type": "string",
+          "maxLength": 160,
+          "description": "Institution name."
+        },
+        "photoURL": {
+          "type": "string",
+          "maxLength": 1024,
+          "description": "Google account avatar URL."
+        },
+        "appVersion": {
+          "type": "string",
+          "maxLength": 32,
+          "description": "Installed application version."
+        },
+        "syncRevision": {
+          "type": "integer",
+          "description": "Monotonic sync counter for cross-device updates."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server last update timestamp."
+        }
+      },
+      "required": ["uid", "displayName", "appVersion", "syncRevision", "createdAt", "updatedAt"]
+    },
+    "TeacherPrivateAccount": {
+      "title": "TeacherPrivateAccount",
+      "description": "Isolated PII account record for an authenticated teacher.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "fullName": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "nipNiy": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "email", "fullName", "createdAt", "updatedAt"]
+    },
+    "TeacherDataModule": {
+      "title": "TeacherDataModule",
+      "description": "Modular teacher administration domain slice stored per teacher UID for cross-device sync.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "moduleKey": {
+          "type": "string",
+          "maxLength": 40,
+          "enum": [
+            "profile_config",
+            "classes_students",
+            "schedules_attendance",
+            "grades_remedial",
+            "journals_labu",
+            "curriculum_bank",
+            "kaldik_counseling",
+            "archives_supervision"
+          ]
+        },
+        "schemaVersion": {
+          "type": "integer"
+        },
+        "clientUpdatedAt": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "data": {
+          "type": "object",
+          "description": "Native Firestore Map containing the domain module records."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "moduleKey", "schemaVersion", "clientUpdatedAt", "data", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/TeacherWorkspace" },
+      "description": "Non-PII teacher workspace root document owned strictly by userId."
+    },
+    "/users/{userId}/private/{docId}": {
+      "schema": { "$ref": "#/entities/TeacherPrivateAccount" },
+      "description": "Isolated PII document (email, fullName, nipNiy) readable and writable only by owner."
+    },
+    "/users/{userId}/modules/{moduleId}": {
+      "schema": { "$ref": "#/entities/TeacherDataModule" },
+      "description": "Per-teacher modular administration data (classes, students, schedules, attendance, grades, remedial, journals, labu, perangkat ajar, question bank, kaldik, counseling, archives, supervision)."
+    }
+  }
+}

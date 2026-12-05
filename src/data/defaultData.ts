@@ -1,7 +1,7 @@
 import { AppDatabase, ReportPageSettings, VersionRecord } from '../types';
 import { buildOfficialKaldikPonpes2027Events } from '../utils/kaldikPondok';
 
-export const CURRENT_APP_VERSION = '2.1.0';
+export const CURRENT_APP_VERSION = '2.2.0';
 export const CURRENT_SCHEMA_VERSION = 9;
 
 export const DAY_NAMES: Record<number, string> = {
@@ -202,6 +202,17 @@ export const SYSTEM_RELEASE_MANIFEST: Omit<VersionRecord, 'recordedOnDeviceAt'>[
       { type: 'Added', summary: 'Sinkronisasi 2 Arah Jadwal Mengajar ↔ Jurnal Mengajar & Labu (1-klik menyusun jadwal mingguan otomatis dari pola Jurnal/Labu serta fallback jadwal harian di Beranda).' },
       { type: 'Added', summary: 'Modul Supervisi Akademik PKG Mandiri (10 indikator kesiapan administrasi) & Arsip Dokumen SK Mengajar, Surat Tugas, serta Sertifikat Guru.' },
       { type: 'Added', summary: 'Sinkronisasi Antar-Perangkat 2 Arah (Push langsung ke Repository GitHub via Personal Access Token & indikator pengingat Auto-Backup).' },
+    ],
+  },
+  {
+    version: '2.2.0',
+    releasedAt: '2026-12-04',
+    title: 'Daftar & Masuk Akun Google Guru Trubus (Sinkronisasi Cloud Lintas Perangkat)',
+    source: 'system_release',
+    changes: [
+      { type: 'Added', summary: 'Pendaftaran & Login Akun Google masing-masing guru Pesantren Trubus Iman dengan ruang penyimpanan Cloud Firestore terisolasi per akun.' },
+      { type: 'Added', summary: 'Sinkronisasi otomatis lintas perangkat (HP, Tablet, Laptop): membuka aplikasi dengan akun Google yang sama di perangkat manapun otomatis memuat data administrasi milik guru tersebut.' },
+      { type: 'Updated', summary: 'Dukungan Offline-First tetap aktif penuh: perubahan saat tidak ada sinyal disimpan lokal per akun dan otomatis disinkronkan ke Cloud saat online kembali.' },
     ],
   },
 ];

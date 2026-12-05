@@ -7,19 +7,25 @@ import {
   ChevronRight,
   ClipboardCheck,
   ClipboardList,
+  Cloud,
   FileCheck2,
   FileSpreadsheet,
   GitCommitHorizontal,
   HardDriveDownload,
   HeartHandshake,
+  LogIn,
+  LogOut,
   PlayCircle,
+  RefreshCw,
   Shield,
   Sparkles,
   UserCog,
   Users,
   Volume2,
 } from 'lucide-react';
+import { User } from 'firebase/auth';
 import { AppDatabase, NavTab } from '../types';
+import { CloudSyncState } from '../utils/cloudSync';
 import { playAlarmChime, speakIndonesian } from '../utils/audioAlarm';
 import { PWAInstallButton } from '../components/PWAInstallButton';
 
@@ -27,12 +33,24 @@ interface MoreMenuPageProps {
   db: AppDatabase;
   onNavigate: (tab: NavTab) => void;
   onOpenProfile: () => void;
+  authUser?: User | null;
+  offlineGuestMode?: boolean;
+  cloudSyncStatus?: CloudSyncState;
+  onSyncCloud?: () => void;
+  onSwitchAccount?: () => void;
+  onLoginGoogle?: () => void;
 }
 
 export const MoreMenuPage: React.FC<MoreMenuPageProps> = ({
   db,
   onNavigate,
   onOpenProfile,
+  authUser,
+  offlineGuestMode,
+  cloudSyncStatus = 'idle',
+  onSyncCloud,
+  onSwitchAccount,
+  onLoginGoogle,
 }) => {
   const sections = [
     {
@@ -288,6 +306,89 @@ export const MoreMenuPage: React.FC<MoreMenuPageProps> = ({
             </div>
             <ChevronRight className="w-4 h-4 text-slate-400 shrink-0" />
           </button>
+
+          {authUser ? (
+            <div className="px-4 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-emerald-50/40">
+              <div className="flex items-center gap-3.5 min-w-0">
+                {authUser.photoURL ? (
+                  <img
+                    src={authUser.photoURL}
+                    alt={authUser.displayName || 'Guru'}
+                    referrerPolicy="no-referrer"
+                    className="w-10 h-10 rounded-full object-cover border border-emerald-200 shrink-0"
+                  />
+                ) : (
+                  <div className="w-10 h-10 rounded-full bg-emerald-800 text-white flex items-center justify-center font-bold shrink-0">
+                    {(authUser.displayName || authUser.email || 'G')[0].toUpperCase()}
+                  </div>
+                )}
+                <div className="min-w-0">
+                  <p className="text-sm font-semibold text-slate-900 truncate">
+                    Akun Google: {authUser.email}
+                  </p>
+                  <p className="text-xs text-emerald-800 mt-0.5">
+                    {cloudSyncStatus === 'syncing'
+                      ? 'Sedang menyinkronkan ke Cloud...'
+                      : cloudSyncStatus === 'offline'
+                        ? 'Sedang Offline · Perubahan disimpan lokal & akan tersinkron otomatis saat online'
+                        : 'Data otomatis tersinkron lintas HP, Tablet & Laptop'}
+                  </p>
+                </div>
+              </div>
+              <div className="flex items-center gap-2 shrink-0">
+                {onSyncCloud && (
+                  <button
+                    type="button"
+                    onClick={onSyncCloud}
+                    disabled={cloudSyncStatus === 'syncing'}
+                    className="min-h-[36px] px-3 rounded-xl bg-white border border-emerald-200 hover:bg-emerald-50 text-emerald-900 text-xs font-semibold inline-flex items-center gap-1.5"
+                  >
+                    <RefreshCw
+                      className={`w-3.5 h-3.5 ${cloudSyncStatus === 'syncing' ? 'animate-spin' : ''}`}
+                    />
+                    Sinkron Cloud
+                  </button>
+                )}
+                {onSwitchAccount && (
+                  <button
+                    type="button"
+                    onClick={onSwitchAccount}
+                    className="min-h-[36px] px-3 rounded-xl bg-white border border-rose-200 hover:bg-rose-50 text-rose-700 text-xs font-semibold inline-flex items-center gap-1.5"
+                  >
+                    <LogOut className="w-3.5 h-3.5" />
+                    Keluar / Ganti Akun
+                  </button>
+                )}
+              </div>
+            </div>
+          ) : (
+            offlineGuestMode &&
+            onLoginGoogle && (
+              <button
+                type="button"
+                onClick={onLoginGoogle}
+                className="w-full px-4 py-3.5 flex items-center justify-between gap-3 hover:bg-emerald-50/60 text-left"
+              >
+                <div className="flex items-center gap-3.5">
+                  <div className="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-800 flex items-center justify-center shrink-0">
+                    <Cloud className="w-5 h-5" />
+                  </div>
+                  <div>
+                    <p className="text-sm font-semibold text-emerald-950">
+                      Masuk / Daftar dengan Akun Google
+                    </p>
+                    <p className="text-xs text-slate-600 mt-0.5">
+                      Aktifkan sinkronisasi Cloud agar data guru bisa dibuka di perangkat manapun
+                    </p>
+                  </div>
+                </div>
+                <span className="px-3 py-1.5 rounded-xl bg-emerald-800 text-white text-xs font-semibold inline-flex items-center gap-1 shrink-0">
+                  <LogIn className="w-3.5 h-3.5" />
+                  Masuk
+                </span>
+              </button>
+            )
+          )}
         </div>
       </div>
     </div>
