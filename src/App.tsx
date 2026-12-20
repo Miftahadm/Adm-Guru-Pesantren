@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { ArrowLeft } from 'lucide-react';
 import { registerSW } from 'virtual:pwa-register';
 import { AppMode, NavTab, ScheduleItem } from './types';
@@ -22,25 +22,73 @@ import { Layout } from './components/Layout';
 import { AlarmModal } from './components/AlarmModal';
 import { OnboardingModal } from './components/OnboardingModal';
 import { DashboardPage } from './pages/DashboardPage';
-import { SchedulePage } from './pages/SchedulePage';
-import { StudentsPage } from './pages/StudentsPage';
-import { AttendancePage } from './pages/AttendancePage';
-import { GradesPage } from './pages/GradesPage';
-import { JournalPage } from './pages/JournalPage';
-import { LabuPage } from './pages/LabuPage';
-import { PerangkatAjarPage } from './pages/PerangkatAjarPage';
-import { AcademicCalendarPage } from './pages/AcademicCalendarPage';
-import { CounselingPage } from './pages/CounselingPage';
-import { ExtracurricularPage } from './pages/ExtracurricularPage';
-import { RemindersPage } from './pages/RemindersPage';
-import { ReportsPage } from './pages/ReportsPage';
-import { BackupPage } from './pages/BackupPage';
-import { AdminPanelPage } from './pages/AdminPanelPage';
-import { VersionHistoryPage } from './pages/VersionHistoryPage';
-import { MoreMenuPage } from './pages/MoreMenuPage';
-import { GuidePage } from './pages/GuidePage';
-import { QuestionBankPage } from './pages/QuestionBankPage';
-import { SupervisionArchivePage } from './pages/SupervisionArchivePage';
+
+const SchedulePage = lazy(() =>
+  import('./pages/SchedulePage').then((m) => ({ default: m.SchedulePage }))
+);
+const StudentsPage = lazy(() =>
+  import('./pages/StudentsPage').then((m) => ({ default: m.StudentsPage }))
+);
+const AttendancePage = lazy(() =>
+  import('./pages/AttendancePage').then((m) => ({ default: m.AttendancePage }))
+);
+const GradesPage = lazy(() =>
+  import('./pages/GradesPage').then((m) => ({ default: m.GradesPage }))
+);
+const JournalPage = lazy(() =>
+  import('./pages/JournalPage').then((m) => ({ default: m.JournalPage }))
+);
+const LabuPage = lazy(() =>
+  import('./pages/LabuPage').then((m) => ({ default: m.LabuPage }))
+);
+const PerangkatAjarPage = lazy(() =>
+  import('./pages/PerangkatAjarPage').then((m) => ({ default: m.PerangkatAjarPage }))
+);
+const AcademicCalendarPage = lazy(() =>
+  import('./pages/AcademicCalendarPage').then((m) => ({ default: m.AcademicCalendarPage }))
+);
+const CounselingPage = lazy(() =>
+  import('./pages/CounselingPage').then((m) => ({ default: m.CounselingPage }))
+);
+const ExtracurricularPage = lazy(() =>
+  import('./pages/ExtracurricularPage').then((m) => ({ default: m.ExtracurricularPage }))
+);
+const RemindersPage = lazy(() =>
+  import('./pages/RemindersPage').then((m) => ({ default: m.RemindersPage }))
+);
+const ReportsPage = lazy(() =>
+  import('./pages/ReportsPage').then((m) => ({ default: m.ReportsPage }))
+);
+const BackupPage = lazy(() =>
+  import('./pages/BackupPage').then((m) => ({ default: m.BackupPage }))
+);
+const AdminPanelPage = lazy(() =>
+  import('./pages/AdminPanelPage').then((m) => ({ default: m.AdminPanelPage }))
+);
+const VersionHistoryPage = lazy(() =>
+  import('./pages/VersionHistoryPage').then((m) => ({ default: m.VersionHistoryPage }))
+);
+const MoreMenuPage = lazy(() =>
+  import('./pages/MoreMenuPage').then((m) => ({ default: m.MoreMenuPage }))
+);
+const GuidePage = lazy(() =>
+  import('./pages/GuidePage').then((m) => ({ default: m.GuidePage }))
+);
+const QuestionBankPage = lazy(() =>
+  import('./pages/QuestionBankPage').then((m) => ({ default: m.QuestionBankPage }))
+);
+const SupervisionArchivePage = lazy(() =>
+  import('./pages/SupervisionArchivePage').then((m) => ({ default: m.SupervisionArchivePage }))
+);
+
+function PageLoadingFallback() {
+  return (
+    <div className="py-16 flex flex-col items-center justify-center gap-3 text-slate-500">
+      <div className="w-8 h-8 rounded-full border-2 border-emerald-200 border-t-emerald-800 animate-spin" />
+      <p className="text-xs font-semibold">Memuat halaman...</p>
+    </div>
+  );
+}
 
 export default function App() {
   const {
@@ -220,12 +268,14 @@ export default function App() {
             </span>
           </header>
           <main className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
-            <AdminPanelPage
-              db={db}
-              onUpdateDatabase={updateDb}
-              onSyncNow={handleSyncNow}
-              isSyncing={isSyncing}
-            />
+            <Suspense fallback={<PageLoadingFallback />}>
+              <AdminPanelPage
+                db={db}
+                onUpdateDatabase={updateDb}
+                onSyncNow={handleSyncNow}
+                isSyncing={isSyncing}
+              />
+            </Suspense>
           </main>
         </div>
       );
@@ -317,6 +367,7 @@ export default function App() {
           />
         )}
 
+        <Suspense fallback={<PageLoadingFallback />}>
         {activeTab === 'schedule' && (
           <SchedulePage
             db={db}
@@ -340,6 +391,22 @@ export default function App() {
                 }),
               }))
             }
+            onApplyClassesStudentsBsi={({ classes, students, bsiInfo }) =>
+              updateDb((prev) => ({
+                ...prev,
+                classes,
+                students,
+                bsiInfo: bsiInfo !== undefined ? bsiInfo : prev.bsiInfo,
+                labuEntries: refreshLabuCountsFromStudentsAndAttendance({
+                  labuEntries: prev.labuEntries || [],
+                  classes,
+                  students,
+                  attendances: prev.attendances,
+                }),
+              }))
+            }
+            cloudSyncEnabled={Boolean(user)}
+            cloudSyncStatus={cloudSyncStatus}
           />
         )}
 
@@ -608,6 +675,7 @@ export default function App() {
             }}
           />
         )}
+        </Suspense>
       </Layout>
 
       <OnboardingModal

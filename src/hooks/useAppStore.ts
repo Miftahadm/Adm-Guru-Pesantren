@@ -15,6 +15,7 @@ import {
   loadOrRegisterTeacherWorkspace,
   pullAllModulesFromCloud,
   pushChangedModulesToCloud,
+  seedCloudModuleHashes,
   setPendingCloudSync,
   subscribeToWorkspaceRevision,
 } from '../utils/cloudSync';
@@ -39,11 +40,38 @@ export function useAppStore(options?: Partial<UseAppStoreOptions>) {
   const lastPushedDbRef = useRef<AppDatabase | null>(null);
   const syncRevisionRef = useRef<number>(1);
   const pushTimerRef = useRef<number | null>(null);
+  const localSaveTimerRef = useRef<number | null>(null);
+  const pendingLocalSaveRef = useRef<{ data: AppDatabase; scope?: string } | null>(null);
   const isPushingRef = useRef(false);
 
   dbRef.current = db;
 
   const activeUid = user?.uid || null;
+
+  const flushLocalSave = useCallback(() => {
+    if (localSaveTimerRef.current) {
+      window.clearTimeout(localSaveTimerRef.current);
+      localSaveTimerRef.current = null;
+    }
+    const pending = pendingLocalSaveRef.current;
+    if (!pending) return;
+    pendingLocalSaveRef.current = null;
+    void saveDatabase(pending.data, pending.scope);
+  }, []);
+
+  const scheduleLocalSave = useCallback((next: AppDatabase, scope?: string) => {
+    pendingLocalSaveRef.current = { data: next, scope };
+    if (localSaveTimerRef.current) {
+      window.clearTimeout(localSaveTimerRef.current);
+    }
+    localSaveTimerRef.current = window.setTimeout(() => {
+      localSaveTimerRef.current = null;
+      const pending = pendingLocalSaveRef.current;
+      if (!pending) return;
+      pendingLocalSaveRef.current = null;
+      void saveDatabase(pending.data, pending.scope);
+    }, 250);
+  }, []);
 
   const flushCloudPush = useCallback(
     async (forceAll = false) => {
@@ -96,6 +124,7 @@ export function useAppStore(options?: Partial<UseAppStoreOptions>) {
       window.clearTimeout(pushTimerRef.current);
       pushTimerRef.current = null;
     }
+    flushLocalSave();
 
     if (!user && !offlineGuestMode) {
       readRawDatabaseForScope(undefined)
@@ -198,21 +227,27 @@ export function useAppStore(options?: Partial<UseAppStoreOptions>) {
   // Live cross-device listener on /users/{uid}.syncRevision
   useEffect(() => {
     if (!user || !loaded) return;
+    let active = true;
 
     const unsubscribe = subscribeToWorkspaceRevision(user.uid, (remoteRevision) => {
+      if (!active) return;
       if (remoteRevision <= syncRevisionRef.current) return;
       if (isPushingRef.current || hasPendingCloudSync(user.uid)) return;
 
       setCloudSyncStatus('syncing');
       pullAllModulesFromCloud(user.uid)
         .then(async (remoteModules) => {
+          if (!active) return;
           if (Object.keys(remoteModules).length === 0) return;
           const localCache = await readRawDatabaseForScope(user.uid);
+          if (!active) return;
           const merged = applyModulesToDb(dbRef.current, remoteModules, localCache);
           syncRevisionRef.current = remoteRevision;
           lastPushedDbRef.current = merged;
+          seedCloudModuleHashes(user.uid, merged);
           setDb(merged);
           await saveDatabase(merged, user.uid);
+          if (!active) return;
           applyBrandingToDocument(merged.branding);
           setLastCloudSyncAt(new Date().toISOString());
           setCloudSyncStatus('synced');
@@ -222,7 +257,10 @@ export function useAppStore(options?: Partial<UseAppStoreOptions>) {
         });
     });
 
-    return () => unsubscribe();
+    return () => {
+      active = false;
+      unsubscribe();
+    };
   }, [user, loaded]);
 
   // Auto-flush pending cloud edits when device regains internet connectivity
@@ -251,13 +289,29 @@ export function useAppStore(options?: Partial<UseAppStoreOptions>) {
     applyBrandingToDocument(db.branding);
   }, [db.branding, loaded]);
 
+  // Flush any debounced local write before page hides, closes, or unmounts
   useEffect(() => {
+    const handleVisibilityChange = () => {
+      if (document.visibilityState === 'hidden') {
+        flushLocalSave();
+      }
+    };
+    const handlePageHide = () => {
+      flushLocalSave();
+    };
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+    window.addEventListener('pagehide', handlePageHide);
+    window.addEventListener('beforeunload', handlePageHide);
     return () => {
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
+      window.removeEventListener('pagehide', handlePageHide);
+      window.removeEventListener('beforeunload', handlePageHide);
       if (pushTimerRef.current) {
         window.clearTimeout(pushTimerRef.current);
       }
+      flushLocalSave();
     };
-  }, []);
+  }, [flushLocalSave]);
 
   const scheduleCloudPush = useCallback(
     (uid: string) => {
@@ -280,18 +334,23 @@ export function useAppStore(options?: Partial<UseAppStoreOptions>) {
     (updater: (prev: AppDatabase) => AppDatabase) => {
       setDb((prev) => {
         const next = updater(prev);
-        void saveDatabase(next, activeUid || undefined);
+        scheduleLocalSave(next, activeUid || undefined);
         if (activeUid) {
           scheduleCloudPush(activeUid);
         }
         return next;
       });
     },
-    [activeUid, scheduleCloudPush]
+    [activeUid, scheduleCloudPush, scheduleLocalSave]
   );
 
   const replaceDb = useCallback(
     (next: AppDatabase) => {
+      if (localSaveTimerRef.current) {
+        window.clearTimeout(localSaveTimerRef.current);
+        localSaveTimerRef.current = null;
+      }
+      pendingLocalSaveRef.current = null;
       setDb(next);
       void saveDatabase(next, activeUid || undefined);
       applyBrandingToDocument(next.branding);

@@ -269,13 +269,13 @@ export function normalizeAndReconcileDatabase(raw: Partial<AppDatabase>): {
     announcements: Array.isArray(raw.announcements) ? raw.announcements : defaults.announcements,
     classes: Array.isArray(raw.classes) ? raw.classes : defaults.classes,
     students: Array.isArray(raw.students) ? raw.students : defaults.students,
+    bsiInfo: raw.bsiInfo && typeof raw.bsiInfo === 'object' ? raw.bsiInfo : null,
     schedules: Array.isArray(raw.schedules) ? raw.schedules : defaults.schedules,
     attendances: Array.isArray(raw.attendances) ? raw.attendances : [],
     gradeSheets: Array.isArray(raw.gradeSheets) ? raw.gradeSheets : [],
-    remedialRecords:
-      Array.isArray(raw.remedialRecords) && raw.remedialRecords.length > 0
-        ? raw.remedialRecords
-        : defaults.remedialRecords,
+    remedialRecords: Array.isArray(raw.remedialRecords)
+      ? raw.remedialRecords
+      : defaults.remedialRecords,
     journals: Array.isArray(raw.journals) ? raw.journals : [],
     journalReportMeta: { ...defaults.journalReportMeta!, ...(raw.journalReportMeta || {}) },
     journalSettings: { ...defaults.journalSettings!, ...(raw.journalSettings || {}) },
@@ -285,25 +285,21 @@ export function normalizeAndReconcileDatabase(raw: Partial<AppDatabase>): {
         ? raw.labuMonthlyExtras
         : {},
     labuSettings: { ...defaults.labuSettings!, ...(raw.labuSettings || {}) },
-    perangkatAjar:
-      Array.isArray(raw.perangkatAjar) && raw.perangkatAjar.length > 0
-        ? raw.perangkatAjar
-        : defaults.perangkatAjar,
-    questionBank:
-      Array.isArray(raw.questionBank) && raw.questionBank.length > 0
-        ? raw.questionBank
-        : defaults.questionBank,
+    perangkatAjar: Array.isArray(raw.perangkatAjar)
+      ? raw.perangkatAjar
+      : defaults.perangkatAjar,
+    questionBank: Array.isArray(raw.questionBank)
+      ? raw.questionBank
+      : defaults.questionBank,
     academicCalendar: Array.isArray(raw.academicCalendar)
       ? raw.academicCalendar
       : defaults.academicCalendar,
-    counselingRecords:
-      Array.isArray(raw.counselingRecords) && raw.counselingRecords.length > 0
-        ? raw.counselingRecords
-        : defaults.counselingRecords,
-    teacherArchives:
-      Array.isArray(raw.teacherArchives) && raw.teacherArchives.length > 0
-        ? raw.teacherArchives
-        : defaults.teacherArchives,
+    counselingRecords: Array.isArray(raw.counselingRecords)
+      ? raw.counselingRecords
+      : defaults.counselingRecords,
+    teacherArchives: Array.isArray(raw.teacherArchives)
+      ? raw.teacherArchives
+      : defaults.teacherArchives,
     supervisionNotes:
       raw.supervisionNotes && typeof raw.supervisionNotes === 'object'
         ? raw.supervisionNotes
@@ -512,6 +508,7 @@ export async function parseBackupFile(file: File): Promise<AppDatabase> {
       : defaults.announcements,
     classes: candidate.classes,
     students: Array.isArray(candidate.students) ? candidate.students : [],
+    bsiInfo: candidate.bsiInfo && typeof candidate.bsiInfo === 'object' ? candidate.bsiInfo : null,
     schedules: Array.isArray(candidate.schedules) ? candidate.schedules : [],
     attendances: Array.isArray(candidate.attendances) ? candidate.attendances : [],
     gradeSheets: Array.isArray(candidate.gradeSheets) ? candidate.gradeSheets : [],

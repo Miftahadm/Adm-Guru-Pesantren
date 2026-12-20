@@ -3,11 +3,16 @@ import {
   Award,
   CheckCircle2,
   Edit3,
+  Eye,
+  EyeOff,
+  FileJson,
   FileSpreadsheet,
   FileText,
   HeartHandshake,
+  Lock,
   MessageCircle,
   Plus,
+  RotateCcw,
   Search,
   Trash2,
   X,
@@ -112,6 +117,11 @@ export const CounselingPage: React.FC<CounselingPageProps> = ({ db, onUpdate }) 
   const [modalOpen, setModalOpen] = useState(false);
   const [editing, setEditing] = useState<StudentCounselingRecord | null>(null);
   const [feedback, setFeedback] = useState<string | null>(null);
+  const [resetModalOpen, setResetModalOpen] = useState(false);
+  const [resetPassword, setResetPassword] = useState('');
+  const [showResetPassword, setShowResetPassword] = useState(false);
+  const [resetError, setResetError] = useState('');
+  const [showRecap, setShowRecap] = useState(false);
 
   // Form states
   const [date, setDate] = useState(() => new Date().toISOString().slice(0, 10));
@@ -132,22 +142,32 @@ export const CounselingPage: React.FC<CounselingPageProps> = ({ db, onUpdate }) 
     [db.counselingRecords]
   );
 
+  const studentLookup = useMemo(
+    () => new Map(db.students.map((s) => [s.id, s])),
+    [db.students]
+  );
+
   const filteredRecords = useMemo(
     () =>
       records.filter((r) => {
         if (filterCategory !== 'all' && r.category !== filterCategory) return false;
         if (filterClassId !== 'all' && r.classId !== filterClassId) return false;
         if (searchQuery.trim()) {
-          const q = searchQuery.toLowerCase();
+          const q = searchQuery.trim().toLowerCase();
+          const stu = studentLookup.get(r.studentId);
+          const catLabel = (COUNSELING_CATEGORIES[r.category]?.label || '').toLowerCase();
           const hit =
             r.studentName.toLowerCase().includes(q) ||
+            r.className.toLowerCase().includes(q) ||
+            (stu?.nis || '').toLowerCase().includes(q) ||
+            catLabel.includes(q) ||
             r.title.toLowerCase().includes(q) ||
             r.description.toLowerCase().includes(q);
           if (!hit) return false;
         }
         return true;
       }),
-    [records, filterCategory, filterClassId, searchQuery]
+    [records, filterCategory, filterClassId, searchQuery, studentLookup]
   );
 
   const studentsInSelectedClass = useMemo(
@@ -165,6 +185,32 @@ export const CounselingPage: React.FC<CounselingPageProps> = ({ db, onUpdate }) 
     const totalPoints = records.reduce((acc, r) => acc + (Number(r.points) || 0), 0);
     return { positiveCount, pembinaanCount, totalPoints };
   }, [records]);
+
+  const studentRecapList = useMemo(() => {
+    const map = new Map<
+      string,
+      { key: string; studentName: string; className: string; totalPoints: number; count: number }
+    >();
+    for (const r of filteredRecords) {
+      const key = r.studentId || `${r.className}::${r.studentName.toLowerCase()}`;
+      const existing = map.get(key);
+      if (existing) {
+        existing.totalPoints += Number(r.points) || 0;
+        existing.count += 1;
+      } else {
+        map.set(key, {
+          key,
+          studentName: r.studentName,
+          className: r.className,
+          totalPoints: Number(r.points) || 0,
+          count: 1,
+        });
+      }
+    }
+    return Array.from(map.values()).sort(
+      (a, b) => b.totalPoints - a.totalPoints || a.studentName.localeCompare(b.studentName)
+    );
+  }, [filteredRecords]);
 
   const openAdd = () => {
     setEditing(null);
@@ -384,6 +430,145 @@ export const CounselingPage: React.FC<CounselingPageProps> = ({ db, onUpdate }) 
     );
   };
 
+  const handleExportJsonDisiplin = () => {
+    const studentLookup = new Map(db.students.map((s) => [s.id, s]));
+    const studentGroups = new Map<
+      string,
+      {
+        studentId: string;
+        nis: string;
+        studentName: string;
+        classId: string;
+        className: string;
+        gender: string;
+        bsiAccount?: string;
+        totalPoints: number;
+        prestasiCount: number;
+        tahfidzCount: number;
+        adabCount: number;
+        pembinaanCount: number;
+        pelanggaranCount: number;
+        recordsCount: number;
+        records: StudentCounselingRecord[];
+      }
+    >();
+
+    for (const rec of filteredRecords) {
+      const stu = studentLookup.get(rec.studentId);
+      const key = rec.studentId || `${rec.className}::${rec.studentName.toLowerCase()}`;
+      let entry = studentGroups.get(key);
+      if (!entry) {
+        entry = {
+          studentId: rec.studentId,
+          nis: stu?.nis || '',
+          studentName: rec.studentName,
+          classId: rec.classId,
+          className: rec.className,
+          gender: stu?.gender || '',
+          ...(stu?.bsiAccount ? { bsiAccount: stu.bsiAccount } : {}),
+          totalPoints: 0,
+          prestasiCount: 0,
+          tahfidzCount: 0,
+          adabCount: 0,
+          pembinaanCount: 0,
+          pelanggaranCount: 0,
+          recordsCount: 0,
+          records: [],
+        };
+        studentGroups.set(key, entry);
+      }
+      entry.totalPoints += Number(rec.points) || 0;
+      entry.recordsCount += 1;
+      if (rec.category === 'prestasi') entry.prestasiCount += 1;
+      else if (rec.category === 'tahfidz') entry.tahfidzCount += 1;
+      else if (rec.category === 'adab') entry.adabCount += 1;
+      else if (rec.category === 'pembinaan') entry.pembinaanCount += 1;
+      else if (rec.category === 'pelanggaran') entry.pelanggaranCount += 1;
+      entry.records.push(rec);
+    }
+
+    const studentsSummary = Array.from(studentGroups.values()).sort(
+      (a, b) => a.className.localeCompare(b.className) || a.studentName.localeCompare(b.studentName)
+    );
+
+    const payload = {
+      type: 'adm_ngajar_json_disiplin',
+      version: '1.0',
+      title: 'Buku Konseling, Adab, Prestasi & Tahfidz Santri',
+      exportedAt: new Date().toISOString(),
+      schoolName: db.profile.schoolName,
+      academicYear: db.profile.academicYear,
+      semester: db.profile.semester,
+      teacherName: db.profile.fullName,
+      teacherNip: db.profile.nipNiy,
+      filterApplied: {
+        category: filterCategory,
+        classId: filterClassId,
+        searchQuery: searchQuery.trim(),
+      },
+      summary: {
+        totalRecords: filteredRecords.length,
+        totalStudentsWithRecords: studentsSummary.length,
+        prestasiCount: filteredRecords.filter((r) => r.category === 'prestasi').length,
+        tahfidzCount: filteredRecords.filter((r) => r.category === 'tahfidz').length,
+        adabCount: filteredRecords.filter((r) => r.category === 'adab').length,
+        pembinaanCount: filteredRecords.filter((r) => r.category === 'pembinaan').length,
+        pelanggaranCount: filteredRecords.filter((r) => r.category === 'pelanggaran').length,
+        totalPoints: filteredRecords.reduce((acc, r) => acc + (Number(r.points) || 0), 0),
+      },
+      studentsSummary,
+      records: filteredRecords.map((r) => {
+        const stu = studentLookup.get(r.studentId);
+        return {
+          ...r,
+          nis: stu?.nis || '',
+          gender: stu?.gender || '',
+          ...(stu?.bsiAccount ? { bsiAccount: stu.bsiAccount } : {}),
+          categoryLabel: COUNSELING_CATEGORIES[r.category]?.label || r.category,
+        };
+      }),
+    };
+
+    const dateStamp = new Date().toISOString().slice(0, 10);
+    const yearStamp = (db.profile.academicYear || '2026').replace(/[\/\s]+/g, '-');
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `JSON_Disiplin_${yearStamp}_${dateStamp}.json`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+
+    setFeedback(
+      `Berhasil mengekspor JSON Disiplin (${filteredRecords.length} catatan dari ${studentsSummary.length} santri).`
+    );
+  };
+
+  const openResetModal = () => {
+    setResetPassword('');
+    setShowResetPassword(false);
+    setResetError('');
+    setResetModalOpen(true);
+  };
+
+  const handleConfirmReset = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (resetPassword !== '123456') {
+      setResetError('Password reset salah. Silakan periksa kembali.');
+      return;
+    }
+    onUpdate((prev) => ({
+      ...prev,
+      counselingRecords: [],
+    }));
+    setResetModalOpen(false);
+    setResetPassword('');
+    setResetError('');
+    setFeedback('Seluruh data Buku Konseling, Adab, Prestasi & Tahfidz Santri berhasil direset.');
+  };
+
   return (
     <div className="space-y-5">
       {/* Header Banner */}
@@ -424,6 +609,24 @@ export const CounselingPage: React.FC<CounselingPageProps> = ({ db, onUpdate }) 
             >
               <FileSpreadsheet className="w-4 h-4 text-emerald-800" />
               Excel
+            </button>
+            <button
+              type="button"
+              onClick={handleExportJsonDisiplin}
+              className="min-h-[42px] px-3.5 rounded-xl bg-teal-50 hover:bg-teal-100 text-teal-900 border border-teal-200 text-xs font-bold inline-flex items-center gap-1.5"
+            >
+              <FileJson className="w-4 h-4 text-teal-800" />
+              JSON Disiplin
+            </button>
+            <button
+              type="button"
+              onClick={openResetModal}
+              disabled={records.length === 0}
+              className="min-h-[42px] px-3.5 rounded-xl bg-white hover:bg-rose-50 disabled:opacity-40 text-rose-700 border border-rose-200 text-xs font-bold inline-flex items-center gap-1.5"
+              title="Reset data dengan password"
+            >
+              <RotateCcw className="w-4 h-4" />
+              Reset
             </button>
             <button
               type="button"
@@ -527,12 +730,69 @@ export const CounselingPage: React.FC<CounselingPageProps> = ({ db, onUpdate }) 
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Cari nama santri / catatan..."
+              placeholder="Cari santri, NIS, kelas, catatan..."
               className="min-h-[38px] pl-8 pr-3 rounded-xl border border-slate-200 bg-white text-xs focus:border-emerald-700 focus:outline-none"
             />
           </div>
+
+          <button
+            type="button"
+            onClick={() => setShowRecap((v) => !v)}
+            disabled={studentRecapList.length === 0}
+            className={`min-h-[38px] px-3.5 rounded-xl border text-xs font-bold transition-colors disabled:opacity-40 ${
+              showRecap
+                ? 'bg-amber-100 border-amber-300 text-amber-950'
+                : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50'
+            }`}
+          >
+            Rekap Poin ({studentRecapList.length})
+          </button>
         </div>
       </div>
+
+      {/* Collapsible Per-Student Point Recap */}
+      {showRecap && studentRecapList.length > 0 && (
+        <div className="rounded-3xl bg-white border border-amber-200/80 p-4 sm:p-5 shadow-xs space-y-3">
+          <div className="flex items-center justify-between gap-2">
+            <h3 className="text-xs sm:text-sm font-bold text-slate-900">
+              Rekap Akumulasi Poin per Santri (sesuai filter)
+            </h3>
+            <button
+              type="button"
+              onClick={() => setShowRecap(false)}
+              className="text-[11px] font-semibold text-slate-500 hover:text-slate-800"
+            >
+              Sembunyikan
+            </button>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 max-h-60 overflow-y-auto pr-1">
+            {studentRecapList.map((item) => (
+              <div
+                key={item.key}
+                className="rounded-2xl border border-slate-200/80 bg-slate-50/70 px-3.5 py-2.5 flex items-center justify-between gap-2"
+              >
+                <div className="min-w-0">
+                  <p className="text-xs font-bold text-slate-900 truncate">{item.studentName}</p>
+                  <p className="text-[11px] text-slate-500 truncate">
+                    {item.className} · {item.count} catatan
+                  </p>
+                </div>
+                <span
+                  className={`px-2 py-0.5 rounded-md font-mono text-[11px] font-extrabold shrink-0 tabular-nums ${
+                    item.totalPoints > 0
+                      ? 'bg-emerald-100 text-emerald-900'
+                      : item.totalPoints < 0
+                        ? 'bg-rose-100 text-rose-900'
+                        : 'bg-slate-200 text-slate-700'
+                  }`}
+                >
+                  {item.totalPoints > 0 ? `+${item.totalPoints}` : item.totalPoints}
+                </span>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
 
       {/* Records List */}
       <div className="grid grid-cols-1 gap-3.5">
@@ -796,6 +1056,97 @@ export const CounselingPage: React.FC<CounselingPageProps> = ({ db, onUpdate }) 
               </div>
             </form>
           </div>
+        </div>
+      )}
+
+      {/* Modal Konfirmasi Reset (dengan Password) */}
+      {resetModalOpen && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 backdrop-blur-xs p-4"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Reset Data Buku Konseling Santri"
+        >
+          <form
+            onSubmit={handleConfirmReset}
+            className="w-full max-w-md rounded-3xl bg-white border border-slate-200 shadow-2xl p-6 space-y-4"
+          >
+            <div className="flex items-start justify-between gap-3">
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-xl bg-rose-100 text-rose-700 flex items-center justify-center shrink-0">
+                  <Lock className="w-5 h-5" />
+                </div>
+                <div>
+                  <h3 className="text-base font-bold text-slate-900">
+                    Reset Buku Konseling Santri
+                  </h3>
+                  <p className="text-xs text-slate-500 mt-0.5">
+                    Menghapus seluruh {records.length} catatan adab, prestasi, tahfidz &amp; kedisiplinan.
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setResetModalOpen(false)}
+                className="w-9 h-9 rounded-lg flex items-center justify-center text-slate-500 hover:bg-slate-100 shrink-0"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div>
+              <label className="block text-xs font-bold text-slate-700 mb-1.5">
+                Masukkan Password Reset
+              </label>
+              <div className="relative">
+                <input
+                  type={showResetPassword ? 'text' : 'password'}
+                  required
+                  autoFocus
+                  value={resetPassword}
+                  onChange={(e) => {
+                    setResetPassword(e.target.value);
+                    if (resetError) setResetError('');
+                  }}
+                  placeholder="Masukkan password..."
+                  className="w-full min-h-[44px] rounded-xl border border-slate-200 pl-3.5 pr-10 text-sm focus:border-rose-600 focus:outline-none"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowResetPassword((v) => !v)}
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-slate-400 hover:text-slate-700"
+                  aria-label={showResetPassword ? 'Sembunyikan password' : 'Tampilkan password'}
+                >
+                  {showResetPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                </button>
+              </div>
+              {resetError && (
+                <p className="text-xs font-semibold text-rose-700 mt-1.5">{resetError}</p>
+              )}
+            </div>
+
+            <p className="text-[11px] text-slate-500 leading-relaxed">
+              Saran: ekspor <strong>JSON Disiplin</strong> terlebih dahulu sebagai arsip cadangan sebelum mereset data.
+            </p>
+
+            <div className="flex items-center justify-end gap-2 pt-1">
+              <button
+                type="button"
+                onClick={() => setResetModalOpen(false)}
+                className="min-h-[42px] px-4 rounded-xl border border-slate-200 text-xs sm:text-sm font-medium text-slate-700"
+              >
+                Batal
+              </button>
+              <button
+                type="submit"
+                disabled={!resetPassword}
+                className="min-h-[42px] px-5 rounded-xl bg-rose-600 hover:bg-rose-700 disabled:opacity-40 text-white text-xs sm:text-sm font-bold inline-flex items-center gap-1.5"
+              >
+                <RotateCcw className="w-4 h-4" />
+                Reset Semua Data
+              </button>
+            </div>
+          </form>
         </div>
       )}
     </div>

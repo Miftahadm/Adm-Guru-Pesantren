@@ -39,6 +39,31 @@ const PENDING_CLOUD_PREFIX = 'agti_pending_cloud_uid_';
 
 export type CloudSyncState = 'idle' | 'syncing' | 'synced' | 'offline' | 'error';
 
+const moduleHashCache = new Map<string, Partial<Record<ModuleKey, string>>>();
+
+function serializeModuleMap(
+  modules: Record<ModuleKey, Record<string, unknown>>
+): Record<ModuleKey, string> {
+  const serialized = {} as Record<ModuleKey, string>;
+  for (const key of MODULE_KEYS) {
+    serialized[key] = JSON.stringify(modules[key]) || '{}';
+  }
+  return serialized;
+}
+
+export function seedCloudModuleHashes(uid: string, db: AppDatabase): void {
+  const modules = extractModulesFromDb(db);
+  moduleHashCache.set(uid, serializeModuleMap(modules));
+}
+
+export function clearCloudModuleHashes(uid?: string): void {
+  if (uid) {
+    moduleHashCache.delete(uid);
+  } else {
+    moduleHashCache.clear();
+  }
+}
+
 export function hasPendingCloudSync(uid: string): boolean {
   try {
     return localStorage.getItem(`${PENDING_CLOUD_PREFIX}${uid}`) === '1';
@@ -149,6 +174,7 @@ export function extractModulesFromDb(db: AppDatabase): Record<ModuleKey, Record<
     classes_students: fitModulePayloadWithinLimit({
       classes: db.classes,
       students: db.students,
+      bsiInfo: db.bsiInfo || null,
       extracurriculars: db.extracurriculars,
       reminders: db.reminders,
     }),
@@ -490,6 +516,7 @@ export async function loadOrRegisterTeacherWorkspace(user: User): Promise<{
         }
         setPendingCloudSync(uid, false);
         await saveDatabase(localNormalized.database, uid);
+        moduleHashCache.set(uid, serializeModuleMap(extracted));
         return {
           database: localNormalized.database,
           syncRevision: nextRevision,
@@ -504,6 +531,8 @@ export async function loadOrRegisterTeacherWorkspace(user: User): Promise<{
         uidScopedLocal
       );
       await saveDatabase(mergedDb, uid);
+      // Seed cache using canonical extracted module structure so key order always matches
+      seedCloudModuleHashes(uid, mergedDb);
       // Keep Google email/photoURL metadata fresh in background
       void ensureWorkspaceAndPrivateDocs(
         user,
@@ -557,6 +586,7 @@ export async function loadOrRegisterTeacherWorkspace(user: User): Promise<{
 
   setPendingCloudSync(uid, false);
   await saveDatabase(initialDb, uid);
+  moduleHashCache.set(uid, serializeModuleMap(extracted));
 
   return {
     database: initialDb,
@@ -577,20 +607,23 @@ export async function pushChangedModulesToCloud(params: {
   const uid = user.uid;
 
   const nextModules = extractModulesFromDb(nextDb);
-  const prevModules = prevDb ? extractModulesFromDb(prevDb) : null;
+  const nextHashes = serializeModuleMap(nextModules);
+  const cachedHashes = moduleHashCache.get(uid);
+  const prevHashes = cachedHashes
+    ? cachedHashes
+    : prevDb
+      ? serializeModuleMap(extractModulesFromDb(prevDb))
+      : null;
 
   const changedKeys: ModuleKey[] = [];
   for (const key of MODULE_KEYS) {
-    if (
-      forceAll ||
-      !prevModules ||
-      JSON.stringify(prevModules[key]) !== JSON.stringify(nextModules[key])
-    ) {
+    if (forceAll || !prevHashes || prevHashes[key] !== nextHashes[key]) {
       changedKeys.push(key);
     }
   }
 
   if (changedKeys.length === 0) {
+    setPendingCloudSync(uid, false);
     return currentRevision;
   }
 
@@ -662,6 +695,7 @@ export async function pushChangedModulesToCloud(params: {
     }
   }
 
+  moduleHashCache.set(uid, nextHashes);
   setPendingCloudSync(uid, false);
   return nextRevision;
 }

@@ -59,6 +59,22 @@ export interface Student {
   nis: string;
   name: string;
   gender: Gender;
+  bsiAccount?: string;
+  bsiAccountName?: string;
+}
+
+export interface StudentBsiInfo {
+  bankName?: string;
+  accountNumber?: string;
+  accountName?: string;
+  updatedAt?: string;
+  extraRecords?: Array<{
+    nis?: string;
+    studentName?: string;
+    className?: string;
+    accountNumber: string;
+    accountName?: string;
+  }>;
 }
 
 export type ScheduleType = 'mengajar' | 'istirahat' | 'pulang';
@@ -511,6 +527,7 @@ export interface AppDatabase {
   profile: TeacherProfile;
   classes: ClassRoom[];
   students: Student[];
+  bsiInfo?: StudentBsiInfo | null;
   schedules: ScheduleItem[];
   attendances: AttendanceRecord[];
   gradeSheets: GradeSheet[];
