@@ -7,6 +7,8 @@ import {
   BookOpen,
   Calendar,
   CalendarDays,
+  Camera,
+  Check,
   CheckSquare,
   ChevronRight,
   ClipboardCheck,
@@ -14,10 +16,12 @@ import {
   Clock,
   Cloud,
   CloudOff,
+  ExternalLink,
   FileCheck2,
   FileSpreadsheet,
   HardDrive,
   HeartHandshake,
+  Link2,
   LogIn,
   LogOut,
   Megaphone,
@@ -31,6 +35,7 @@ import {
 import { User } from 'firebase/auth';
 import { AppDatabase, AppMode, NavTab, ScheduleItem } from '../types';
 import { CloudSyncState } from '../utils/cloudSync';
+import { SppIntegrationConfig } from '../utils/sppIntegration';
 import { DAY_NAMES, formatLocalDateISO, getTodayDayOfWeek } from '../data/defaultData';
 import { formatIndonesianDate, formatTodayIndonesian } from '../utils/exportOfficial';
 import { getUpcomingKaldikEvents, isKaldikHolidayDate } from '../utils/kaldikPondok';
@@ -57,6 +62,11 @@ interface DashboardPageProps {
   onSyncCloud?: () => void;
   onSwitchAccount?: () => void;
   onLoginGoogle?: () => void;
+  sppIntegration?: SppIntegrationConfig | null;
+  linkCopied?: boolean;
+  onOpenQrIntegration?: () => void;
+  onCopyLinkQue?: () => void;
+  onOpenSppViewer?: () => void;
 }
 
 function getTimeGreeting(): string {
@@ -94,6 +104,11 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
   onSyncCloud,
   onSwitchAccount,
   onLoginGoogle,
+  sppIntegration,
+  linkCopied = false,
+  onOpenQrIntegration,
+  onCopyLinkQue,
+  onOpenSppViewer,
 }) => {
   const [shareModalOpen, setShareModalOpen] = React.useState(false);
   const todayDow = getTodayDayOfWeek();
@@ -171,6 +186,8 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
                   logoDataUrl={db.branding.logoDataUrl}
                   size="md"
                   className="ring-2 ring-white/25 shadow-xs"
+                  onClick={() => onNavigate('admin')}
+                  title="Buka Panel Admin"
                 />
                 <img
                   src={db.profile.photoDataUrl}
@@ -183,6 +200,8 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
                 logoDataUrl={db.branding.logoDataUrl}
                 size="lg"
                 className="ring-2 ring-white/20"
+                onClick={() => onNavigate('admin')}
+                title="Buka Panel Admin"
               />
             )}
             <div>
@@ -422,15 +441,39 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
         <section className="rounded-2xl bg-white border border-emerald-200/90 p-4 sm:p-5 space-y-3">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div className="flex items-center gap-3 min-w-0">
-              {authUser.photoURL ? (
+              {onOpenQrIntegration ? (
+                <button
+                  type="button"
+                  onClick={onOpenQrIntegration}
+                  title="Scan QR Integrasi (Data & Input SPP)"
+                  aria-label="Scan QR Integrasi dari Foto Akun"
+                  className="relative shrink-0 group cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 rounded-full"
+                >
+                  {authUser.photoURL || db.profile.photoDataUrl ? (
+                    <img
+                      src={authUser.photoURL || db.profile.photoDataUrl || undefined}
+                      alt={authUser.displayName || authUser.email || 'Guru'}
+                      referrerPolicy="no-referrer"
+                      className="w-12 h-12 rounded-full object-cover border-2 border-emerald-300 group-hover:border-emerald-500 transition-colors"
+                    />
+                  ) : (
+                    <div className="w-12 h-12 rounded-full bg-emerald-800 text-white font-bold text-base flex items-center justify-center border-2 border-emerald-300 group-hover:bg-emerald-900 transition-colors">
+                      {(authUser.displayName || authUser.email || 'G')[0].toUpperCase()}
+                    </div>
+                  )}
+                  <span className="absolute -bottom-0.5 -right-0.5 w-5 h-5 rounded-full bg-amber-400 group-hover:bg-amber-300 text-slate-950 ring-2 ring-white flex items-center justify-center shadow-xs transition-colors">
+                    <Camera className="w-3 h-3" />
+                  </span>
+                </button>
+              ) : authUser.photoURL || db.profile.photoDataUrl ? (
                 <img
-                  src={authUser.photoURL}
+                  src={authUser.photoURL || db.profile.photoDataUrl || undefined}
                   alt={authUser.displayName || authUser.email || 'Guru'}
                   referrerPolicy="no-referrer"
-                  className="w-10 h-10 rounded-full object-cover border border-emerald-300 shrink-0"
+                  className="w-12 h-12 rounded-full object-cover border border-emerald-300 shrink-0"
                 />
               ) : (
-                <div className="w-10 h-10 rounded-full bg-emerald-800 text-white font-bold text-sm flex items-center justify-center shrink-0">
+                <div className="w-12 h-12 rounded-full bg-emerald-800 text-white font-bold text-base flex items-center justify-center shrink-0">
                   {(authUser.displayName || authUser.email || 'G')[0].toUpperCase()}
                 </div>
               )}
@@ -531,6 +574,95 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
               {cloudSyncError}
             </p>
           )}
+
+          {/* Integrasi Data & Input SPP via Scan QR & LinkQue (Khusus Akun Adm. Ngajar) */}
+          {(onOpenQrIntegration || onCopyLinkQue) && (
+            <div className="pt-3 border-t border-slate-100 space-y-2.5">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div className="min-w-0">
+                  <p className="text-xs font-bold text-slate-900">
+                    Integrasi Aplikasi Lain · Data &amp; Input SPP
+                  </p>
+                  <p className="text-[11px] text-slate-500 mt-0.5 leading-relaxed">
+                    {sppIntegration
+                      ? sppIntegration.lastRosterSyncAt
+                        ? `Terhubung ke ${sppIntegration.appName} · ${sppIntegration.syncedStudentsCount || 0} santri/siswa & ${sppIntegration.syncedClassesCount || 0} kelas siap dipakai di Absensi & Daftar Nilai.`
+                        : `Terhubung ke ${sppIntegration.appName} · Tarik nama santri/siswa & kelas untuk Absensi Kelas dan Sistem Penilaian.`
+                      : 'Klik ikon kamera pada foto akun, Scan QR, atau salin LinkQue Adm. Ngajar untuk mengambil nama santri/siswa & kelas dari aplikasi Data & Input SPP ke Absensi & Penilaian.'}
+                  </p>
+                </div>
+                <div className="flex flex-wrap items-center gap-2 shrink-0">
+                  {onOpenQrIntegration && (
+                    <button
+                      type="button"
+                      onClick={onOpenQrIntegration}
+                      className="min-h-[36px] px-3 rounded-xl bg-emerald-800 hover:bg-emerald-900 text-white text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap cursor-pointer"
+                    >
+                      <Camera className="w-3.5 h-3.5" />
+                      Scan QR Integrasi
+                    </button>
+                  )}
+                  {onCopyLinkQue && (
+                    <button
+                      type="button"
+                      onClick={onCopyLinkQue}
+                      className={`min-h-[36px] px-3.5 rounded-xl text-xs font-bold inline-flex items-center gap-1.5 whitespace-nowrap cursor-pointer ${
+                        linkCopied
+                          ? 'bg-emerald-200 text-emerald-950'
+                          : 'bg-amber-400 hover:bg-amber-300 text-slate-950'
+                      }`}
+                    >
+                      {linkCopied ? (
+                        <>
+                          <Check className="w-3.5 h-3.5" />
+                          Link Tersalin
+                        </>
+                      ) : (
+                        <>
+                          <Link2 className="w-3.5 h-3.5" />
+                          LinkQue
+                        </>
+                      )}
+                    </button>
+                  )}
+                  {sppIntegration && onOpenSppViewer && (
+                    <button
+                      type="button"
+                      onClick={onOpenSppViewer}
+                      className="min-h-[36px] px-3 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-300 text-emerald-900 text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap cursor-pointer"
+                    >
+                      <ExternalLink className="w-3.5 h-3.5" />
+                      Buka Data &amp; Input SPP
+                    </button>
+                  )}
+                </div>
+              </div>
+
+              {sppIntegration?.lastRosterSyncAt && (
+                <div className="flex flex-wrap items-center gap-2 pt-1">
+                  <span className="text-[11px] text-emerald-800 font-medium">
+                    Sinkron terakhir: {new Date(sppIntegration.lastRosterSyncAt).toLocaleString('id-ID')}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => onNavigate('attendance')}
+                    className="px-2.5 py-1 rounded-lg bg-sky-50 hover:bg-sky-100 border border-sky-200 text-sky-900 text-[11px] font-semibold inline-flex items-center gap-1 cursor-pointer"
+                  >
+                    <CheckSquare className="w-3 h-3" />
+                    Buka Absensi
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => onNavigate('grades')}
+                    className="px-2.5 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-900 text-[11px] font-semibold inline-flex items-center gap-1 cursor-pointer"
+                  >
+                    <Award className="w-3 h-3" />
+                    Buka Nilai
+                  </button>
+                </div>
+              )}
+            </div>
+          )}
         </section>
       ) : (
         offlineGuestMode &&
@@ -545,8 +677,9 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
                   Mode Offline Perangkat (Belum Masuk Akun Google)
                 </p>
                 <p className="text-xs text-amber-900/80 mt-0.5">
-                  Masuk dengan akun Google masing-masing guru agar seluruh data otomatis tersinkron
-                  dan bisa dibuka di perangkat manapun.
+                  Masuk dengan akun Google Adm. Ngajar agar data otomatis tersinkron lintas
+                  perangkat serta membuka fitur <strong>Scan QR Integrasi</strong> &amp;{' '}
+                  <strong>LinkQue</strong> (Data &amp; Input SPP).
                 </p>
               </div>
             </div>

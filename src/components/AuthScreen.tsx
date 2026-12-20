@@ -1,9 +1,11 @@
-import React from 'react';
+import React, { useState } from 'react';
 import {
+  Camera,
   CheckCircle2,
   Cloud,
   HardDrive,
   Laptop,
+  Link2,
   Loader2,
   Lock,
   RefreshCw,
@@ -15,16 +17,28 @@ import { BrandLogo } from './BrandLogo';
 interface AuthScreenProps {
   loading: boolean;
   error: string | null;
+  logoDataUrl?: string | null;
   onGoogleLogin: () => void;
   onEnterOfflineMode: () => void;
+  onOpenAdmin?: () => void;
 }
 
 export const AuthScreen: React.FC<AuthScreenProps> = ({
   loading,
   error,
+  logoDataUrl = null,
   onGoogleLogin,
   onEnterOfflineMode,
+  onOpenAdmin,
 }) => {
+  const [authRequiredNotice, setAuthRequiredNotice] = useState<string | null>(null);
+
+  const handleLockedIntegrationClick = (featureName: string) => {
+    setAuthRequiredNotice(
+      `Fitur "${featureName}" hanya dapat digunakan setelah Anda masuk atau mendaftar dengan Akun Google Adm. Ngajar.`
+    );
+  };
+
   return (
     <div className="min-h-screen bg-[#F6F8F7] flex flex-col justify-center px-4 py-8 sm:px-6">
       <div className="w-full max-w-md mx-auto space-y-5">
@@ -32,14 +46,69 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
           {/* Top Emerald Banner */}
           <div className="bg-gradient-to-br from-[#064E3B] via-[#065F46] to-[#047857] text-white px-6 pt-7 pb-6 text-center">
             <div className="inline-flex p-1.5 rounded-2xl bg-white/10 ring-1 ring-white/20 mb-3">
-              <BrandLogo logoDataUrl={null} size="lg" />
+              <BrandLogo
+                logoDataUrl={logoDataUrl}
+                size="lg"
+                onClick={onOpenAdmin}
+                title="Buka Panel Admin"
+              />
             </div>
-            <h1 className="text-xl font-bold tracking-tight text-white">
-              Adm Guru Pesantren Trubus Iman
+            <h1 className="text-2xl font-bold tracking-tight text-white">
+              Adm. Ngajar
             </h1>
             <p className="mt-1 text-xs text-emerald-100/90 leading-relaxed">
               Portal Administrasi Guru Terpadu · Daftar &amp; Masuk dengan Akun Google Pribadi
             </p>
+
+            {/* Scan QR Integrasi (Camera) & LinkQue — gated behind Adm. Ngajar account */}
+            <div className="mt-4 flex items-center justify-center gap-2.5 flex-wrap">
+              <button
+                type="button"
+                onClick={() => handleLockedIntegrationClick('Scan QR Integrasi')}
+                className="min-h-[40px] px-3.5 rounded-xl bg-white/12 hover:bg-white/20 border border-white/25 text-white text-xs font-semibold inline-flex items-center gap-2 transition-colors cursor-pointer"
+                title="Masuk dengan Akun Google Adm. Ngajar untuk menggunakan Scan QR Integrasi"
+                aria-label="Scan QR Integrasi (Perlu Akun Adm. Ngajar)"
+              >
+                <span className="w-6 h-6 rounded-lg bg-amber-400/90 text-slate-950 flex items-center justify-center shrink-0">
+                  <Camera className="w-3.5 h-3.5" />
+                </span>
+                <span>Scan QR Integrasi</span>
+                <Lock className="w-3 h-3 text-emerald-200 shrink-0" />
+              </button>
+
+              <button
+                type="button"
+                onClick={() => handleLockedIntegrationClick('LinkQue')}
+                className="min-h-[40px] px-4 rounded-xl bg-amber-400/90 hover:bg-amber-300 text-slate-950 text-xs font-bold inline-flex items-center gap-1.5 transition-colors cursor-pointer shadow-xs"
+                title="Masuk dengan Akun Google Adm. Ngajar untuk menyalin LinkQue"
+                aria-label="LinkQue (Perlu Akun Adm. Ngajar)"
+              >
+                <Link2 className="w-4 h-4 shrink-0" />
+                <span>LinkQue</span>
+                <Lock className="w-3 h-3 text-slate-800/80 shrink-0" />
+              </button>
+            </div>
+
+            {authRequiredNotice ? (
+              <div
+                role="alert"
+                className="mt-3 rounded-xl bg-emerald-950/60 border border-amber-300/40 px-3.5 py-2.5 text-[11px] text-amber-50 leading-relaxed space-y-2"
+              >
+                <p>{authRequiredNotice}</p>
+                <button
+                  type="button"
+                  onClick={onGoogleLogin}
+                  disabled={loading}
+                  className="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold text-[11px] transition-colors cursor-pointer"
+                >
+                  Masuk Akun Google Sekarang
+                </button>
+              </div>
+            ) : (
+              <p className="mt-2.5 text-[10px] text-emerald-200/85">
+                Fitur integrasi <strong>Data &amp; Input SPP</strong> aktif setelah masuk akun Adm. Ngajar
+              </p>
+            )}
           </div>
 
           <div className="p-6 space-y-5">

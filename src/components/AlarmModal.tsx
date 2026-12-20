@@ -133,7 +133,7 @@ export const AlarmModal: React.FC<AlarmModalProps> = ({
         </button>
 
         <p className="mt-4 text-xs text-emerald-300/80">
-          Adm Guru Pesantren Trubus Iman
+          Adm. Ngajar
         </p>
       </div>
     </div>

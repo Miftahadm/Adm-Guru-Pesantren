@@ -84,7 +84,7 @@ export const PWAInstallButton: React.FC<PWAInstallButtonProps> = ({ compact = fa
                     Pada browser Chrome/Edge, klik ikon <strong>Install / Pasang</strong> di kanan bilah alamat atau buka menu titik tiga (<span className="font-mono">⋮</span>).
                   </li>
                   <li>
-                    Pilih <strong>Tambahkan ke layar utama</strong> atau <strong>Install Adm Guru Pesantren Trubus Iman</strong>.
+                    Pilih <strong>Tambahkan ke layar utama</strong> atau <strong>Install Adm. Ngajar</strong>.
                   </li>
                   <li>
                     Setelah terpasang, seluruh data tersimpan aman langsung di perangkat Anda dan dapat digunakan tanpa internet.

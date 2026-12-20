@@ -126,8 +126,8 @@ export function downloadTwaManifest(appName: string, version: string, originUrl:
   const manifest = {
     packageId: 'id.ponpes.trubusiman.admguru',
     host: parsed.host,
-    name: appName || 'Adm Guru Pesantren Trubus Iman',
-    launcherName: 'Adm Trubus',
+    name: appName || 'Adm. Ngajar',
+    launcherName: 'Adm. Ngajar',
     display: 'standalone',
     themeColor: '#065F46',
     themeColorDark: '#042F2E',
@@ -264,7 +264,15 @@ export function normalizeAndReconcileDatabase(raw: Partial<AppDatabase>): {
     ...defaults,
     ...raw,
     profile: { ...defaults.profile, ...(raw.profile || {}) },
-    branding: { ...defaults.branding, ...(raw.branding || {}) },
+    branding: {
+      ...defaults.branding,
+      ...(raw.branding || {}),
+      appName:
+        !raw.branding?.appName ||
+        raw.branding.appName === 'Adm Guru Pesantren Trubus Iman'
+          ? 'Adm. Ngajar'
+          : raw.branding.appName,
+    },
     syncConfig: { ...defaults.syncConfig, ...(raw.syncConfig || {}) },
     announcements: Array.isArray(raw.announcements) ? raw.announcements : defaults.announcements,
     classes: Array.isArray(raw.classes) ? raw.classes : defaults.classes,
@@ -456,7 +464,7 @@ export function downloadBackupFile(data: AppDatabase): string {
     '0'
   )}`;
   const payload = {
-    app: 'Adm Guru Pesantren Trubus Iman',
+    app: 'Adm. Ngajar',
     exportedAt: now.toISOString(),
     appVersion: data.installedAppVersion,
     data,
@@ -497,7 +505,7 @@ export async function parseBackupFile(file: File): Promise<AppDatabase> {
       : (parsed as Partial<AppDatabase>);
 
   if (!candidate.profile || !Array.isArray(candidate.classes)) {
-    throw new Error('File bukan cadangan resmi Adm Guru Pesantren Trubus Iman.');
+    throw new Error('File bukan cadangan resmi Adm. Ngajar.');
   }
 
   const defaults = createInitialDatabase();
@@ -598,6 +606,12 @@ export function applyBrandingToDocument(branding: AppDatabase['branding']): void
 
   if (branding.appName) {
     document.title = branding.appName;
+    for (const selector of ['meta[property="og:title"]', 'meta[name="twitter:title"]']) {
+      const tag = document.querySelector<HTMLMetaElement>(selector);
+      if (tag) {
+        tag.content = branding.appName;
+      }
+    }
   }
 
   const iconHref = branding.logoDataUrl || '/logo-trubus-iman.png';

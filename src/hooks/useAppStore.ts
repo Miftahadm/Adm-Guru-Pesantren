@@ -98,10 +98,55 @@ export function useAppStore(options?: Partial<UseAppStoreOptions>) {
     }
 
     if (!user && !offlineGuestMode) {
-      setLoaded(true);
-      setCloudSyncStatus('idle');
-      setCloudSyncError(null);
-      return;
+      readRawDatabaseForScope(undefined)
+        .then((localRaw) => {
+          if (!active) return;
+          if (localRaw && typeof localRaw === 'object' && localRaw.profile) {
+            setDb((prev) => ({
+              ...prev,
+              ...localRaw,
+              branding: {
+                ...prev.branding,
+                ...(localRaw.branding || {}),
+                appName:
+                  !localRaw.branding?.appName ||
+                  localRaw.branding.appName === 'Adm Guru Pesantren Trubus Iman'
+                    ? 'Adm. Ngajar'
+                    : localRaw.branding.appName,
+              },
+              syncConfig: { ...prev.syncConfig, ...(localRaw.syncConfig || {}) },
+              announcements: Array.isArray(localRaw.announcements)
+                ? localRaw.announcements
+                : prev.announcements,
+              versionHistory: Array.isArray(localRaw.versionHistory)
+                ? localRaw.versionHistory
+                : prev.versionHistory,
+            }));
+            if (localRaw.branding) {
+              applyBrandingToDocument({
+                ...dbRef.current.branding,
+                ...localRaw.branding,
+                appName:
+                  !localRaw.branding.appName ||
+                  localRaw.branding.appName === 'Adm Guru Pesantren Trubus Iman'
+                    ? 'Adm. Ngajar'
+                    : localRaw.branding.appName,
+              });
+            }
+          }
+          setLoaded(true);
+          setCloudSyncStatus('idle');
+          setCloudSyncError(null);
+        })
+        .catch(() => {
+          if (!active) return;
+          setLoaded(true);
+          setCloudSyncStatus('idle');
+          setCloudSyncError(null);
+        });
+      return () => {
+        active = false;
+      };
     }
 
     setLoaded(false);
