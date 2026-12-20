@@ -6,8 +6,6 @@ import {
   BookOpen,
   Calendar,
   CalendarDays,
-  Camera,
-  Check,
   CheckCircle2,
   CheckSquare,
   ClipboardCheck,
@@ -15,7 +13,6 @@ import {
   Cloud,
   CloudOff,
   DownloadCloud,
-  ExternalLink,
   FileCheck2,
   FileSpreadsheet,
   GitCommitHorizontal,
@@ -24,7 +21,6 @@ import {
   HeartHandshake,
   Home,
   LayoutGrid,
-  Link2,
   LogIn,
   LogOut,
   PlayCircle,
@@ -37,7 +33,6 @@ import {
 import { User } from 'firebase/auth';
 import { AppDatabase, AppMode, NavTab } from '../types';
 import { CloudSyncState } from '../utils/cloudSync';
-import { SppIntegrationConfig } from '../utils/sppIntegration';
 import { BrandLogo } from './BrandLogo';
 import { OfflineIndicator, PWAInstallButton } from './PWAInstallButton';
 
@@ -56,11 +51,6 @@ interface LayoutProps {
   onSyncCloud?: () => void;
   onSwitchAccount?: () => void;
   onLoginGoogle?: () => void;
-  sppIntegration?: SppIntegrationConfig | null;
-  linkCopied?: boolean;
-  onOpenQrIntegration?: () => void;
-  onCopyLinkQue?: () => void;
-  onOpenSppViewer?: () => void;
   children: React.ReactNode;
 }
 
@@ -154,11 +144,6 @@ export const Layout: React.FC<LayoutProps> = ({
   onSyncCloud,
   onSwitchAccount,
   onLoginGoogle,
-  sppIntegration,
-  linkCopied = false,
-  onOpenQrIntegration,
-  onCopyLinkQue,
-  onOpenSppViewer,
   children,
 }) => {
   const isMoreSection = [
@@ -275,39 +260,15 @@ export const Layout: React.FC<LayoutProps> = ({
           {authUser ? (
             <div className="rounded-xl bg-emerald-50/70 border border-emerald-200/80 p-2.5 space-y-2">
               <div className="flex items-center gap-2 min-w-0">
-                {onOpenQrIntegration ? (
-                  <button
-                    type="button"
-                    onClick={onOpenQrIntegration}
-                    title="Scan QR Integrasi (Data & Input SPP)"
-                    aria-label="Scan QR Integrasi dari Foto Akun"
-                    className="relative shrink-0 group cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 rounded-full"
-                  >
-                    {authUser.photoURL || db.profile.photoDataUrl ? (
-                      <img
-                        src={authUser.photoURL || db.profile.photoDataUrl || undefined}
-                        alt={authUser.displayName || authUser.email || 'Guru'}
-                        referrerPolicy="no-referrer"
-                        className="w-9 h-9 rounded-full object-cover border border-emerald-300 group-hover:border-emerald-500 transition-colors"
-                      />
-                    ) : (
-                      <div className="w-9 h-9 rounded-full bg-emerald-800 text-white text-xs font-bold flex items-center justify-center group-hover:bg-emerald-900 transition-colors">
-                        {(authUser.displayName || authUser.email || 'G')[0].toUpperCase()}
-                      </div>
-                    )}
-                    <span className="absolute -bottom-0.5 -right-0.5 w-4 h-4 rounded-full bg-amber-400 group-hover:bg-amber-300 text-slate-950 ring-2 ring-emerald-50 flex items-center justify-center shadow-xs transition-colors">
-                      <Camera className="w-2.5 h-2.5" />
-                    </span>
-                  </button>
-                ) : authUser.photoURL || db.profile.photoDataUrl ? (
+                {authUser.photoURL ? (
                   <img
-                    src={authUser.photoURL || db.profile.photoDataUrl || undefined}
+                    src={authUser.photoURL}
                     alt={authUser.displayName || authUser.email || 'Guru'}
                     referrerPolicy="no-referrer"
-                    className="w-9 h-9 rounded-full object-cover border border-emerald-300 shrink-0"
+                    className="w-7 h-7 rounded-full object-cover border border-emerald-300 shrink-0"
                   />
                 ) : (
-                  <div className="w-9 h-9 rounded-full bg-emerald-800 text-white text-xs font-bold flex items-center justify-center shrink-0">
+                  <div className="w-7 h-7 rounded-full bg-emerald-800 text-white text-xs font-bold flex items-center justify-center shrink-0">
                     {(authUser.displayName || authUser.email || 'G')[0].toUpperCase()}
                   </div>
                 )}
@@ -361,57 +322,6 @@ export const Layout: React.FC<LayoutProps> = ({
                   </button>
                 )}
               </div>
-              {(onOpenQrIntegration || onCopyLinkQue) && (
-                <div className="pt-1.5 border-t border-emerald-200/70 space-y-1.5">
-                  <div className="grid grid-cols-2 gap-1.5">
-                    {onOpenQrIntegration && (
-                      <button
-                        type="button"
-                        onClick={onOpenQrIntegration}
-                        className="min-h-[30px] px-2 rounded-lg bg-emerald-800 hover:bg-emerald-900 text-white text-[11px] font-semibold inline-flex items-center justify-center gap-1"
-                        title="Scan QR Integrasi Data & Input SPP"
-                      >
-                        <Camera className="w-3 h-3 shrink-0" />
-                        Scan QR
-                      </button>
-                    )}
-                    {onCopyLinkQue && (
-                      <button
-                        type="button"
-                        onClick={onCopyLinkQue}
-                        className={`min-h-[30px] px-2 rounded-lg text-[11px] font-bold inline-flex items-center justify-center gap-1 ${
-                          linkCopied
-                            ? 'bg-emerald-300 text-emerald-950'
-                            : 'bg-amber-400 hover:bg-amber-300 text-slate-950'
-                        }`}
-                        title="Salin link Adm. Ngajar (LinkQue)"
-                      >
-                        {linkCopied ? (
-                          <>
-                            <Check className="w-3 h-3 shrink-0" />
-                            Tersalin
-                          </>
-                        ) : (
-                          <>
-                            <Link2 className="w-3 h-3 shrink-0" />
-                            LinkQue
-                          </>
-                        )}
-                      </button>
-                    )}
-                  </div>
-                  {sppIntegration && onOpenSppViewer && (
-                    <button
-                      type="button"
-                      onClick={onOpenSppViewer}
-                      className="w-full min-h-[28px] px-2 rounded-lg bg-white border border-emerald-300 hover:bg-emerald-100/70 text-[11px] font-semibold text-emerald-900 inline-flex items-center justify-center gap-1"
-                    >
-                      <ExternalLink className="w-3 h-3 shrink-0" />
-                      Data &amp; Input SPP
-                    </button>
-                  )}
-                </div>
-              )}
             </div>
           ) : (
             offlineGuestMode &&

@@ -15,8 +15,8 @@ export default defineConfig(() => {
         includeAssets: ['logo-trubus-iman.png', 'icon.svg', 'apple-touch-icon.png', 'pwa-192x192.png', 'pwa-512x512.png', 'pwa-maskable-512x512.png', 'og-thumbnail.png'],
         manifest: {
           id: '/',
-          name: 'Adm. Ngajar',
-          short_name: 'Adm. Ngajar',
+          name: 'Adm Guru Pesantren Trubus Iman',
+          short_name: 'Adm Trubus',
           description: 'Aplikasi administrasi guru offline-first Pesantren Trubus Iman: jadwal, absensi, nilai, jurnal di kelas & non kelas, serta laporan PDF/Excel resmi.',
           theme_color: '#065F46',
           background_color: '#F6F8F7',

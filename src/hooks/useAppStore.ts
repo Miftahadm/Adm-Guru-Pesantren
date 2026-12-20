@@ -105,15 +105,7 @@ export function useAppStore(options?: Partial<UseAppStoreOptions>) {
             setDb((prev) => ({
               ...prev,
               ...localRaw,
-              branding: {
-                ...prev.branding,
-                ...(localRaw.branding || {}),
-                appName:
-                  !localRaw.branding?.appName ||
-                  localRaw.branding.appName === 'Adm Guru Pesantren Trubus Iman'
-                    ? 'Adm. Ngajar'
-                    : localRaw.branding.appName,
-              },
+              branding: { ...prev.branding, ...(localRaw.branding || {}) },
               syncConfig: { ...prev.syncConfig, ...(localRaw.syncConfig || {}) },
               announcements: Array.isArray(localRaw.announcements)
                 ? localRaw.announcements
@@ -126,11 +118,6 @@ export function useAppStore(options?: Partial<UseAppStoreOptions>) {
               applyBrandingToDocument({
                 ...dbRef.current.branding,
                 ...localRaw.branding,
-                appName:
-                  !localRaw.branding.appName ||
-                  localRaw.branding.appName === 'Adm Guru Pesantren Trubus Iman'
-                    ? 'Adm. Ngajar'
-                    : localRaw.branding.appName,
               });
             }
           }

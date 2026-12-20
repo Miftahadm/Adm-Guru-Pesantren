@@ -17,22 +17,10 @@ import {
   reconcileLabuWithJournals,
   refreshLabuCountsFromStudentsAndAttendance,
 } from './utils/labuUtils';
-import {
-  consumeIncomingIntegrationFromUrl,
-  copyTextToClipboard,
-  ExternalRosterPayload,
-  getAdmNgajarLink,
-  loadSppIntegration,
-  mergeExternalRosterIntoDb,
-  saveSppIntegration,
-  SppIntegrationConfig,
-} from './utils/sppIntegration';
 import { AuthScreen } from './components/AuthScreen';
 import { Layout } from './components/Layout';
 import { AlarmModal } from './components/AlarmModal';
 import { OnboardingModal } from './components/OnboardingModal';
-import { QrIntegrationModal } from './components/QrIntegrationModal';
-import { SppViewerModal } from './components/SppViewerModal';
 import { DashboardPage } from './pages/DashboardPage';
 import { SchedulePage } from './pages/SchedulePage';
 import { StudentsPage } from './pages/StudentsPage';
@@ -86,85 +74,9 @@ export default function App() {
   const [activeAlarm, setActiveAlarm] = useState<ScheduleItem | null>(null);
   const [isSyncing, setIsSyncing] = useState(false);
   const [swUpdateReady, setSwUpdateReady] = useState(false);
-  const [sppIntegration, setSppIntegration] = useState<SppIntegrationConfig | null>(null);
-  const [qrModalOpen, setQrModalOpen] = useState(false);
-  const [sppViewerOpen, setSppViewerOpen] = useState(false);
-  const [linkCopied, setLinkCopied] = useState(false);
 
   const triggeredKeyRef = useRef<Set<string>>(new Set());
   const snoozeTimerRef = useRef<number | null>(null);
-  const copyTimerRef = useRef<number | null>(null);
-  const dbRef = useRef(db);
-  dbRef.current = db;
-
-  // Load / consume incoming SPP integration ONLY for authenticated Adm. Ngajar accounts
-  useEffect(() => {
-    if (!user) {
-      setQrModalOpen(false);
-      setSppViewerOpen(false);
-      setLinkCopied(false);
-      return;
-    }
-    const incoming = consumeIncomingIntegrationFromUrl();
-    setSppIntegration(incoming || loadSppIntegration());
-  }, [user]);
-
-  useEffect(() => {
-    return () => {
-      if (copyTimerRef.current) {
-        window.clearTimeout(copyTimerRef.current);
-      }
-    };
-  }, []);
-
-  const handleCopyLinkQue = useCallback(async () => {
-    if (!user) return;
-    const url = getAdmNgajarLink();
-    const ok = await copyTextToClipboard(url);
-    if (!ok) return;
-    setLinkCopied(true);
-    if (copyTimerRef.current) window.clearTimeout(copyTimerRef.current);
-    copyTimerRef.current = window.setTimeout(() => {
-      setLinkCopied(false);
-    }, 2500);
-  }, [user]);
-
-  const handleImportSppRoster = useCallback(
-    (payload: ExternalRosterPayload) => {
-      const merged = mergeExternalRosterIntoDb(dbRef.current, payload);
-      updateDb((prev) => {
-        const res = mergeExternalRosterIntoDb(prev, payload);
-        return {
-          ...res.nextDb,
-          labuEntries: refreshLabuCountsFromStudentsAndAttendance({
-            labuEntries: res.nextDb.labuEntries || [],
-            classes: res.nextDb.classes,
-            students: res.nextDb.students,
-            attendances: res.nextDb.attendances,
-          }),
-        };
-      });
-
-      const syncedAt = new Date().toISOString();
-      setSppIntegration((prev) => {
-        if (!prev) return prev;
-        const updated = saveSppIntegration({
-          ...prev,
-          lastRosterSyncAt: syncedAt,
-          syncedClassesCount: merged.totalSyncedClasses || prev.syncedClassesCount || 0,
-          syncedStudentsCount: merged.totalSyncedStudents || prev.syncedStudentsCount || 0,
-        });
-        return updated || prev;
-      });
-
-      return {
-        addedClasses: merged.addedClasses,
-        addedStudents: merged.addedStudents,
-        updatedStudents: merged.updatedStudents,
-      };
-    },
-    [updateDb]
-  );
 
   const handleSyncNow = useCallback(async () => {
     setIsSyncing(true);
@@ -246,7 +158,7 @@ export default function App() {
           triggeredKeyRef.current.add(triggerKey);
           setActiveAlarm(item);
           sendBrowserNotification(
-            'Pengingat Jadwal · Adm. Ngajar',
+            'Pengingat Jadwal · Adm Guru Pesantren Trubus Iman',
             buildAlarmSpeechText(item, db.profile)
           );
           break;
@@ -375,11 +287,6 @@ export default function App() {
         onLoginGoogle={() => {
           void loginWithGoogle();
         }}
-        sppIntegration={user ? sppIntegration : null}
-        linkCopied={linkCopied}
-        onOpenQrIntegration={user ? () => setQrModalOpen(true) : undefined}
-        onCopyLinkQue={user ? () => { void handleCopyLinkQue(); } : undefined}
-        onOpenSppViewer={user ? () => setSppViewerOpen(true) : undefined}
       >
         {activeTab === 'dashboard' && (
           <DashboardPage
@@ -407,11 +314,6 @@ export default function App() {
             onLoginGoogle={() => {
               void loginWithGoogle();
             }}
-            sppIntegration={user ? sppIntegration : null}
-            linkCopied={linkCopied}
-            onOpenQrIntegration={user ? () => setQrModalOpen(true) : undefined}
-            onCopyLinkQue={user ? () => { void handleCopyLinkQue(); } : undefined}
-            onOpenSppViewer={user ? () => setSppViewerOpen(true) : undefined}
           />
         )}
 
@@ -704,11 +606,6 @@ export default function App() {
             onLoginGoogle={() => {
               void loginWithGoogle();
             }}
-            sppIntegration={user ? sppIntegration : null}
-            linkCopied={linkCopied}
-            onOpenQrIntegration={user ? () => setQrModalOpen(true) : undefined}
-            onCopyLinkQue={user ? () => { void handleCopyLinkQue(); } : undefined}
-            onOpenSppViewer={user ? () => setSppViewerOpen(true) : undefined}
           />
         )}
       </Layout>
@@ -748,39 +645,6 @@ export default function App() {
         onDismiss={() => setActiveAlarm(null)}
         onSnooze={handleSnoozeAlarm}
       />
-
-      {user && (
-        <>
-          <QrIntegrationModal
-            open={qrModalOpen}
-            currentIntegration={sppIntegration}
-            onClose={() => setQrModalOpen(false)}
-            onConnected={(cfg) => {
-              setSppIntegration(cfg);
-            }}
-            onDisconnected={() => {
-              setSppIntegration(null);
-              setSppViewerOpen(false);
-            }}
-            onOpenSppViewer={() => {
-              setQrModalOpen(false);
-              setSppViewerOpen(true);
-            }}
-            onImportRoster={handleImportSppRoster}
-          />
-
-          <SppViewerModal
-            open={sppViewerOpen}
-            integration={sppIntegration}
-            onClose={() => setSppViewerOpen(false)}
-            onManage={() => {
-              setSppViewerOpen(false);
-              setQrModalOpen(true);
-            }}
-            onImportRoster={handleImportSppRoster}
-          />
-        </>
-      )}
     </>
   );
 }

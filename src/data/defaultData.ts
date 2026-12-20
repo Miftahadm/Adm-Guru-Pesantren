@@ -777,7 +777,7 @@ export function createInitialDatabase(): AppDatabase {
       },
     ],
     branding: {
-      appName: 'Adm. Ngajar',
+      appName: 'Adm Guru Pesantren Trubus Iman',
       logoDataUrl: null,
       thumbnailDataUrl: null,
       foundationName: 'YAYASAN SOSIAL DAN PENDIDIKAN ISLAM TRUBUS IMAN',
@@ -811,7 +811,7 @@ export function createInitialDatabase(): AppDatabase {
     announcements: [
       {
         id: 'ann_default_1',
-        title: 'Selamat Datang di Adm. Ngajar',
+        title: 'Selamat Datang di Adm Guru Pesantren Trubus Iman',
         body: 'Aplikasi berjalan penuh secara Offline di perangkat Anda. Klik tombol "Online" kapan saja untuk menyinkronkan data santri inti, pembaruan aplikasi, dan pengumuman resmi dari GitHub pusat.',
         date: today,
         priority: 'info',
