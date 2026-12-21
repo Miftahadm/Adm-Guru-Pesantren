@@ -6,6 +6,12 @@ import { AppDatabase, GradeSheet, RemedialEnrichmentRecord, Student } from '../t
 import { createDefaultReportSettings, formatLocalDateISO } from '../data/defaultData';
 import { exportGradesOfficial } from '../utils/exportOfficial';
 import { ExportButtons } from '../components/ExportButtons';
+import { ComboboxOption, SearchableCombobox } from '../components/SearchableCombobox';
+import {
+  buildTeacherOptions,
+  getAllSubjectsFromDb,
+  resolveSyncedClassAndSubject,
+} from '../utils/autoSelection';
 import {
   buildEffectiveReportMeta,
   renderConfiguredPdfKop,
@@ -16,6 +22,7 @@ interface GradesPageProps {
   db: AppDatabase;
   onUpdateGradeSheets: (next: GradeSheet[]) => void;
   onUpdateRemedialRecords?: (next: RemedialEnrichmentRecord[]) => void;
+  onAddSubject?: (subjectName: string, classId?: string) => void;
 }
 
 type GradeTab = 'tugas' | 'harian' | 'ujian' | 'analisis' | 'tindak_lanjut';
@@ -51,15 +58,95 @@ export const GradesPage: React.FC<GradesPageProps> = ({
   db,
   onUpdateGradeSheets,
   onUpdateRemedialRecords,
+  onAddSubject,
 }) => {
-  const [selectedClassId, setSelectedClassId] = useState(db.classes[0]?.id || '');
-  const activeClass = db.classes.find((c) => c.id === selectedClassId) || db.classes[0];
-  const subjectOptions = activeClass?.subjects?.length ? activeClass.subjects : ['Umum'];
+  // Real-time automated sync defaults from Biodata, Jadwal, & Jurnal
+  const syncedDefaults = useMemo(
+    () =>
+      resolveSyncedClassAndSubject({
+        db,
+        dateISO: formatLocalDateISO(),
+        preferHarianForAttendance: false,
+      }),
+    [db]
+  );
 
-  const [selectedSubject, setSelectedSubject] = useState(subjectOptions[0] || 'IPA');
+  // Manual override state (null = follow real-time auto sync)
+  const [manualTeacher, setManualTeacher] = useState<string | null>(null);
+  const [manualClassId, setManualClassId] = useState<string | null>(null);
+  const [manualSubject, setManualSubject] = useState<string | null>(null);
+  const [subjectNotice, setSubjectNotice] = useState<string | null>(null);
+
+  const selectedTeacher = manualTeacher ?? syncedDefaults.teacherName;
+  const selectedClassId = manualClassId ?? syncedDefaults.classId;
+  const activeClass = db.classes.find((c) => c.id === selectedClassId) || db.classes[0];
+
+  const subjectStrings = useMemo(() => {
+    const all = getAllSubjectsFromDb(db, activeClass?.id);
+    if (all.length === 0) return ['Umum'];
+    return all;
+  }, [db, activeClass?.id]);
+
+  const rawSyncedSubject =
+    syncedDefaults.subject && syncedDefaults.subject.toLowerCase() !== 'harian'
+      ? syncedDefaults.subject
+      : subjectStrings[0] || 'Umum';
+  const selectedSubject = manualSubject ?? rawSyncedSubject;
+  const hasManualOverride = Boolean(manualTeacher || manualClassId || manualSubject);
+
   const [semester, setSemester] = useState<'Ganjil' | 'Genap'>(db.profile.semester);
   const [academicYear, setAcademicYear] = useState(db.profile.academicYear);
   const [tab, setTab] = useState<GradeTab>('tugas');
+
+  const teacherOptions = useMemo<ComboboxOption[]>(
+    () =>
+      buildTeacherOptions(db.profile.fullName).map((name) => ({
+        value: name,
+        label: name,
+      })),
+    [db.profile.fullName]
+  );
+
+  const classOptions = useMemo<ComboboxOption[]>(() => {
+    const countMap = new Map<string, number>();
+    for (const stu of db.students) {
+      countMap.set(stu.classId, (countMap.get(stu.classId) || 0) + 1);
+    }
+    return db.classes.map((cls) => ({
+      value: cls.id,
+      label: cls.name,
+      sublabel: `${countMap.get(cls.id) || 0} santri`,
+    }));
+  }, [db.classes, db.students]);
+
+  const subjectOptions = useMemo<ComboboxOption[]>(() => {
+    const list = [...subjectStrings];
+    if (
+      selectedSubject &&
+      !list.some((s) => s.toLowerCase() === selectedSubject.toLowerCase())
+    ) {
+      list.push(selectedSubject);
+    }
+    return list.map((subj) => ({
+      value: subj,
+      label: subj,
+    }));
+  }, [subjectStrings, selectedSubject]);
+
+  const handleResetAutoSync = () => {
+    setManualTeacher(null);
+    setManualClassId(null);
+    setManualSubject(null);
+    setSubjectNotice(null);
+  };
+
+  const handleAddNewSubject = (newSubj: string) => {
+    const clean = newSubj.trim();
+    if (!clean) return;
+    onAddSubject?.(clean, activeClass?.id);
+    setManualSubject(clean);
+    setSubjectNotice(`Mapel "${clean}" ditambahkan ke database mapel aplikasi.`);
+  };
 
   const classStudents = useMemo(
     () =>
@@ -368,7 +455,11 @@ export const GradesPage: React.FC<GradesPageProps> = ({
 
   const handleExportRemedialPDF = () => {
     const settings = db.journalSettings || createDefaultReportSettings('landscape');
-    const meta = buildEffectiveReportMeta(db.journalReportMeta, db.profile, db.branding);
+    const meta = buildEffectiveReportMeta(
+      db.journalReportMeta,
+      { ...db.profile, fullName: selectedTeacher },
+      db.branding
+    );
     const doc = new jsPDF({
       orientation: 'landscape',
       unit: 'mm',
@@ -491,7 +582,11 @@ export const GradesPage: React.FC<GradesPageProps> = ({
    */
   const handlePrintStudentShadowReportPDF = (student: Student) => {
     const settings = db.journalSettings || createDefaultReportSettings('portrait');
-    const meta = buildEffectiveReportMeta(db.journalReportMeta, db.profile, db.branding);
+    const meta = buildEffectiveReportMeta(
+      db.journalReportMeta,
+      { ...db.profile, fullName: selectedTeacher },
+      db.branding
+    );
     const doc = new jsPDF({
       orientation: 'portrait',
       unit: 'mm',
@@ -686,7 +781,7 @@ export const GradesPage: React.FC<GradesPageProps> = ({
             Daftar Nilai &amp; Analisis KKM {activeClass?.name}
           </h1>
           <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
-            {selectedSubject} · KKM {kkm} · Semester {semester} · TA {academicYear}
+            {selectedSubject} · KKM {kkm} · Semester {semester} · TA {academicYear} · {selectedTeacher}
           </p>
         </div>
 
@@ -697,7 +792,7 @@ export const GradesPage: React.FC<GradesPageProps> = ({
             exportGradesOfficial({
               format: 'pdf',
               branding: db.branding,
-              profile: db.profile,
+              profile: { ...db.profile, fullName: selectedTeacher },
               classRoom: activeClass,
               students: classStudents,
               sheet,
@@ -708,7 +803,7 @@ export const GradesPage: React.FC<GradesPageProps> = ({
             exportGradesOfficial({
               format: 'excel',
               branding: db.branding,
-              profile: db.profile,
+              profile: { ...db.profile, fullName: selectedTeacher },
               classRoom: activeClass,
               students: classStudents,
               sheet,
@@ -719,46 +814,65 @@ export const GradesPage: React.FC<GradesPageProps> = ({
 
       {/* Filters + KKM */}
       <div className="rounded-2xl bg-white border border-slate-200/90 p-4 space-y-3.5">
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="text-xs font-medium text-slate-500 mr-1">Kelas:</span>
-          {db.classes.map((cls) => (
+        <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
+          <span>
+            {hasManualOverride
+              ? 'Penentuan manual aktif'
+              : `Sinkron otomatis · ${syncedDefaults.syncSourceLabel}`}
+          </span>
+          {hasManualOverride && (
             <button
-              key={cls.id}
               type="button"
-              onClick={() => {
-                setSelectedClassId(cls.id);
-                if (cls.subjects.length > 0 && !cls.subjects.includes(selectedSubject)) {
-                  setSelectedSubject(cls.subjects[0]);
-                }
-              }}
-              className={`min-h-[38px] px-3.5 rounded-xl text-xs font-semibold ${
-                activeClass?.id === cls.id
-                  ? 'bg-emerald-800 text-white'
-                  : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
-              }`}
+              onClick={handleResetAutoSync}
+              className="inline-flex items-center gap-1.5 font-semibold text-emerald-800 hover:text-emerald-950"
             >
-              {cls.name}
+              <RefreshCw className="w-3.5 h-3.5" />
+              Sinkron Otomatis
             </button>
-          ))}
+          )}
         </div>
 
-        <div className="flex items-center gap-2 overflow-x-auto pb-0.5">
-          <span className="text-xs font-medium text-slate-500 shrink-0 mr-1">Mapel:</span>
-          {subjectOptions.map((subj) => (
-            <button
-              key={subj}
-              type="button"
-              onClick={() => setSelectedSubject(subj)}
-              className={`min-h-[36px] px-3 rounded-lg text-xs font-medium whitespace-nowrap shrink-0 ${
-                selectedSubject === subj
-                  ? 'bg-emerald-100 text-emerald-950 font-semibold'
-                  : 'text-slate-600 hover:bg-slate-100'
-              }`}
-            >
-              {subj}
-            </button>
-          ))}
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+          <SearchableCombobox
+            label="Nama Guru Pengampu"
+            value={selectedTeacher}
+            options={teacherOptions}
+            onSelect={(val) => setManualTeacher(val)}
+            placeholder="Pilih atau ketik nama guru..."
+            searchPlaceholder="Ketik nama guru..."
+            emptyText="Nama guru tidak ditemukan."
+          />
+
+          <SearchableCombobox
+            label="Kelas"
+            value={activeClass?.id || ''}
+            options={classOptions}
+            onSelect={(val) => setManualClassId(val)}
+            placeholder="Pilih atau ketik kelas..."
+            searchPlaceholder="Ketik nama kelas..."
+            emptyText="Kelas tidak ditemukan."
+          />
+
+          <SearchableCombobox
+            label="Mata Pelajaran (Mapel)"
+            value={selectedSubject}
+            options={subjectOptions}
+            onSelect={(val) => {
+              setManualSubject(val);
+              setSubjectNotice(null);
+            }}
+            onAddNew={handleAddNewSubject}
+            addNewLabel="Tambah Mapel"
+            disallowAddValues={['Harian']}
+            placeholder="Pilih atau ketik mapel..."
+            searchPlaceholder="Ketik nama mapel..."
+            emptyText="Mapel belum ada di database."
+          />
         </div>
+
+        {subjectNotice && (
+          <p className="text-xs font-medium text-emerald-800">{subjectNotice}</p>
+        )}
 
         <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-slate-100">
           <div className="flex items-center gap-1.5 p-1 rounded-xl bg-slate-100">

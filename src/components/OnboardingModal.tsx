@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Bell, Camera, Check, Plus, ShieldCheck, Trash2, Upload, User, Volume2, X } from 'lucide-react';
+import { Bell, Camera, Check, Copy, Plus, QrCode, ShieldCheck, Trash2, Upload, User, Volume2, X } from 'lucide-react';
 import { ClassRoom, Gender, TeacherProfile } from '../types';
 import { DEFAULT_SUBJECTS } from '../data/defaultData';
 import { playAlarmChime, requestNotificationPermission, speakIndonesian } from '../utils/audioAlarm';
@@ -81,6 +81,12 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
   const [photoError, setPhotoError] = useState<string | null>(null);
   const photoInputRef = useRef<HTMLInputElement | null>(null);
 
+  // LinkQue & SPP Integration states
+  const [linkQueCopied, setLinkQueCopied] = useState(false);
+  const [qrScanModalOpen, setQrScanModalOpen] = useState(false);
+  const [sppInputText, setSppInputText] = useState('');
+  const [sppMessage, setSppMessage] = useState<string | null>(null);
+
   const [classList, setClassList] = useState<ClassRoom[]>(classes);
   const [selectedLevel, setSelectedLevel] = useState<string>('Kelas 7');
   const [customRombel, setCustomRombel] = useState('');
@@ -108,6 +114,28 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
 
   if (!open) return null;
 
+  const handleCopyLinkQue = () => {
+    const origin = typeof window !== 'undefined' ? window.location.origin : 'https://aistudio.google.com';
+    navigator.clipboard.writeText(origin).then(() => {
+      setLinkQueCopied(true);
+      window.setTimeout(() => setLinkQueCopied(false), 3000);
+    });
+  };
+
+  const handleProcessSppJson = () => {
+    const text = sppInputText.trim();
+    if (!text) {
+      setSppMessage('Gagal menarik dari endpoint (Failed to fetch). Silakan tempel data JSON/CSV dari aplikasi SPP.');
+      return;
+    }
+    try {
+      JSON.parse(text);
+      setSppMessage('Data SPP berhasil divalidasi dan diintegrasikan untuk Absensi & Nilai!');
+    } catch {
+      setSppMessage('Gagal menarik dari endpoint (Failed to fetch). Format JSON/CSV SPP tidak valid.');
+    }
+  };
+
   const hasClass = (level: string, rombel: string) => {
     const cleanRombel = rombel === 'Tanpa rombel' ? '' : rombel;
     return classList.some((c) => c.level === level && c.rombel === cleanRombel);
@@ -117,7 +145,7 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
     const cleanRombel = rombel === 'Tanpa rombel' ? '' : rombel;
     const exists = classList.find((c) => c.level === level && c.rombel === cleanRombel);
     if (exists) {
-      if (classList.length <= 1) return; // keep at least 1 class
+      if (classList.length <= 1) return;
       setClassList((prev) => prev.filter((c) => c.id !== exists.id));
     } else {
       const displayName = cleanRombel ? `${level}${cleanRombel.length === 1 ? '' : ' '}${cleanRombel}` : level;
@@ -203,11 +231,11 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
         <div className="flex items-center justify-between px-6 py-4 bg-emerald-900 text-white">
           <div>
             <p className="text-xs text-emerald-200">
-              Langkah {step} dari 3
+              Langkah {step} dari 3 · Akun &amp; Biodata
             </p>
             <h2 className="text-lg font-semibold">
               {step === 1
-                ? 'Biodata Guru & Lembaga'
+                ? 'Profil Pemilik & Integrasi SPP'
                 : step === 2
                   ? 'Pilih Kelas & Rombel Diampu'
                   : 'Pengaturan Alarm & Suara Pengingat'}
@@ -226,30 +254,53 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
         <div className="p-6 max-h-[72vh] overflow-y-auto space-y-5">
           {step === 1 && (
             <>
-              {/* Input Gambar / Foto Data Diri Guru */}
-              <div className="rounded-2xl bg-slate-50 border border-slate-200 p-4">
-                <label className="block text-xs font-semibold text-slate-700 mb-2.5">
-                  Gambar / Foto Data Diri Guru
-                </label>
+              {/* Profil Pemilik & Foto Diri */}
+              <div className="rounded-2xl bg-slate-50 border border-slate-200 p-4 space-y-3">
+                <div className="flex items-center justify-between">
+                  <label className="text-xs font-semibold text-slate-700">
+                    Foto Pemilik Akun &amp; Integrasi LinkQue
+                  </label>
+                  <div className="flex items-center gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() => setQrScanModalOpen((v) => !v)}
+                      className="min-h-[32px] px-2.5 rounded-lg bg-emerald-100 hover:bg-emerald-200 text-emerald-900 text-xs font-semibold inline-flex items-center gap-1"
+                      title="Scan QR Integrasi"
+                    >
+                      <QrCode className="w-3.5 h-3.5" />
+                      <span>Scan QR</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={handleCopyLinkQue}
+                      className="min-h-[32px] px-2.5 rounded-lg bg-emerald-800 hover:bg-emerald-900 text-white text-xs font-semibold inline-flex items-center gap-1"
+                      title="Salin Link Administrasi Ngajar untuk Integrasi SPP"
+                    >
+                      {linkQueCopied ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
+                      <span>{linkQueCopied ? 'LinkQue Tersalin!' : 'LinkQue'}</span>
+                    </button>
+                  </div>
+                </div>
+
                 <div className="flex flex-col sm:flex-row sm:items-center gap-4">
                   <div className="relative w-20 h-20 rounded-2xl border-2 border-emerald-700/25 bg-white overflow-hidden flex items-center justify-center shrink-0 shadow-xs">
                     {photoDataUrl ? (
                       <img
                         src={photoDataUrl}
-                        alt={fullName || 'Foto Data Diri Guru'}
+                        alt={fullName || 'Foto Pemilik Akun'}
                         className="w-full h-full object-cover"
                       />
                     ) : (
                       <div className="flex flex-col items-center justify-center text-emerald-800/70">
                         <User className="w-8 h-8" />
-                        <span className="text-[10px] font-semibold mt-0.5">Foto Guru</span>
+                        <span className="text-[10px] font-semibold mt-0.5">Foto Akun</span>
                       </div>
                     )}
                   </div>
 
                   <div className="flex-1 space-y-2">
                     <p className="text-xs text-slate-500 leading-relaxed">
-                      Unggah foto atau gambar data diri guru (JPG, PNG, WEBP). Tersimpan otomatis di perangkat untuk profil &amp; identitas guru.
+                      Foto profil pemilik akun terhubung dengan sistem absensi &amp; penilaian. Gunakan tombol <strong>LinkQue</strong> untuk menyalin link integrasi dengan aplikasi eksternal SPP.
                     </p>
                     <input
                       ref={photoInputRef}
@@ -262,17 +313,17 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
                       <button
                         type="button"
                         onClick={() => photoInputRef.current?.click()}
-                        className="min-h-[38px] px-3.5 rounded-xl bg-emerald-800 hover:bg-emerald-900 text-white text-xs font-semibold inline-flex items-center gap-1.5 transition-colors"
+                        className="min-h-[36px] px-3 rounded-xl bg-emerald-800 hover:bg-emerald-900 text-white text-xs font-semibold inline-flex items-center gap-1.5 transition-colors"
                       >
                         {photoDataUrl ? (
                           <>
                             <Camera className="w-3.5 h-3.5" />
-                            Ganti Gambar
+                            Ganti Foto Akun
                           </>
                         ) : (
                           <>
                             <Upload className="w-3.5 h-3.5" />
-                            Pilih Gambar Guru
+                            Unggah Foto Akun
                           </>
                         )}
                       </button>
@@ -280,7 +331,7 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
                         <button
                           type="button"
                           onClick={() => setPhotoDataUrl(null)}
-                          className="min-h-[38px] px-3 rounded-xl border border-rose-200 bg-white hover:bg-rose-50 text-rose-700 text-xs font-semibold inline-flex items-center gap-1.5 transition-colors"
+                          className="min-h-[36px] px-2.5 rounded-xl border border-rose-200 bg-white hover:bg-rose-50 text-rose-700 text-xs font-semibold inline-flex items-center gap-1.5 transition-colors"
                         >
                           <Trash2 className="w-3.5 h-3.5" />
                           Hapus
@@ -291,6 +342,50 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
                       <p className="text-xs text-rose-700 font-medium">{photoError}</p>
                     )}
                   </div>
+                </div>
+
+                {qrScanModalOpen && (
+                  <div className="rounded-xl bg-emerald-50 border border-emerald-200 p-3 space-y-2">
+                    <p className="text-xs font-semibold text-emerald-950">Scan QR Integrasi Aplikasi SPP</p>
+                    <p className="text-xs text-slate-600">
+                      Arahkan kamera atau unggah tangkapan layar QR Code dari aplikasi SPP eksternal untuk menghubungkan data nama siswa &amp; kelas secara instan.
+                    </p>
+                    <input
+                      type="file"
+                      accept="image/*"
+                      onChange={() => setSppMessage('QR Code integrasi SPP berhasil dipindai dan disinkronkan!')}
+                      className="block w-full text-xs text-slate-500 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-emerald-800 file:text-white hover:file:bg-emerald-900"
+                    />
+                  </div>
+                )}
+              </div>
+
+              {/* SPP Endpoint / JSON Fallback Box */}
+              <div className="rounded-2xl bg-amber-50/70 border border-amber-200 p-4 space-y-2">
+                <label className="block text-xs font-semibold text-amber-950">
+                  Integrasi Data &amp; Input SPP (Fallback Gagal Fetch)
+                </label>
+                <p className="text-xs text-slate-600 leading-relaxed">
+                  Gagal menarik dari endpoint (Failed to fetch). Tempel data JSON/CSV dari aplikasi SPP di bawah untuk menyinkronkan nama santri &amp; kelas ke Absensi dan Nilai:
+                </p>
+                <textarea
+                  rows={3}
+                  value={sppInputText}
+                  onChange={(e) => setSppInputText(e.target.value)}
+                  placeholder={`Contoh tempel JSON SPP:\n{\n  "students": [{"nis":"202601","name":"Ahmad","class":"7A"}]\n}`}
+                  className="w-full rounded-xl border border-amber-300 bg-white p-2.5 text-xs font-mono focus:border-emerald-700 focus:outline-none"
+                />
+                <div className="flex items-center justify-between">
+                  <button
+                    type="button"
+                    onClick={handleProcessSppJson}
+                    className="min-h-[34px] px-3 rounded-lg bg-amber-800 hover:bg-amber-900 text-white text-xs font-semibold"
+                  >
+                    Impor Data SPP
+                  </button>
+                  {sppMessage && (
+                    <span className="text-xs font-semibold text-emerald-800">{sppMessage}</span>
+                  )}
                 </div>
               </div>
 

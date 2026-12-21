@@ -545,6 +545,7 @@ export interface AppDatabase {
   teacherArchives?: TeacherArchiveItem[];
   supervisionNotes?: Record<string, string>;
   nonClassTypes: string[]; // Customizable list of non-class activity types (editable/addable/deletable)
+  subjects?: string[]; // Central subject database (teachers can add via Tambah Mapel; only Admin can edit/delete)
   extracurriculars: ExtracurricularProgram[];
   reminders: ReminderNote[];
   branding: AdminBranding;

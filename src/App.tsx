@@ -7,7 +7,7 @@ import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import { ArrowLeft } from 'lucide-react';
 import { registerSW } from 'virtual:pwa-register';
 import { AppMode, NavTab, ScheduleItem } from './types';
-import { createDefaultReportSettings, getTodayDayOfWeek } from './data/defaultData';
+import { createDefaultReportSettings, DEFAULT_SUBJECTS, getTodayDayOfWeek } from './data/defaultData';
 import { useAppStore } from './hooks/useAppStore';
 import { useTeacherAuth } from './hooks/useTeacherAuth';
 import { buildAlarmSpeechText, sendBrowserNotification } from './utils/audioAlarm';
@@ -234,6 +234,33 @@ export default function App() {
     };
   }, []);
 
+  const handleAddSubject = useCallback(
+    (subjectName: string, classId?: string) => {
+      const clean = subjectName.trim();
+      if (!clean || clean.toLowerCase() === 'harian') return;
+      updateDb((prev) => {
+        const baseSubjects = Array.isArray(prev.subjects) ? prev.subjects : DEFAULT_SUBJECTS;
+        const existsInDb = baseSubjects.some((s) => s.toLowerCase() === clean.toLowerCase());
+        const nextSubjects = existsInDb ? baseSubjects : [...baseSubjects, clean];
+
+        const nextClasses = classId
+          ? prev.classes.map((cls) => {
+              if (cls.id !== classId) return cls;
+              const existsInCls = cls.subjects.some((s) => s.toLowerCase() === clean.toLowerCase());
+              return existsInCls ? cls : { ...cls, subjects: [...cls.subjects, clean] };
+            })
+          : prev.classes;
+
+        return {
+          ...prev,
+          subjects: nextSubjects,
+          classes: nextClasses,
+        };
+      });
+    },
+    [updateDb]
+  );
+
   const handleSnoozeAlarm = (minutes: number) => {
     const snoozedItem = activeAlarm;
     setActiveAlarm(null);
@@ -445,6 +472,7 @@ export default function App() {
                 }),
               }))
             }
+            onAddSubject={handleAddSubject}
             onOpenStudents={() => setActiveTab('students')}
           />
         )}
@@ -456,6 +484,7 @@ export default function App() {
             onUpdateRemedialRecords={(remedialRecords) =>
               updateDb((prev) => ({ ...prev, remedialRecords }))
             }
+            onAddSubject={handleAddSubject}
           />
         )}
 

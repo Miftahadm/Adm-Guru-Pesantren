@@ -2,9 +2,12 @@ import React, { useRef, useState } from 'react';
 import { User } from 'firebase/auth';
 import {
   AlertCircle,
+  BookOpen,
+  Check,
   CheckCircle2,
   Cloud,
   Download,
+  Edit3,
   Eye,
   EyeOff,
   FileCode2,
@@ -19,13 +22,16 @@ import {
   RefreshCw,
   RotateCcw,
   Save,
+  Search,
   Shield,
   Smartphone,
   Sparkles,
   Trash2,
   Upload,
   Users,
+  X,
 } from 'lucide-react';
+import { DEFAULT_SUBJECTS } from '../data/defaultData';
 import {
   AdminBranding,
   AppDatabase,
@@ -144,6 +150,13 @@ export const AdminPanelPage: React.FC<AdminPanelPageProps> = ({
   const [changeType, setChangeType] = useState<VersionChangeType>('Updated');
   const [changeText, setChangeText] = useState('');
   const [pendingChanges, setPendingChanges] = useState<VersionChangeItem[]>([]);
+
+  // Admin-only Subject Database state
+  const [subjectSearch, setSubjectSearch] = useState('');
+  const [newSubjectInput, setNewSubjectInput] = useState('');
+  const [editingSubjectOld, setEditingSubjectOld] = useState<string | null>(null);
+  const [editingSubjectNew, setEditingSubjectNew] = useState('');
+  const [confirmDeleteSubject, setConfirmDeleteSubject] = useState<string | null>(null);
 
   const logoInputRef = useRef<HTMLInputElement>(null);
   const thumbInputRef = useRef<HTMLInputElement>(null);
@@ -442,6 +455,119 @@ export const AdminPanelPage: React.FC<AdminPanelPageProps> = ({
     if (!changeText.trim()) return;
     setPendingChanges((prev) => [...prev, { type: changeType, summary: changeText.trim() }]);
     setChangeText('');
+  };
+
+  const adminSubjectList = React.useMemo(() => {
+    const raw = Array.isArray(db.subjects) ? db.subjects : DEFAULT_SUBJECTS;
+    const seen = new Set<string>();
+    const list: string[] = [];
+    for (const s of raw) {
+      const clean = s.trim();
+      if (clean && !seen.has(clean.toLowerCase())) {
+        seen.add(clean.toLowerCase());
+        list.push(clean);
+      }
+    }
+    return list;
+  }, [db.subjects]);
+
+  const filteredAdminSubjects = React.useMemo(() => {
+    const q = subjectSearch.trim().toLowerCase();
+    if (!q) return adminSubjectList;
+    return adminSubjectList.filter((s) => s.toLowerCase().includes(q));
+  }, [adminSubjectList, subjectSearch]);
+
+  const handleAdminAddSubject = (e: React.FormEvent) => {
+    e.preventDefault();
+    const clean = newSubjectInput.trim();
+    if (!clean || clean.toLowerCase() === 'harian') return;
+    if (adminSubjectList.some((s) => s.toLowerCase() === clean.toLowerCase())) {
+      setFeedback(`Mapel "${clean}" sudah ada di database.`);
+      return;
+    }
+    const applyAdd = (prev: AppDatabase): AppDatabase => {
+      const current = Array.isArray(prev.subjects) ? prev.subjects : DEFAULT_SUBJECTS;
+      if (current.some((s) => s.toLowerCase() === clean.toLowerCase())) return prev;
+      return { ...prev, subjects: [...current, clean] };
+    };
+    onUpdateDatabase(applyAdd);
+    triggerAutoPublish(applyAdd(db));
+    setNewSubjectInput('');
+    setFeedback(`Mapel "${clean}" ditambahkan ke database mata pelajaran.`);
+  };
+
+  const handleAdminSaveEditSubject = () => {
+    if (!editingSubjectOld) return;
+    const nextName = editingSubjectNew.trim();
+    if (!nextName || nextName.toLowerCase() === 'harian') return;
+    const duplicate = adminSubjectList.some(
+      (s) => s.toLowerCase() === nextName.toLowerCase() && s !== editingSubjectOld
+    );
+    if (duplicate) {
+      setFeedback(`Mapel "${nextName}" sudah ada di database.`);
+      return;
+    }
+
+    const oldName = editingSubjectOld;
+    const applyRename = (prev: AppDatabase): AppDatabase => {
+      const base = Array.isArray(prev.subjects) ? prev.subjects : DEFAULT_SUBJECTS;
+      const nextSubjects = base.map((s) => (s === oldName ? nextName : s));
+      return {
+        ...prev,
+        subjects: nextSubjects,
+        classes: prev.classes.map((cls) => ({
+          ...cls,
+          subjects: Array.from(
+            new Set(cls.subjects.map((s) => (s === oldName ? nextName : s)))
+          ),
+        })),
+        schedules: prev.schedules.map((sch) =>
+          sch.subject === oldName ? { ...sch, subject: nextName } : sch
+        ),
+        attendances: prev.attendances.map((att) =>
+          att.subject === oldName ? { ...att, subject: nextName } : att
+        ),
+        gradeSheets: prev.gradeSheets.map((gs) =>
+          gs.subject === oldName ? { ...gs, subject: nextName } : gs
+        ),
+        journals: prev.journals.map((j) =>
+          j.subject === oldName ? { ...j, subject: nextName } : j
+        ),
+        perangkatAjar: prev.perangkatAjar?.map((p) =>
+          p.subject === oldName ? { ...p, subject: nextName } : p
+        ),
+        questionBank: prev.questionBank?.map((q) =>
+          q.subject === oldName ? { ...q, subject: nextName } : q
+        ),
+        remedialRecords: prev.remedialRecords?.map((r) =>
+          r.subject === oldName ? { ...r, subject: nextName } : r
+        ),
+      };
+    };
+
+    onUpdateDatabase(applyRename);
+    triggerAutoPublish(applyRename(db));
+    setEditingSubjectOld(null);
+    setEditingSubjectNew('');
+    setFeedback(`Mapel "${oldName}" berhasil diubah menjadi "${nextName}".`);
+  };
+
+  const handleAdminDeleteSubject = (target: string) => {
+    const applyDelete = (prev: AppDatabase): AppDatabase => {
+      const base = Array.isArray(prev.subjects) ? prev.subjects : DEFAULT_SUBJECTS;
+      return {
+        ...prev,
+        subjects: base.filter((s) => s !== target),
+        classes: prev.classes.map((cls) => ({
+          ...cls,
+          subjects: cls.subjects.filter((s) => s !== target),
+        })),
+      };
+    };
+    onUpdateDatabase(applyDelete);
+    triggerAutoPublish(applyDelete(db));
+    setConfirmDeleteSubject(null);
+    setFeedback(`Mapel "${target}" dihapus dari database mata pelajaran.`);
   };
 
   const handlePublishCustomRelease = (e: React.FormEvent) => {
@@ -1286,6 +1412,175 @@ export const AdminPanelPage: React.FC<AdminPanelPageProps> = ({
             </div>
           )}
         </div>
+      </section>
+
+      {/* 3D. Database Mata Pelajaran (Khusus Admin: Edit & Hapus) */}
+      <section className="rounded-2xl bg-white border border-slate-200/90 p-5 sm:p-6 space-y-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="flex items-start gap-3">
+            <div className="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-800 flex items-center justify-center shrink-0">
+              <BookOpen className="w-5 h-5" />
+            </div>
+            <div>
+              <h2 className="text-base font-bold text-slate-900">
+                Database Mata Pelajaran ({adminSubjectList.length} Mapel)
+              </h2>
+              <p className="text-xs text-slate-500 mt-0.5">
+                Mapel baru dari fitur Absensi &amp; Nilai otomatis masuk ke sini. Hanya Admin yang dapat mengedit nama atau menghapus mapel.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
+          <div className="relative sm:col-span-5">
+            <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <input
+              type="text"
+              value={subjectSearch}
+              onChange={(e) => setSubjectSearch(e.target.value)}
+              placeholder="Cari mapel di database..."
+              className="w-full min-h-[40px] rounded-xl border border-slate-200 pl-9 pr-3 text-xs focus:border-emerald-700 focus:outline-none"
+            />
+          </div>
+
+          <form onSubmit={handleAdminAddSubject} className="sm:col-span-7 flex gap-2">
+            <input
+              type="text"
+              value={newSubjectInput}
+              onChange={(e) => setNewSubjectInput(e.target.value)}
+              placeholder="Tambah mata pelajaran baru..."
+              className="flex-1 min-h-[40px] rounded-xl border border-slate-200 px-3 text-xs focus:border-emerald-700 focus:outline-none"
+            />
+            <button
+              type="submit"
+              disabled={!newSubjectInput.trim()}
+              className="min-h-[40px] px-4 rounded-xl bg-emerald-800 hover:bg-emerald-900 disabled:opacity-40 text-white text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap"
+            >
+              <Plus className="w-3.5 h-3.5" />
+              Tambah
+            </button>
+          </form>
+        </div>
+
+        {filteredAdminSubjects.length === 0 ? (
+          <p className="text-xs text-slate-500 py-4 text-center">
+            Tidak ada mata pelajaran yang sesuai dengan pencarian.
+          </p>
+        ) : (
+          <div className="rounded-xl border border-slate-200 divide-y divide-slate-100 max-h-80 overflow-y-auto">
+            {filteredAdminSubjects.map((subj, idx) => {
+              const isEditing = editingSubjectOld === subj;
+              const isConfirmDelete = confirmDeleteSubject === subj;
+              return (
+                <div
+                  key={subj}
+                  className="px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 hover:bg-slate-50/70"
+                >
+                  {isEditing ? (
+                    <div className="flex-1 flex items-center gap-2 min-w-[200px]">
+                      <input
+                        type="text"
+                        value={editingSubjectNew}
+                        onChange={(e) => setEditingSubjectNew(e.target.value)}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter') {
+                            e.preventDefault();
+                            handleAdminSaveEditSubject();
+                          } else if (e.key === 'Escape') {
+                            setEditingSubjectOld(null);
+                            setEditingSubjectNew('');
+                          }
+                        }}
+                        autoFocus
+                        className="flex-1 min-h-[36px] rounded-lg border border-emerald-600 px-2.5 text-xs font-medium text-slate-900 focus:outline-none"
+                      />
+                      <button
+                        type="button"
+                        onClick={handleAdminSaveEditSubject}
+                        className="min-h-[34px] px-3 rounded-lg bg-emerald-800 hover:bg-emerald-900 text-white text-xs font-semibold inline-flex items-center gap-1"
+                      >
+                        <Check className="w-3.5 h-3.5" />
+                        Simpan
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setEditingSubjectOld(null);
+                          setEditingSubjectNew('');
+                        }}
+                        className="w-8 h-8 rounded-lg border border-slate-200 text-slate-500 hover:bg-slate-100 flex items-center justify-center"
+                        aria-label="Batal edit"
+                      >
+                        <X className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+                  ) : (
+                    <>
+                      <div className="flex items-center gap-2.5 min-w-0">
+                        <span className="font-mono text-[11px] text-slate-400 w-5 text-right tabular-nums">
+                          {idx + 1}
+                        </span>
+                        <span className="text-xs sm:text-sm font-semibold text-slate-900 truncate">
+                          {subj}
+                        </span>
+                      </div>
+
+                      <div className="flex items-center gap-1.5 shrink-0">
+                        {isConfirmDelete ? (
+                          <>
+                            <button
+                              type="button"
+                              onClick={() => handleAdminDeleteSubject(subj)}
+                              className="min-h-[32px] px-2.5 rounded-lg bg-rose-700 hover:bg-rose-800 text-white text-xs font-semibold"
+                            >
+                              Ya, Hapus
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => setConfirmDeleteSubject(null)}
+                              className="min-h-[32px] px-2.5 rounded-lg border border-slate-200 bg-white text-xs font-medium text-slate-700"
+                            >
+                              Batal
+                            </button>
+                          </>
+                        ) : (
+                          <>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setEditingSubjectOld(subj);
+                                setEditingSubjectNew(subj);
+                                setConfirmDeleteSubject(null);
+                              }}
+                              className="w-8 h-8 rounded-lg hover:bg-emerald-50 hover:text-emerald-800 text-slate-500 flex items-center justify-center"
+                              title={`Edit mapel ${subj}`}
+                              aria-label={`Edit mapel ${subj}`}
+                            >
+                              <Edit3 className="w-3.5 h-3.5" />
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setConfirmDeleteSubject(subj);
+                                setEditingSubjectOld(null);
+                              }}
+                              className="w-8 h-8 rounded-lg hover:bg-rose-50 hover:text-rose-700 text-slate-400 flex items-center justify-center"
+                              title={`Hapus mapel ${subj}`}
+                              aria-label={`Hapus mapel ${subj}`}
+                            >
+                              <Trash2 className="w-3.5 h-3.5" />
+                            </button>
+                          </>
+                        )}
+                      </div>
+                    </>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        )}
       </section>
 
       {/* 4. Catat Rilis Versi Baru (Auto-SemVer) */}

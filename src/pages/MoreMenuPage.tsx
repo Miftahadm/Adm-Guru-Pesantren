@@ -200,9 +200,6 @@ export const MoreMenuPage: React.FC<MoreMenuPageProps> = ({
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-xl sm:text-2xl font-bold text-slate-900">Menu Lainnya</h1>
-          <p className="text-xs text-slate-500 mt-0.5 tabular-nums">
-            {db.branding.appName} · v{db.installedAppVersion}
-          </p>
         </div>
         <PWAInstallButton compact />
       </div>

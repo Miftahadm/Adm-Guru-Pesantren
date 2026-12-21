@@ -190,6 +190,7 @@ export function extractModulesFromDb(db: AppDatabase): Record<ModuleKey, Record<
     classes_students: fitModulePayloadWithinLimit({
       classes: db.classes,
       students: db.students,
+      subjects: db.subjects || [],
       bsiInfo: db.bsiInfo || null,
       extracurriculars: db.extracurriculars,
       reminders: db.reminders,
@@ -765,6 +766,7 @@ export interface GlobalMasterConfigDoc {
     branch?: string;
     manifestPath?: string;
     customSyncUrl?: string | null;
+    subjects?: string[];
   };
   updatedBy: string;
   updatedAtIso?: string;
@@ -924,6 +926,7 @@ export async function publishGlobalMasterConfig(params: {
     branch: (db.syncConfig.branch || 'main').trim() || 'main',
     manifestPath: (db.syncConfig.manifestPath || 'public/sync/central-data.json').trim(),
     customSyncUrl: db.syncConfig.customSyncUrl || null,
+    subjects: Array.isArray(db.subjects) ? db.subjects.slice(0, 300) : undefined,
   };
 
   // Strip oversized inline data URLs if payload exceeds Firestore document limit
@@ -1092,9 +1095,14 @@ export function applyGlobalMasterToDb(
       : {}),
   };
 
+  const nextSubjects = Array.isArray(master.syncMeta?.subjects)
+    ? master.syncMeta.subjects.filter((s): s is string => typeof s === 'string' && s.trim().length > 0)
+    : prev.subjects;
+
   return {
     ...prev,
     branding: nextBranding,
+    subjects: nextSubjects,
     announcements: Array.from(annMap.values()).sort((a, b) => (b.date || '').localeCompare(a.date || '')),
     versionHistory:
       Array.isArray(master.versionHistory) && master.versionHistory.length > 0

@@ -3,6 +3,7 @@ import {
   CheckCheck,
   ChevronLeft,
   ChevronRight,
+  RefreshCw,
   RotateCcw,
   Search,
   Users,
@@ -12,11 +13,18 @@ import { AppDatabase, AttendanceRecord, AttendanceStatus } from '../types';
 import { formatLocalDateISO } from '../data/defaultData';
 import { exportAttendanceOfficial, formatIndonesianDate } from '../utils/exportOfficial';
 import { isKaldikHolidayDate } from '../utils/kaldikPondok';
+import {
+  buildTeacherOptions,
+  getAllSubjectsFromDb,
+  resolveSyncedClassAndSubject,
+} from '../utils/autoSelection';
 import { ExportButtons } from '../components/ExportButtons';
+import { ComboboxOption, SearchableCombobox } from '../components/SearchableCombobox';
 
 interface AttendancePageProps {
   db: AppDatabase;
   onUpdateAttendances: (next: AttendanceRecord[]) => void;
+  onAddSubject?: (subjectName: string, classId?: string) => void;
   onOpenStudents: () => void;
 }
 
@@ -32,12 +40,34 @@ type AttendanceFilter = 'all' | 'unmarked' | AttendanceStatus;
 export const AttendancePage: React.FC<AttendancePageProps> = ({
   db,
   onUpdateAttendances,
+  onAddSubject,
   onOpenStudents,
 }) => {
   const todayISO = formatLocalDateISO();
-  const [selectedClassId, setSelectedClassId] = useState(db.classes[0]?.id || '');
-  const [selectedSubject, setSelectedSubject] = useState('Harian');
   const [dateISO, setDateISO] = useState(todayISO);
+
+  // Real-time automated sync defaults from Biodata, Jadwal, & Jurnal
+  const syncedDefaults = useMemo(
+    () =>
+      resolveSyncedClassAndSubject({
+        db,
+        dateISO,
+        preferHarianForAttendance: true,
+      }),
+    [db, dateISO]
+  );
+
+  // Manual override state (null = follow real-time auto sync)
+  const [manualTeacher, setManualTeacher] = useState<string | null>(null);
+  const [manualClassId, setManualClassId] = useState<string | null>(null);
+  const [manualSubject, setManualSubject] = useState<string | null>(null);
+  const [subjectNotice, setSubjectNotice] = useState<string | null>(null);
+
+  const selectedTeacher = manualTeacher ?? syncedDefaults.teacherName;
+  const selectedClassId = manualClassId ?? syncedDefaults.classId;
+  const selectedSubject = manualSubject ?? syncedDefaults.subject;
+  const hasManualOverride = Boolean(manualTeacher || manualClassId || manualSubject);
+
   const [searchQuery, setSearchQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState<AttendanceFilter>('all');
   const [confirmClear, setConfirmClear] = useState(false);
@@ -53,7 +83,43 @@ export const AttendancePage: React.FC<AttendancePageProps> = ({
     [activeClass, db.students]
   );
 
-  const subjectOptions = ['Harian', ...(activeClass?.subjects || [])];
+  const teacherOptions = useMemo<ComboboxOption[]>(
+    () =>
+      buildTeacherOptions(db.profile.fullName).map((name) => ({
+        value: name,
+        label: name,
+      })),
+    [db.profile.fullName]
+  );
+
+  const classOptions = useMemo<ComboboxOption[]>(() => {
+    const countMap = new Map<string, number>();
+    for (const stu of db.students) {
+      countMap.set(stu.classId, (countMap.get(stu.classId) || 0) + 1);
+    }
+    return db.classes.map((cls) => ({
+      value: cls.id,
+      label: cls.name,
+      sublabel: `${countMap.get(cls.id) || 0} santri`,
+    }));
+  }, [db.classes, db.students]);
+
+  const subjectOptions = useMemo<ComboboxOption[]>(() => {
+    const allSubjects = getAllSubjectsFromDb(db, activeClass?.id);
+    const merged = ['Harian', ...allSubjects];
+    if (
+      selectedSubject &&
+      !merged.some((s) => s.toLowerCase() === selectedSubject.toLowerCase())
+    ) {
+      merged.push(selectedSubject);
+    }
+    return merged.map((subj) => ({
+      value: subj,
+      label: subj,
+      sublabel: subj === 'Harian' ? 'Absensi harian kelas' : undefined,
+    }));
+  }, [db, activeClass?.id, selectedSubject]);
+
   const recordId = `${dateISO}_${activeClass?.id || ''}_${selectedSubject}`;
   const currentRecord = db.attendances.find((a) => a.id === recordId);
   const entries = currentRecord?.entries || {};
@@ -63,6 +129,23 @@ export const AttendancePage: React.FC<AttendancePageProps> = ({
     d.setDate(d.getDate() + days);
     setDateISO(formatLocalDateISO(d));
     setConfirmClear(false);
+  };
+
+  const handleResetAutoSync = () => {
+    setManualTeacher(null);
+    setManualClassId(null);
+    setManualSubject(null);
+    setConfirmClear(false);
+    setSubjectNotice(null);
+  };
+
+  const handleAddNewSubject = (newSubj: string) => {
+    const clean = newSubj.trim();
+    if (!clean) return;
+    onAddSubject?.(clean, activeClass?.id);
+    setManualSubject(clean);
+    setConfirmClear(false);
+    setSubjectNotice(`Mapel "${clean}" ditambahkan ke database mapel aplikasi.`);
   };
 
   const saveEntries = (nextEntries: Record<string, AttendanceStatus>) => {
@@ -135,7 +218,7 @@ export const AttendancePage: React.FC<AttendancePageProps> = ({
       format,
       mode: 'summary',
       branding: db.branding,
-      profile: db.profile,
+      profile: { ...db.profile, fullName: selectedTeacher },
       classRoom: activeClass,
       subject: selectedSubject,
       students: classStudents,
@@ -156,7 +239,7 @@ export const AttendancePage: React.FC<AttendancePageProps> = ({
             Absensi {activeClass?.name || ''}
           </h1>
           <p className="text-xs sm:text-sm text-slate-500 mt-0.5 tabular-nums">
-            {counts.marked}/{classStudents.length} terisi ({completionPct}%) · {selectedSubject}
+            {counts.marked}/{classStudents.length} terisi ({completionPct}%) · {selectedSubject} · {selectedTeacher}
           </p>
         </div>
 
@@ -167,48 +250,74 @@ export const AttendancePage: React.FC<AttendancePageProps> = ({
         />
       </div>
 
-      {/* Filters Card */}
-      <div className="rounded-2xl bg-white border border-slate-200/90 p-4 space-y-3">
-        <div className="flex flex-wrap items-center gap-1.5">
-          {db.classes.map((cls) => (
+      {/* Filters & Searchable Selectors Card */}
+      <div className="rounded-2xl bg-white border border-slate-200/90 p-4 space-y-3.5">
+        <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
+          <span>
+            {hasManualOverride
+              ? 'Penentuan manual aktif'
+              : `Sinkron otomatis · ${syncedDefaults.syncSourceLabel}`}
+          </span>
+          {hasManualOverride && (
             <button
-              key={cls.id}
               type="button"
-              onClick={() => {
-                setSelectedClassId(cls.id);
-                setSelectedSubject('Harian');
-                setConfirmClear(false);
-              }}
-              className={`min-h-[36px] px-3.5 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap ${
-                activeClass?.id === cls.id
-                  ? 'bg-emerald-800 text-white'
-                  : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
-              }`}
+              onClick={handleResetAutoSync}
+              className="inline-flex items-center gap-1.5 font-semibold text-emerald-800 hover:text-emerald-950"
             >
-              {cls.name}
+              <RefreshCw className="w-3.5 h-3.5" />
+              Sinkron Otomatis
             </button>
-          ))}
+          )}
         </div>
 
-        <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5">
-          {subjectOptions.map((subj) => (
-            <button
-              key={subj}
-              type="button"
-              onClick={() => {
-                setSelectedSubject(subj);
-                setConfirmClear(false);
-              }}
-              className={`min-h-[32px] px-3 rounded-lg text-xs font-medium whitespace-nowrap shrink-0 transition-colors ${
-                selectedSubject === subj
-                  ? 'bg-emerald-100 text-emerald-950 font-semibold'
-                  : 'text-slate-600 hover:bg-slate-100'
-              }`}
-            >
-              {subj}
-            </button>
-          ))}
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+          <SearchableCombobox
+            label="Nama Guru Pengampu"
+            value={selectedTeacher}
+            options={teacherOptions}
+            onSelect={(val) => {
+              setManualTeacher(val);
+              setConfirmClear(false);
+            }}
+            placeholder="Pilih atau ketik nama guru..."
+            searchPlaceholder="Ketik nama guru..."
+            emptyText="Nama guru tidak ditemukan."
+          />
+
+          <SearchableCombobox
+            label="Kelas"
+            value={activeClass?.id || ''}
+            options={classOptions}
+            onSelect={(val) => {
+              setManualClassId(val);
+              setConfirmClear(false);
+            }}
+            placeholder="Pilih atau ketik kelas..."
+            searchPlaceholder="Ketik nama kelas..."
+            emptyText="Kelas tidak ditemukan."
+          />
+
+          <SearchableCombobox
+            label="Mata Pelajaran (Mapel)"
+            value={selectedSubject}
+            options={subjectOptions}
+            onSelect={(val) => {
+              setManualSubject(val);
+              setConfirmClear(false);
+              setSubjectNotice(null);
+            }}
+            onAddNew={handleAddNewSubject}
+            addNewLabel="Tambah Mapel"
+            disallowAddValues={['Harian']}
+            placeholder="Pilih atau ketik mapel..."
+            searchPlaceholder="Ketik nama mapel..."
+            emptyText="Mapel belum ada di database."
+          />
         </div>
+
+        {subjectNotice && (
+          <p className="text-xs font-medium text-emerald-800">{subjectNotice}</p>
+        )}
 
         {/* Date Selector */}
         <div className="flex items-center justify-between gap-2 pt-2 border-t border-slate-100">

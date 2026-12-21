@@ -308,6 +308,43 @@ export function normalizeAndReconcileDatabase(raw: Partial<AppDatabase>): {
       Array.isArray(raw.nonClassTypes) && raw.nonClassTypes.length > 0
         ? raw.nonClassTypes
         : defaults.nonClassTypes,
+    subjects: (() => {
+      if (Array.isArray(raw.subjects)) {
+        const seen = new Set<string>();
+        const clean: string[] = [];
+        for (const item of raw.subjects) {
+          const trimmed = String(item || '').trim();
+          if (trimmed && !seen.has(trimmed.toLowerCase())) {
+            seen.add(trimmed.toLowerCase());
+            clean.push(trimmed);
+          }
+        }
+        return clean;
+      }
+      const seen = new Set<string>();
+      const collected: string[] = [];
+      const pushUnique = (val?: string) => {
+        const trimmed = String(val || '').trim();
+        if (trimmed && trimmed.toLowerCase() !== 'harian' && !seen.has(trimmed.toLowerCase())) {
+          seen.add(trimmed.toLowerCase());
+          collected.push(trimmed);
+        }
+      };
+      (defaults.subjects || []).forEach(pushUnique);
+      if (Array.isArray(raw.classes)) {
+        raw.classes.forEach((c) => c.subjects?.forEach(pushUnique));
+      }
+      if (Array.isArray(raw.schedules)) {
+        raw.schedules.forEach((s) => pushUnique(s.subject));
+      }
+      if (Array.isArray(raw.gradeSheets)) {
+        raw.gradeSheets.forEach((g) => pushUnique(g.subject));
+      }
+      if (Array.isArray(raw.journals)) {
+        raw.journals.forEach((j) => pushUnique(j.subject));
+      }
+      return collected;
+    })(),
     extracurriculars: Array.isArray(raw.extracurriculars) ? raw.extracurriculars : [],
     reminders: Array.isArray(raw.reminders) ? raw.reminders : [],
     versionHistory: Array.isArray(raw.versionHistory) ? raw.versionHistory : defaults.versionHistory,
