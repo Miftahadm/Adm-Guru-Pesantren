@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 import { AppDatabase } from '../types';
 import { downloadTwaManifest, loadApkBlob } from '../utils/storage';
+import { isSafeHttpUrl, sanitizeFileName } from '../utils/security';
 
 interface ShareApkModalProps {
   open: boolean;
@@ -22,9 +23,10 @@ interface ShareApkModalProps {
 }
 
 function triggerFileDownload(href: string, filename: string): void {
+  if (!href.startsWith('blob:') && !isSafeHttpUrl(href)) return;
   const a = document.createElement('a');
   a.href = href;
-  a.download = filename;
+  a.download = sanitizeFileName(filename, 'Adm_Ngajar.apk');
   a.rel = 'noopener noreferrer';
   document.body.appendChild(a);
   a.click();
@@ -44,10 +46,16 @@ export const ShareApkModal: React.FC<ShareApkModalProps> = ({
   const [copied, setCopied] = useState(false);
 
   const appUrl = typeof window !== 'undefined' ? window.location.origin : '';
-  const apkFileName =
+  const apkFileName = sanitizeFileName(
     db.branding.apkFileName ||
-    `Adm_Guru_Pesantren_Trubus_Iman_v${db.installedAppVersion}.apk`;
-  const hasRemoteApk = Boolean(db.branding.apkDownloadUrl);
+      `Adm_Guru_Pesantren_Trubus_Iman_v${db.installedAppVersion}.apk`,
+    'Adm_Ngajar.apk'
+  );
+  const safeRemoteApkUrl =
+    db.branding.apkDownloadUrl && isSafeHttpUrl(db.branding.apkDownloadUrl)
+      ? db.branding.apkDownloadUrl.trim()
+      : null;
+  const hasRemoteApk = Boolean(safeRemoteApkUrl);
   const hasAnyApk = Boolean(apkBlob || hasRemoteApk);
 
   // Check IndexedDB for uploaded signed APK and auto-trigger download when modal opens
@@ -75,8 +83,8 @@ export const ShareApkModal: React.FC<ShareApkModalProps> = ({
         setStatusNote(
           `File "${apkFileName}" otomatis diunduh ke perangkat Anda. Lampirkan file ini atau ketuk tombol WhatsApp di bawah untuk membagikannya.`
         );
-      } else if (db.branding.apkDownloadUrl) {
-        triggerFileDownload(db.branding.apkDownloadUrl, apkFileName);
+      } else if (safeRemoteApkUrl) {
+        triggerFileDownload(safeRemoteApkUrl, apkFileName);
         setAutoDownloaded(true);
         setStatusNote(
           `Unduhan file "${apkFileName}" otomatis dimulai. Gunakan tombol WhatsApp di bawah untuk membagikan ke grup/rekan guru.`
@@ -87,12 +95,12 @@ export const ShareApkModal: React.FC<ShareApkModalProps> = ({
     return () => {
       cancelled = true;
     };
-  }, [open, apkFileName, db.branding.apkDownloadUrl]);
+  }, [open, apkFileName, safeRemoteApkUrl]);
 
   if (!open) return null;
 
-  const shareMessage = hasRemoteApk
-    ? `Assalamu'alaikum Bapak/Ibu Guru ${db.branding.institutionName},\n\nSilakan unduh dan pasang aplikasi *${db.branding.appName}* (v${db.installedAppVersion}) untuk jadwal & alarm mengajar, absensi, nilai, dan jurnal di kelas/non kelas:\n\nUnduh APK Android:\n${db.branding.apkDownloadUrl}\n\nAtau buka langsung versi Web/PWA:\n${appUrl}`
+  const shareMessage = safeRemoteApkUrl
+    ? `Assalamu'alaikum Bapak/Ibu Guru ${db.branding.institutionName},\n\nSilakan unduh dan pasang aplikasi *${db.branding.appName}* (v${db.installedAppVersion}) untuk jadwal & alarm mengajar, absensi, nilai, dan jurnal di kelas/non kelas:\n\nUnduh APK Android:\n${safeRemoteApkUrl}\n\nAtau buka langsung versi Web/PWA:\n${appUrl}`
     : `Assalamu'alaikum Bapak/Ibu Guru ${db.branding.institutionName},\n\nBerikut aplikasi *${db.branding.appName}* (v${db.installedAppVersion}) untuk administrasi guru offline di HP (Jadwal, Absensi, Nilai, Jurnal Di Kelas & Non Kelas, dan Laporan Resmi PDF/Excel):\n\nBuka & Pasang di HP:\n${appUrl}\n\n(Jika file ${apkFileName} sudah terunduh, silakan lampirkan langsung di chat WhatsApp ini.)`;
 
   const whatsappHref = `https://wa.me/?text=${encodeURIComponent(shareMessage)}`;
@@ -104,8 +112,8 @@ export const ShareApkModal: React.FC<ShareApkModalProps> = ({
       window.setTimeout(() => URL.revokeObjectURL(objectUrl), 10000);
       setAutoDownloaded(true);
       setStatusNote(`File "${apkFileName}" berhasil diunduh ulang.`);
-    } else if (db.branding.apkDownloadUrl) {
-      triggerFileDownload(db.branding.apkDownloadUrl, apkFileName);
+    } else if (safeRemoteApkUrl) {
+      triggerFileDownload(safeRemoteApkUrl, apkFileName);
       setAutoDownloaded(true);
       setStatusNote(`Mengunduh "${apkFileName}" dari tautan resmi Admin...`);
     }
@@ -134,7 +142,7 @@ export const ShareApkModal: React.FC<ShareApkModalProps> = ({
       await navigator.share({
         title: db.branding.appName,
         text: shareMessage,
-        url: db.branding.apkDownloadUrl || appUrl,
+        url: safeRemoteApkUrl || appUrl,
       });
     } catch {
       // User cancelled native share sheet

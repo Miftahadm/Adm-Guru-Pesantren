@@ -6,6 +6,7 @@ import {
   reconcileLabuWithJournals,
   refreshLabuCountsFromStudentsAndAttendance,
 } from './labuUtils';
+import { isSafeImageSource } from './security';
 
 const LS_KEY = 'adm_guru_trubus_iman_db_v2';
 const LEGACY_LS_KEYS = [
@@ -488,11 +489,18 @@ export function downloadBackupFile(data: AppDatabase): string {
     2,
     '0'
   )}`;
+  const safeData: AppDatabase = {
+    ...data,
+    syncConfig: {
+      ...data.syncConfig,
+      githubToken: '',
+    },
+  };
   const payload = {
     app: 'Adm Guru Pesantren Trubus Iman',
     exportedAt: now.toISOString(),
-    appVersion: data.installedAppVersion,
-    data,
+    appVersion: safeData.installedAppVersion,
+    data: safeData,
   };
 
   const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
@@ -634,7 +642,9 @@ export function applyBrandingToDocument(branding: AppDatabase['branding']): void
     document.title = branding.appName;
   }
 
-  const iconHref = branding.logoDataUrl || '/logo-trubus-iman.png';
+  const iconHref = isSafeImageSource(branding.logoDataUrl)
+    ? branding.logoDataUrl!
+    : '/logo-trubus-iman.png';
   let favicon = document.querySelector<HTMLLinkElement>('link[rel="icon"]');
   if (!favicon) {
     favicon = document.createElement('link');
@@ -643,7 +653,9 @@ export function applyBrandingToDocument(branding: AppDatabase['branding']): void
   }
   favicon.href = iconHref;
 
-  const thumbHref = branding.thumbnailDataUrl || '/og-thumbnail.png';
+  const thumbHref = isSafeImageSource(branding.thumbnailDataUrl)
+    ? branding.thumbnailDataUrl!
+    : '/og-thumbnail.png';
   const metaSelectors = ['meta[property="og:image"]', 'meta[name="twitter:image"]'];
   for (const selector of metaSelectors) {
     const tag = document.querySelector<HTMLMetaElement>(selector);

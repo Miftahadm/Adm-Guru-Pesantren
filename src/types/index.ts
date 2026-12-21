@@ -235,7 +235,7 @@ export interface ReminderNote {
 
 /**
  * Admin-managed branding and official school letterhead (Kop Surat)
- * Protected by password "2011"
+ * Protected by Admin access verification
  */
 export interface AdminBranding {
   appName: string;

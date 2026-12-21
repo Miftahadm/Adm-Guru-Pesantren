@@ -45,6 +45,16 @@ import { deleteApkBlob, downloadTwaManifest, loadApkBlob, saveApkBlob } from '..
 import { downloadCentralSyncJson, resolveSyncEndpoint } from '../utils/githubSync';
 import { ADMIN_EMAIL, CloudSyncState } from '../utils/cloudSync';
 import {
+  ADMIN_LOCKOUT_MESSAGE,
+  clearAdminLockout,
+  isSafeHttpUrl,
+  isSafeImageSource,
+  MAX_ADMIN_LOGIN_ATTEMPTS,
+  readAdminLockoutState,
+  recordAdminFailedAttempt,
+  verifyAdminPasscode,
+} from '../utils/security';
+import {
   GlobalMasterInfo,
   GlobalPublishStatus,
   GlobalRosterInfo,
@@ -68,22 +78,20 @@ interface AdminPanelPageProps {
   onLoginAdminGoogle?: () => void;
 }
 
-const ADMIN_PASSCODE = '2011';
-
 /**
- * Compresses an uploaded image file cleanly to a web-safe Data URL using HTMLCanvasElement
+ * Compresses an uploaded raster image file cleanly to a web-safe Data URL using HTMLCanvasElement
  * so it persists reliably in offline IndexedDB/LocalStorage and embeds cleanly into PDFs.
  */
 async function readAndOptimizeImage(file: File, maxDim: number): Promise<string> {
+  const allowedTypes = new Set(['image/png', 'image/jpeg', 'image/jpg', 'image/webp', 'image/gif']);
+  if (!allowedTypes.has(file.type.toLowerCase())) {
+    throw new Error('Format gambar tidak didukung. Gunakan PNG, JPG, WebP, atau GIF.');
+  }
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
     reader.onerror = () => reject(new Error('Gagal membaca file gambar.'));
     reader.onload = () => {
       const result = String(reader.result || '');
-      if (file.type === 'image/svg+xml') {
-        resolve(result);
-        return;
-      }
       const img = new Image();
       img.onload = () => {
         const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
@@ -128,6 +136,8 @@ export const AdminPanelPage: React.FC<AdminPanelPageProps> = ({
   const [passwordInput, setPasswordInput] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [authError, setAuthError] = useState('');
+  const [isVerifying, setIsVerifying] = useState(false);
+  const [lockState, setLockState] = useState(() => readAdminLockoutState());
 
   // Editable branding & GitHub sync draft
   const [draft, setDraft] = useState<AdminBranding>(db.branding);
@@ -192,16 +202,40 @@ export const AdminPanelPage: React.FC<AdminPanelPageProps> = ({
     });
   };
 
-  const handleLogin = (e: React.FormEvent) => {
+  const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (passwordInput.trim() === ADMIN_PASSCODE) {
-      setAuthenticated(true);
-      setAuthError('');
+    const currentLock = readAdminLockoutState();
+    if (currentLock.locked) {
+      setLockState(currentLock);
+      setAuthError(ADMIN_LOCKOUT_MESSAGE);
       setPasswordInput('');
-      setDraft(db.branding);
-      setSyncDraft(db.syncConfig);
-    } else {
-      setAuthError('Password Admin salah. Masukkan kode akses resmi Admin.');
+      return;
+    }
+    setIsVerifying(true);
+    try {
+      const ok = await verifyAdminPasscode(passwordInput);
+      if (ok) {
+        setLockState(clearAdminLockout());
+        setAuthenticated(true);
+        setAuthError('');
+        setPasswordInput('');
+        setDraft(db.branding);
+        setSyncDraft(db.syncConfig);
+      } else {
+        const nextLock = recordAdminFailedAttempt();
+        setLockState(nextLock);
+        setPasswordInput('');
+        if (nextLock.locked) {
+          setAuthError(ADMIN_LOCKOUT_MESSAGE);
+        } else {
+          const remaining = Math.max(0, MAX_ADMIN_LOGIN_ATTEMPTS - nextLock.failedAttempts);
+          setAuthError(
+            `Password Admin salah. Sisa ${remaining} kesempatan lagi sebelum akses dikunci.`
+          );
+        }
+      }
+    } finally {
+      setIsVerifying(false);
     }
   };
 
@@ -328,6 +362,19 @@ export const AdminPanelPage: React.FC<AdminPanelPageProps> = ({
         type: 'Admin',
         summary: 'Admin memperbarui tautan unduhan/nama file APK Android untuk fitur Share WA.',
       });
+    }
+
+    if (draft.apkDownloadUrl && !isSafeHttpUrl(draft.apkDownloadUrl)) {
+      setFeedback('Tautan unduhan APK harus menggunakan protokol http:// atau https:// yang valid.');
+      return;
+    }
+    if (draft.logoDataUrl && !isSafeImageSource(draft.logoDataUrl)) {
+      setFeedback('URL logo tidak aman atau format tidak didukung. Gunakan PNG/JPG/WebP atau https://.');
+      return;
+    }
+    if (draft.thumbnailDataUrl && !isSafeImageSource(draft.thumbnailDataUrl)) {
+      setFeedback('URL thumbnail tidak aman atau format tidak didukung. Gunakan PNG/JPG/WebP atau https://.');
+      return;
     }
 
     const finalBranding: AdminBranding = {
@@ -592,6 +639,7 @@ export const AdminPanelPage: React.FC<AdminPanelPageProps> = ({
   };
 
   if (!authenticated) {
+    const isLocked = lockState.locked;
     return (
       <div className="max-w-md mx-auto py-8">
         <form
@@ -599,7 +647,7 @@ export const AdminPanelPage: React.FC<AdminPanelPageProps> = ({
           className="rounded-3xl bg-white dark:bg-slate-900 glass:bg-white/62 glass:backdrop-blur-xl border border-slate-200/90 dark:border-slate-800 glass:border-white/75 p-6 sm:p-7 shadow-sm space-y-5"
         >
           <div className="flex items-center gap-3.5">
-            <div className="w-12 h-12 rounded-2xl bg-emerald-900 text-amber-400 flex items-center justify-center shrink-0">
+            <div className={`w-12 h-12 rounded-2xl flex items-center justify-center shrink-0 ${isLocked ? 'bg-rose-700 text-white' : 'bg-emerald-900 text-amber-400'}`}>
               <Lock className="w-6 h-6" />
             </div>
             <div>
@@ -610,41 +658,84 @@ export const AdminPanelPage: React.FC<AdminPanelPageProps> = ({
             </div>
           </div>
 
-          <div>
-            <label className="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">
-              Password Admin
-            </label>
-            <div className="relative">
-              <input
-                type={showPassword ? 'text' : 'password'}
-                inputMode="numeric"
-                value={passwordInput}
-                onChange={(e) => {
-                  setPasswordInput(e.target.value);
-                  setAuthError('');
-                }}
-                placeholder="Masukkan password admin"
-                className="w-full min-h-[46px] rounded-xl border border-slate-200 dark:border-slate-700 glass:border-white/75 pl-4 pr-12 text-sm font-mono tracking-widest focus:border-emerald-700 dark:focus:border-emerald-400 focus:outline-none"
-                autoFocus
-              />
-              <button
-                type="button"
-                onClick={() => setShowPassword((v) => !v)}
-                className="absolute right-2 top-1/2 -translate-y-1/2 w-9 h-9 rounded-lg flex items-center justify-center text-slate-400 dark:text-slate-500 hover:text-slate-700"
-                aria-label="Tampilkan password"
-              >
-                {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-              </button>
+          {isLocked ? (
+            <div
+              role="alert"
+              className="rounded-2xl bg-rose-50 dark:bg-rose-950/50 border border-rose-200 dark:border-rose-800/70 p-4 space-y-3"
+            >
+              <div className="flex items-start gap-2.5 text-rose-800 dark:text-rose-200">
+                <AlertCircle className="w-5 h-5 shrink-0 mt-0.5" />
+                <div className="space-y-1">
+                  <p className="text-sm font-bold leading-snug">{ADMIN_LOCKOUT_MESSAGE}</p>
+                  <p className="text-xs text-rose-700/90 dark:text-rose-300/90">
+                    Batas percobaan login Admin ({MAX_ADMIN_LOGIN_ATTEMPTS} kali) telah habis. Akses formulir dikunci untuk menjaga keamanan aplikasi.
+                  </p>
+                </div>
+              </div>
+              {isCloudAdmin && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setLockState(clearAdminLockout());
+                    setAuthError('');
+                  }}
+                  className="w-full min-h-[38px] rounded-xl border border-rose-300 dark:border-rose-700 bg-white dark:bg-slate-900 text-xs font-semibold text-rose-800 dark:text-rose-200 hover:bg-rose-100 dark:hover:bg-rose-900/40 transition-colors"
+                >
+                  Buka Kunci (Terverifikasi sebagai {ADMIN_EMAIL})
+                </button>
+              )}
             </div>
-            {authError && <p className="mt-2 text-xs font-medium text-rose-700 dark:text-rose-300">{authError}</p>}
-          </div>
+          ) : (
+            <>
+              <div>
+                <div className="flex items-center justify-between mb-1.5">
+                  <label className="block text-xs font-semibold text-slate-600 dark:text-slate-300">
+                    Password Admin
+                  </label>
+                  <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400 tabular-nums">
+                    Sisa percobaan: {Math.max(0, MAX_ADMIN_LOGIN_ATTEMPTS - lockState.failedAttempts)}/{MAX_ADMIN_LOGIN_ATTEMPTS}
+                  </span>
+                </div>
+                <div className="relative">
+                  <input
+                    type={showPassword ? 'text' : 'password'}
+                    inputMode="numeric"
+                    autoComplete="off"
+                    value={passwordInput}
+                    onChange={(e) => {
+                      setPasswordInput(e.target.value);
+                      if (authError && !lockState.locked) setAuthError('');
+                    }}
+                    placeholder="Masukkan password admin"
+                    className="w-full min-h-[46px] rounded-xl border border-slate-200 dark:border-slate-700 glass:border-white/75 pl-4 pr-12 text-sm font-mono tracking-widest focus:border-emerald-700 dark:focus:border-emerald-400 focus:outline-none"
+                    autoFocus
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword((v) => !v)}
+                    className="absolute right-2 top-1/2 -translate-y-1/2 w-9 h-9 rounded-lg flex items-center justify-center text-slate-400 dark:text-slate-500 hover:text-slate-700"
+                    aria-label="Tampilkan password"
+                  >
+                    {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                  </button>
+                </div>
+                {authError && (
+                  <p role="alert" className="mt-2 text-xs font-medium text-rose-700 dark:text-rose-300">
+                    {authError}
+                  </p>
+                )}
+              </div>
 
-          <button
-            type="submit"
-            className="w-full min-h-[46px] rounded-xl bg-emerald-800 hover:bg-emerald-900 text-white text-sm font-semibold transition-colors"
-          >
-            Masuk Panel Admin
-          </button>
+              <button
+                type="submit"
+                disabled={isVerifying}
+                className="w-full min-h-[46px] rounded-xl bg-emerald-800 hover:bg-emerald-900 disabled:opacity-70 text-white text-sm font-semibold inline-flex items-center justify-center gap-2 transition-colors"
+              >
+                {isVerifying && <Loader2 className="w-4 h-4 animate-spin" />}
+                <span>Masuk Panel Admin</span>
+              </button>
+            </>
+          )}
         </form>
       </div>
     );
@@ -887,7 +978,7 @@ export const AdminPanelPage: React.FC<AdminPanelPageProps> = ({
                 <input
                   ref={logoInputRef}
                   type="file"
-                  accept="image/png,image/jpeg,image/webp,image/svg+xml"
+                  accept="image/png,image/jpeg,image/webp,image/gif"
                   onChange={handleLogoFile}
                   className="hidden"
                 />
@@ -924,8 +1015,13 @@ export const AdminPanelPage: React.FC<AdminPanelPageProps> = ({
             <button
               type="button"
               onClick={() => {
-                if (!logoUrlInput.trim()) return;
-                setDraft((prev) => ({ ...prev, logoDataUrl: logoUrlInput.trim() }));
+                const candidate = logoUrlInput.trim();
+                if (!candidate) return;
+                if (!isSafeImageSource(candidate)) {
+                  setFeedback('URL logo harus berupa tautan http://, https://, atau path gambar yang aman.');
+                  return;
+                }
+                setDraft((prev) => ({ ...prev, logoDataUrl: candidate }));
                 setLogoUrlInput('');
               }}
               className="min-h-[42px] px-3.5 rounded-xl border border-slate-200 dark:border-slate-700 glass:border-white/75 bg-slate-50 dark:bg-slate-800/80 glass:bg-white/45 hover:bg-slate-100 dark:hover:bg-slate-700 glass:hover:bg-white/70 text-xs font-semibold text-slate-800 dark:text-slate-200 whitespace-nowrap"
@@ -1004,8 +1100,13 @@ export const AdminPanelPage: React.FC<AdminPanelPageProps> = ({
             <button
               type="button"
               onClick={() => {
-                if (!thumbUrlInput.trim()) return;
-                setDraft((prev) => ({ ...prev, thumbnailDataUrl: thumbUrlInput.trim() }));
+                const candidate = thumbUrlInput.trim();
+                if (!candidate) return;
+                if (!isSafeImageSource(candidate)) {
+                  setFeedback('URL thumbnail harus berupa tautan http://, https://, atau path gambar yang aman.');
+                  return;
+                }
+                setDraft((prev) => ({ ...prev, thumbnailDataUrl: candidate }));
                 setThumbUrlInput('');
               }}
               className="min-h-[42px] px-3.5 rounded-xl border border-slate-200 dark:border-slate-700 glass:border-white/75 bg-slate-50 dark:bg-slate-800/80 glass:bg-white/45 hover:bg-slate-100 dark:hover:bg-slate-700 glass:hover:bg-white/70 text-xs font-semibold text-slate-800 dark:text-slate-200 whitespace-nowrap"

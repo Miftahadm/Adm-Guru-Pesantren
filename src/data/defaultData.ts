@@ -162,7 +162,7 @@ export const SYSTEM_RELEASE_MANIFEST: Omit<VersionRecord, 'recordedOnDeviceAt'>[
     source: 'system_release',
     changes: [
       { type: 'Added', summary: 'Tombol Share APK (WA) pada Beranda untuk mengunduh file APK Android otomatis dan membagikannya via WhatsApp.' },
-      { type: 'Added', summary: 'Pengelolaan file/tautan APK Android resmi di Panel Admin (Password 2011) dengan penyimpanan biner IndexedDB.' },
+      { type: 'Added', summary: 'Pengelolaan file/tautan APK Android resmi di Panel Admin dengan penyimpanan biner IndexedDB.' },
       { type: 'Added', summary: 'Ekspor konfigurasi twa-manifest.json siap pakai untuk kompilasi APK resmi melalui PWABuilder / Bubblewrap.' },
     ],
   },
@@ -174,7 +174,7 @@ export const SYSTEM_RELEASE_MANIFEST: Omit<VersionRecord, 'recordedOnDeviceAt'>[
     changes: [
       { type: 'Added', summary: 'Switcher Dual Mode (Offline & Online) di Beranda dan Navigasi: mode Offline memakai database perangkat lokal secara penuh, mode Online menyinkronkan pembaruan dari GitHub otomatis.' },
       { type: 'Added', summary: 'Sinkronisasi otomatis dari GitHub meliputi pembaruan Service Worker/aplikasi, rilis APK terbaru, data inti (kelas, santri, jenis kegiatan non-kelas), dan pengumuman pusat pesantren.' },
-      { type: 'Added', summary: 'Pengaturan Repository GitHub & ekspor central-data.json di Panel Admin (Password 2011).' },
+      { type: 'Added', summary: 'Pengaturan Repository GitHub & ekspor central-data.json di Panel Admin.' },
     ],
   },
   {
