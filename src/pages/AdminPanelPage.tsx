@@ -596,22 +596,22 @@ export const AdminPanelPage: React.FC<AdminPanelPageProps> = ({
       <div className="max-w-md mx-auto py-8">
         <form
           onSubmit={handleLogin}
-          className="rounded-3xl bg-white border border-slate-200/90 p-6 sm:p-7 shadow-sm space-y-5"
+          className="rounded-3xl bg-white dark:bg-slate-900 glass:bg-white/62 glass:backdrop-blur-xl border border-slate-200/90 dark:border-slate-800 glass:border-white/75 p-6 sm:p-7 shadow-sm space-y-5"
         >
           <div className="flex items-center gap-3.5">
             <div className="w-12 h-12 rounded-2xl bg-emerald-900 text-amber-400 flex items-center justify-center shrink-0">
               <Lock className="w-6 h-6" />
             </div>
             <div>
-              <h1 className="text-lg font-bold text-slate-900">Panel Admin Aplikasi</h1>
-              <p className="text-xs text-slate-500 mt-0.5">
+              <h1 className="text-lg font-bold text-slate-900 dark:text-slate-100">Panel Admin Aplikasi</h1>
+              <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
                 Kelola Logo Aplikasi, Thumbnail Online &amp; Kop Surat Resmi
               </p>
             </div>
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-slate-600 mb-1.5">
+            <label className="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">
               Password Admin
             </label>
             <div className="relative">
@@ -624,19 +624,19 @@ export const AdminPanelPage: React.FC<AdminPanelPageProps> = ({
                   setAuthError('');
                 }}
                 placeholder="Masukkan password admin"
-                className="w-full min-h-[46px] rounded-xl border border-slate-200 pl-4 pr-12 text-sm font-mono tracking-widest focus:border-emerald-700 focus:outline-none"
+                className="w-full min-h-[46px] rounded-xl border border-slate-200 dark:border-slate-700 glass:border-white/75 pl-4 pr-12 text-sm font-mono tracking-widest focus:border-emerald-700 dark:focus:border-emerald-400 focus:outline-none"
                 autoFocus
               />
               <button
                 type="button"
                 onClick={() => setShowPassword((v) => !v)}
-                className="absolute right-2 top-1/2 -translate-y-1/2 w-9 h-9 rounded-lg flex items-center justify-center text-slate-400 hover:text-slate-700"
+                className="absolute right-2 top-1/2 -translate-y-1/2 w-9 h-9 rounded-lg flex items-center justify-center text-slate-400 dark:text-slate-500 hover:text-slate-700"
                 aria-label="Tampilkan password"
               >
                 {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
               </button>
             </div>
-            {authError && <p className="mt-2 text-xs font-medium text-rose-700">{authError}</p>}
+            {authError && <p className="mt-2 text-xs font-medium text-rose-700 dark:text-rose-300">{authError}</p>}
           </div>
 
           <button
@@ -659,8 +659,8 @@ export const AdminPanelPage: React.FC<AdminPanelPageProps> = ({
             <Shield className="w-5 h-5" />
           </div>
           <div>
-            <h1 className="text-xl sm:text-2xl font-bold text-slate-900">Panel Admin</h1>
-            <p className="text-xs sm:text-sm text-slate-500">
+            <h1 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-slate-100">Panel Admin</h1>
+            <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400">
               Mode Administrator aktif · Perubahan otomatis tercatat di Riwayat Versi (v{db.installedAppVersion})
             </p>
           </div>
@@ -669,7 +669,7 @@ export const AdminPanelPage: React.FC<AdminPanelPageProps> = ({
         <button
           type="button"
           onClick={() => setAuthenticated(false)}
-          className="min-h-[42px] px-4 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700 inline-flex items-center gap-1.5 self-start sm:self-auto"
+          className="min-h-[42px] px-4 rounded-xl border border-slate-200 dark:border-slate-700 glass:border-white/75 bg-white dark:bg-slate-900 glass:bg-white/62 glass:backdrop-blur-xl hover:bg-slate-50 dark:hover:bg-slate-800 glass:hover:bg-white/65 text-xs font-semibold text-slate-700 dark:text-slate-300 inline-flex items-center gap-1.5 self-start sm:self-auto"
         >
           <LogOut className="w-4 h-4" />
           Kunci Panel Admin
@@ -677,8 +677,8 @@ export const AdminPanelPage: React.FC<AdminPanelPageProps> = ({
       </div>
 
       {feedback && (
-        <div className="rounded-2xl bg-emerald-50 border border-emerald-300 px-4 py-3 text-xs sm:text-sm text-emerald-950 flex items-center gap-2.5">
-          <CheckCircle2 className="w-4 h-4 text-emerald-700 shrink-0" />
+        <div className="rounded-2xl bg-emerald-50 dark:bg-emerald-950/55 glass:bg-emerald-50/65 border border-emerald-300 dark:border-emerald-700/80 px-4 py-3 text-xs sm:text-sm text-emerald-950 dark:text-emerald-100 flex items-center gap-2.5">
+          <CheckCircle2 className="w-4 h-4 text-emerald-700 dark:text-emerald-400 shrink-0" />
           <span>{feedback}</span>
         </div>
       )}
@@ -728,7 +728,7 @@ export const AdminPanelPage: React.FC<AdminPanelPageProps> = ({
               <button
                 type="button"
                 onClick={onLoginAdminGoogle}
-                className="min-h-[38px] px-4 rounded-xl bg-white text-emerald-950 hover:bg-emerald-50 text-xs font-bold shrink-0 whitespace-nowrap"
+                className="min-h-[38px] px-4 rounded-xl bg-white dark:bg-slate-900 glass:bg-white/62 glass:backdrop-blur-xl text-emerald-950 dark:text-emerald-100 hover:bg-emerald-50 dark:hover:bg-emerald-950/60 glass:hover:bg-emerald-50/80 text-xs font-bold shrink-0 whitespace-nowrap"
               >
                 Masuk dengan Akun Admin Google
               </button>
@@ -763,7 +763,7 @@ export const AdminPanelPage: React.FC<AdminPanelPageProps> = ({
                   setCloudActionMsg({ ok: res.ok, text: res.message });
                 });
               }}
-              className="w-full min-h-[40px] px-4 rounded-xl bg-white text-emerald-950 hover:bg-emerald-50 disabled:opacity-50 disabled:cursor-not-allowed text-xs font-bold inline-flex items-center justify-center gap-2 transition-colors"
+              className="w-full min-h-[40px] px-4 rounded-xl bg-white dark:bg-slate-900 glass:bg-white/62 glass:backdrop-blur-xl text-emerald-950 dark:text-emerald-100 hover:bg-emerald-50 dark:hover:bg-emerald-950/60 glass:hover:bg-emerald-50/80 disabled:opacity-50 disabled:cursor-not-allowed text-xs font-bold inline-flex items-center justify-center gap-2 transition-colors"
             >
               {globalPublishStatus === 'publishing' ? (
                 <Loader2 className="w-4 h-4 animate-spin" />
@@ -866,21 +866,21 @@ export const AdminPanelPage: React.FC<AdminPanelPageProps> = ({
       {/* Visual Branding Grid: Logo + Online OG Thumbnail */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* 1. Edit Gambar Logo Aplikasi */}
-        <section className="rounded-2xl bg-white border border-slate-200/90 p-5 space-y-4">
+        <section className="rounded-2xl bg-white dark:bg-slate-900 glass:bg-white/62 glass:backdrop-blur-xl border border-slate-200/90 dark:border-slate-800 glass:border-white/75 p-5 space-y-4">
           <div className="flex items-center justify-between">
             <div>
-              <h2 className="text-base font-bold text-slate-900">Gambar Logo Aplikasi</h2>
-              <p className="text-xs text-slate-500 mt-0.5">
+              <h2 className="text-base font-bold text-slate-900 dark:text-slate-100">Gambar Logo Aplikasi</h2>
+              <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
                 Tampil di Header, Beranda, Favicon, dan Kop Surat PDF Resmi
               </p>
             </div>
-            <ImageIcon className="w-5 h-5 text-emerald-800 shrink-0" />
+            <ImageIcon className="w-5 h-5 text-emerald-800 dark:text-emerald-300 shrink-0" />
           </div>
 
-          <div className="flex items-center gap-4 p-4 rounded-2xl bg-slate-50 border border-slate-200/80">
+          <div className="flex items-center gap-4 p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/80 glass:bg-white/45 border border-slate-200/80 dark:border-slate-800 glass:border-white/70">
             <BrandLogo logoDataUrl={draft.logoDataUrl} size="xl" />
             <div className="space-y-2 flex-1 min-w-0">
-              <p className="text-xs font-semibold text-slate-700">
+              <p className="text-xs font-semibold text-slate-700 dark:text-slate-300">
                 {draft.logoDataUrl ? 'Menggunakan Logo Kustom Admin' : 'Menggunakan Logo Bawaan Trubus Iman'}
               </p>
               <div className="flex flex-wrap gap-2">
@@ -903,7 +903,7 @@ export const AdminPanelPage: React.FC<AdminPanelPageProps> = ({
                   <button
                     type="button"
                     onClick={() => setDraft((prev) => ({ ...prev, logoDataUrl: null }))}
-                    className="min-h-[38px] px-3 rounded-xl border border-slate-200 bg-white text-xs font-medium text-slate-600 hover:bg-slate-100 inline-flex items-center gap-1"
+                    className="min-h-[38px] px-3 rounded-xl border border-slate-200 dark:border-slate-700 glass:border-white/75 bg-white dark:bg-slate-900 glass:bg-white/62 glass:backdrop-blur-xl text-xs font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 glass:hover:bg-white/70 inline-flex items-center gap-1"
                   >
                     <RotateCcw className="w-3.5 h-3.5" />
                     Reset
@@ -919,7 +919,7 @@ export const AdminPanelPage: React.FC<AdminPanelPageProps> = ({
               value={logoUrlInput}
               onChange={(e) => setLogoUrlInput(e.target.value)}
               placeholder="Atau tempel URL gambar logo (https://...)"
-              className="flex-1 min-h-[42px] rounded-xl border border-slate-200 px-3 text-xs focus:border-emerald-700 focus:outline-none"
+              className="flex-1 min-h-[42px] rounded-xl border border-slate-200 dark:border-slate-700 glass:border-white/75 px-3 text-xs focus:border-emerald-700 dark:focus:border-emerald-400 focus:outline-none"
             />
             <button
               type="button"
@@ -928,7 +928,7 @@ export const AdminPanelPage: React.FC<AdminPanelPageProps> = ({
                 setDraft((prev) => ({ ...prev, logoDataUrl: logoUrlInput.trim() }));
                 setLogoUrlInput('');
               }}
-              className="min-h-[42px] px-3.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-xs font-semibold text-slate-800 whitespace-nowrap"
+              className="min-h-[42px] px-3.5 rounded-xl border border-slate-200 dark:border-slate-700 glass:border-white/75 bg-slate-50 dark:bg-slate-800/80 glass:bg-white/45 hover:bg-slate-100 dark:hover:bg-slate-700 glass:hover:bg-white/70 text-xs font-semibold text-slate-800 dark:text-slate-200 whitespace-nowrap"
             >
               Terapkan URL
             </button>
@@ -936,19 +936,19 @@ export const AdminPanelPage: React.FC<AdminPanelPageProps> = ({
         </section>
 
         {/* 2. Edit Thumbnail Gambar Online Aplikasi */}
-        <section className="rounded-2xl bg-white border border-slate-200/90 p-5 space-y-4">
+        <section className="rounded-2xl bg-white dark:bg-slate-900 glass:bg-white/62 glass:backdrop-blur-xl border border-slate-200/90 dark:border-slate-800 glass:border-white/75 p-5 space-y-4">
           <div className="flex items-center justify-between">
             <div>
-              <h2 className="text-base font-bold text-slate-900">Thumbnail Gambar Online (OG)</h2>
-              <p className="text-xs text-slate-500 mt-0.5">
+              <h2 className="text-base font-bold text-slate-900 dark:text-slate-100">Thumbnail Gambar Online (OG)</h2>
+              <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
                 Pratinjau tautan saat dibagikan via WhatsApp, Telegram, atau media sosial
               </p>
             </div>
-            <Globe className="w-5 h-5 text-emerald-800 shrink-0" />
+            <Globe className="w-5 h-5 text-emerald-800 dark:text-emerald-300 shrink-0" />
           </div>
 
           {/* Live Social Share Card Preview */}
-          <div className="rounded-2xl border border-slate-200 overflow-hidden bg-slate-50">
+          <div className="rounded-2xl border border-slate-200 dark:border-slate-700 glass:border-white/75 overflow-hidden bg-slate-50 dark:bg-slate-800/80 glass:bg-white/45">
             <div className="aspect-[1200/630] bg-emerald-900 relative overflow-hidden">
               <img
                 src={draft.thumbnailDataUrl || '/og-thumbnail.png'}
@@ -957,9 +957,9 @@ export const AdminPanelPage: React.FC<AdminPanelPageProps> = ({
                 className="w-full h-full object-cover"
               />
             </div>
-            <div className="p-3 bg-white border-t border-slate-200">
-              <p className="text-xs font-bold text-slate-900 truncate">{draft.appName}</p>
-              <p className="text-[11px] text-slate-500 truncate mt-0.5">
+            <div className="p-3 bg-white dark:bg-slate-900 glass:bg-white/68 border-t border-slate-200 dark:border-slate-700 glass:border-white/75">
+              <p className="text-xs font-bold text-slate-900 dark:text-slate-100 truncate">{draft.appName}</p>
+              <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate mt-0.5">
                 {draft.institutionName} · Aplikasi Administrasi Guru Offline-First
               </p>
             </div>
@@ -985,7 +985,7 @@ export const AdminPanelPage: React.FC<AdminPanelPageProps> = ({
               <button
                 type="button"
                 onClick={() => setDraft((prev) => ({ ...prev, thumbnailDataUrl: null }))}
-                className="min-h-[40px] px-3 rounded-xl border border-slate-200 bg-white text-xs font-medium text-slate-600 hover:bg-slate-100 inline-flex items-center gap-1"
+                className="min-h-[40px] px-3 rounded-xl border border-slate-200 dark:border-slate-700 glass:border-white/75 bg-white dark:bg-slate-900 glass:bg-white/62 glass:backdrop-blur-xl text-xs font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 glass:hover:bg-white/70 inline-flex items-center gap-1"
               >
                 <RotateCcw className="w-3.5 h-3.5" />
                 Reset Default
@@ -999,7 +999,7 @@ export const AdminPanelPage: React.FC<AdminPanelPageProps> = ({
               value={thumbUrlInput}
               onChange={(e) => setThumbUrlInput(e.target.value)}
               placeholder="Atau tempel URL thumbnail online (https://...)"
-              className="flex-1 min-h-[42px] rounded-xl border border-slate-200 px-3 text-xs focus:border-emerald-700 focus:outline-none"
+              className="flex-1 min-h-[42px] rounded-xl border border-slate-200 dark:border-slate-700 glass:border-white/75 px-3 text-xs focus:border-emerald-700 dark:focus:border-emerald-400 focus:outline-none"
             />
             <button
               type="button"
@@ -1008,7 +1008,7 @@ export const AdminPanelPage: React.FC<AdminPanelPageProps> = ({
                 setDraft((prev) => ({ ...prev, thumbnailDataUrl: thumbUrlInput.trim() }));
                 setThumbUrlInput('');
               }}
-              className="min-h-[42px] px-3.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-xs font-semibold text-slate-800 whitespace-nowrap"
+              className="min-h-[42px] px-3.5 rounded-xl border border-slate-200 dark:border-slate-700 glass:border-white/75 bg-slate-50 dark:bg-slate-800/80 glass:bg-white/45 hover:bg-slate-100 dark:hover:bg-slate-700 glass:hover:bg-white/70 text-xs font-semibold text-slate-800 dark:text-slate-200 whitespace-nowrap"
             >
               Terapkan URL
             </button>
@@ -1017,87 +1017,87 @@ export const AdminPanelPage: React.FC<AdminPanelPageProps> = ({
       </div>
 
       {/* 3. Kop Surat Resmi Pesantren Trubus Iman Settings */}
-      <section className="rounded-2xl bg-white border border-slate-200/90 p-5 sm:p-6 space-y-4">
+      <section className="rounded-2xl bg-white dark:bg-slate-900 glass:bg-white/62 glass:backdrop-blur-xl border border-slate-200/90 dark:border-slate-800 glass:border-white/75 p-5 sm:p-6 space-y-4">
         <div>
-          <h2 className="text-base font-bold text-slate-900">
+          <h2 className="text-base font-bold text-slate-900 dark:text-slate-100">
             Identitas Kop Surat &amp; Tanda Tangan Resmi
           </h2>
-          <p className="text-xs text-slate-500 mt-0.5">
+          <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
             Digunakan otomatis pada seluruh dokumen ekspor PDF dan Excel resmi Pesantren Trubus Iman
           </p>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <label className="block text-xs font-medium text-slate-600 mb-1">Nama Aplikasi</label>
+            <label className="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">Nama Aplikasi</label>
             <input
               type="text"
               value={draft.appName}
               onChange={(e) => setDraft((p) => ({ ...p, appName: e.target.value }))}
-              className="w-full min-h-[42px] rounded-xl border border-slate-200 px-3 text-sm"
+              className="w-full min-h-[42px] rounded-xl border border-slate-200 dark:border-slate-700 glass:border-white/75 px-3 text-sm"
             />
           </div>
           <div>
-            <label className="block text-xs font-medium text-slate-600 mb-1">Nama Yayasan (Kop Baris 1)</label>
+            <label className="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">Nama Yayasan (Kop Baris 1)</label>
             <input
               type="text"
               value={draft.foundationName}
               onChange={(e) => setDraft((p) => ({ ...p, foundationName: e.target.value }))}
-              className="w-full min-h-[42px] rounded-xl border border-slate-200 px-3 text-sm"
+              className="w-full min-h-[42px] rounded-xl border border-slate-200 dark:border-slate-700 glass:border-white/75 px-3 text-sm"
             />
           </div>
           <div>
-            <label className="block text-xs font-medium text-slate-600 mb-1">Nama Pesantren / Sekolah (Kop Baris 2)</label>
+            <label className="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">Nama Pesantren / Sekolah (Kop Baris 2)</label>
             <input
               type="text"
               value={draft.institutionName}
               onChange={(e) => setDraft((p) => ({ ...p, institutionName: e.target.value }))}
-              className="w-full min-h-[42px] rounded-xl border border-slate-200 px-3 text-sm"
+              className="w-full min-h-[42px] rounded-xl border border-slate-200 dark:border-slate-700 glass:border-white/75 px-3 text-sm"
             />
           </div>
           <div>
-            <label className="block text-xs font-medium text-slate-600 mb-1">Kota / Kabupaten (Tanggal Tanda Tangan)</label>
+            <label className="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">Kota / Kabupaten (Tanggal Tanda Tangan)</label>
             <input
               type="text"
               value={draft.city}
               onChange={(e) => setDraft((p) => ({ ...p, city: e.target.value }))}
-              className="w-full min-h-[42px] rounded-xl border border-slate-200 px-3 text-sm"
+              className="w-full min-h-[42px] rounded-xl border border-slate-200 dark:border-slate-700 glass:border-white/75 px-3 text-sm"
             />
           </div>
           <div className="sm:col-span-2">
-            <label className="block text-xs font-medium text-slate-600 mb-1">Alamat Lengkap</label>
+            <label className="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">Alamat Lengkap</label>
             <input
               type="text"
               value={draft.address}
               onChange={(e) => setDraft((p) => ({ ...p, address: e.target.value }))}
-              className="w-full min-h-[42px] rounded-xl border border-slate-200 px-3 text-sm"
+              className="w-full min-h-[42px] rounded-xl border border-slate-200 dark:border-slate-700 glass:border-white/75 px-3 text-sm"
             />
           </div>
           <div className="sm:col-span-2">
-            <label className="block text-xs font-medium text-slate-600 mb-1">Kontak / Website / Email</label>
+            <label className="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">Kontak / Website / Email</label>
             <input
               type="text"
               value={draft.contactInfo}
               onChange={(e) => setDraft((p) => ({ ...p, contactInfo: e.target.value }))}
-              className="w-full min-h-[42px] rounded-xl border border-slate-200 px-3 text-sm"
+              className="w-full min-h-[42px] rounded-xl border border-slate-200 dark:border-slate-700 glass:border-white/75 px-3 text-sm"
             />
           </div>
           <div>
-            <label className="block text-xs font-medium text-slate-600 mb-1">Nama Pimpinan / Kepala Sekolah</label>
+            <label className="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">Nama Pimpinan / Kepala Sekolah</label>
             <input
               type="text"
               value={draft.principalName}
               onChange={(e) => setDraft((p) => ({ ...p, principalName: e.target.value }))}
-              className="w-full min-h-[42px] rounded-xl border border-slate-200 px-3 text-sm"
+              className="w-full min-h-[42px] rounded-xl border border-slate-200 dark:border-slate-700 glass:border-white/75 px-3 text-sm"
             />
           </div>
           <div>
-            <label className="block text-xs font-medium text-slate-600 mb-1">NIY / NIP Pimpinan</label>
+            <label className="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">NIY / NIP Pimpinan</label>
             <input
               type="text"
               value={draft.principalNip}
               onChange={(e) => setDraft((p) => ({ ...p, principalNip: e.target.value }))}
-              className="w-full min-h-[42px] rounded-xl border border-slate-200 px-3 text-sm font-mono"
+              className="w-full min-h-[42px] rounded-xl border border-slate-200 dark:border-slate-700 glass:border-white/75 px-3 text-sm font-mono"
             />
           </div>
         </div>
@@ -1115,27 +1115,27 @@ export const AdminPanelPage: React.FC<AdminPanelPageProps> = ({
       </section>
 
       {/* 3B. File APK Android Management for Dashboard Share (WA) */}
-      <section className="rounded-2xl bg-white border border-slate-200/90 p-5 sm:p-6 space-y-4">
+      <section className="rounded-2xl bg-white dark:bg-slate-900 glass:bg-white/62 glass:backdrop-blur-xl border border-slate-200/90 dark:border-slate-800 glass:border-white/75 p-5 sm:p-6 space-y-4">
         <div className="flex items-start justify-between gap-3">
           <div className="flex items-start gap-3">
-            <div className="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-800 flex items-center justify-center shrink-0">
+            <div className="w-10 h-10 rounded-xl bg-emerald-50 dark:bg-emerald-950/55 glass:bg-emerald-50/65 text-emerald-800 dark:text-emerald-300 flex items-center justify-center shrink-0">
               <Smartphone className="w-5 h-5" />
             </div>
             <div>
-              <h2 className="text-base font-bold text-slate-900">
+              <h2 className="text-base font-bold text-slate-900 dark:text-slate-100">
                 Paket File APK Android (Tombol Share WA di Beranda)
               </h2>
-              <p className="text-xs text-slate-500 mt-0.5">
+              <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
                 Unggah file .apk resmi atau masukkan tautan unduhan langsung agar tombol Share APK (WA) di Beranda otomatis mengunduh file APK.
               </p>
             </div>
           </div>
         </div>
 
-        <div className="rounded-2xl bg-slate-50 border border-slate-200 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="rounded-2xl bg-slate-50 dark:bg-slate-800/80 glass:bg-white/45 border border-slate-200 dark:border-slate-700 glass:border-white/75 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="min-w-0">
-            <p className="text-xs font-semibold text-slate-500">Status Paket APK Saat Ini</p>
-            <p className="text-sm font-bold text-slate-900 truncate mt-0.5">
+            <p className="text-xs font-semibold text-slate-500 dark:text-slate-400">Status Paket APK Saat Ini</p>
+            <p className="text-sm font-bold text-slate-900 dark:text-slate-100 truncate mt-0.5">
               {hasLocalApkBlob
                 ? `${draft.apkFileName} (Tersimpan Lokal)`
                 : draft.apkDownloadUrl
@@ -1143,7 +1143,7 @@ export const AdminPanelPage: React.FC<AdminPanelPageProps> = ({
                   : 'Belum ada file .apk yang diunggah'}
             </p>
             {draft.apkFileSize && hasLocalApkBlob && (
-              <p className="text-xs text-slate-500 mt-0.5 tabular-nums">
+              <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 tabular-nums">
                 Ukuran: {(draft.apkFileSize / (1024 * 1024)).toFixed(2)} MB
               </p>
             )}
@@ -1174,7 +1174,7 @@ export const AdminPanelPage: React.FC<AdminPanelPageProps> = ({
                   typeof window !== 'undefined' ? window.location.origin : 'https://trubusiman.ponpes.id'
                 )
               }
-              className="min-h-[40px] px-3.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-100 text-xs font-semibold text-slate-700 inline-flex items-center gap-1.5"
+              className="min-h-[40px] px-3.5 rounded-xl border border-slate-200 dark:border-slate-700 glass:border-white/75 bg-white dark:bg-slate-900 glass:bg-white/62 glass:backdrop-blur-xl hover:bg-slate-100 dark:hover:bg-slate-700 glass:hover:bg-white/70 text-xs font-semibold text-slate-700 dark:text-slate-300 inline-flex items-center gap-1.5"
             >
               <FileCode2 className="w-3.5 h-3.5" />
               twa-manifest.json
@@ -1183,7 +1183,7 @@ export const AdminPanelPage: React.FC<AdminPanelPageProps> = ({
               <button
                 type="button"
                 onClick={handleDeleteApk}
-                className="min-h-[40px] px-3 rounded-xl border border-rose-200 bg-white hover:bg-rose-50 text-xs font-semibold text-rose-700 inline-flex items-center gap-1"
+                className="min-h-[40px] px-3 rounded-xl border border-rose-200 dark:border-rose-800/70 glass:border-rose-200/80 bg-white dark:bg-slate-900 glass:bg-white/62 glass:backdrop-blur-xl hover:bg-rose-50 dark:hover:bg-rose-950/60 glass:hover:bg-rose-50/80 text-xs font-semibold text-rose-700 dark:text-rose-300 inline-flex items-center gap-1"
               >
                 <Trash2 className="w-3.5 h-3.5" />
                 Hapus
@@ -1194,7 +1194,7 @@ export const AdminPanelPage: React.FC<AdminPanelPageProps> = ({
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label className="block text-xs font-medium text-slate-600 mb-1">
+            <label className="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">
               Nama File Unduhan (.apk)
             </label>
             <input
@@ -1202,11 +1202,11 @@ export const AdminPanelPage: React.FC<AdminPanelPageProps> = ({
               value={draft.apkFileName || ''}
               onChange={(e) => setDraft((p) => ({ ...p, apkFileName: e.target.value }))}
               placeholder="Adm_Guru_Pesantren_Trubus_Iman.apk"
-              className="w-full min-h-[42px] rounded-xl border border-slate-200 px-3 text-xs font-mono"
+              className="w-full min-h-[42px] rounded-xl border border-slate-200 dark:border-slate-700 glass:border-white/75 px-3 text-xs font-mono"
             />
           </div>
           <div>
-            <label className="block text-xs font-medium text-slate-600 mb-1">
+            <label className="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">
               Tautan Unduh Langsung APK Online (opsional)
             </label>
             <input
@@ -1216,7 +1216,7 @@ export const AdminPanelPage: React.FC<AdminPanelPageProps> = ({
                 setDraft((p) => ({ ...p, apkDownloadUrl: e.target.value.trim() || null }))
               }
               placeholder="https://.../Adm_Guru_Pesantren_Trubus_Iman.apk"
-              className="w-full min-h-[42px] rounded-xl border border-slate-200 px-3 text-xs"
+              className="w-full min-h-[42px] rounded-xl border border-slate-200 dark:border-slate-700 glass:border-white/75 px-3 text-xs"
             />
           </div>
         </div>
@@ -1234,17 +1234,17 @@ export const AdminPanelPage: React.FC<AdminPanelPageProps> = ({
       </section>
 
       {/* 3C. Dual Mode GitHub Online Sync & Central Announcements Publisher */}
-      <section className="rounded-2xl bg-white border border-slate-200/90 p-5 sm:p-6 space-y-5">
+      <section className="rounded-2xl bg-white dark:bg-slate-900 glass:bg-white/62 glass:backdrop-blur-xl border border-slate-200/90 dark:border-slate-800 glass:border-white/75 p-5 sm:p-6 space-y-5">
         <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
           <div className="flex items-start gap-3">
-            <div className="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-800 flex items-center justify-center shrink-0">
+            <div className="w-10 h-10 rounded-xl bg-emerald-50 dark:bg-emerald-950/55 glass:bg-emerald-50/65 text-emerald-800 dark:text-emerald-300 flex items-center justify-center shrink-0">
               <Cloud className="w-5 h-5" />
             </div>
             <div>
-              <h2 className="text-base font-bold text-slate-900">
+              <h2 className="text-base font-bold text-slate-900 dark:text-slate-100">
                 Sinkronisasi GitHub &amp; Data Pusat (Mode Online)
               </h2>
-              <p className="text-xs text-slate-500 mt-0.5">
+              <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
                 Saat guru menekan tombol <strong>Online</strong>, aplikasi otomatis menarik pembaruan aplikasi, data santri inti, dan pengumuman pusat dari repository GitHub ini.
               </p>
             </div>
@@ -1253,7 +1253,7 @@ export const AdminPanelPage: React.FC<AdminPanelPageProps> = ({
           <button
             type="button"
             onClick={() => downloadCentralSyncJson(db)}
-            className="min-h-[40px] px-4 rounded-xl border border-emerald-200 bg-emerald-50 hover:bg-emerald-100 text-emerald-900 text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
+            className="min-h-[40px] px-4 rounded-xl border border-emerald-200 dark:border-emerald-800/70 glass:border-emerald-200/80 bg-emerald-50 dark:bg-emerald-950/55 glass:bg-emerald-50/65 hover:bg-emerald-100 dark:hover:bg-emerald-900/70 glass:hover:bg-emerald-100/85 text-emerald-900 dark:text-emerald-200 text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
           >
             <Download className="w-4 h-4" />
             Unduh central-data.json untuk GitHub
@@ -1262,7 +1262,7 @@ export const AdminPanelPage: React.FC<AdminPanelPageProps> = ({
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
           <div>
-            <label className="block text-xs font-medium text-slate-600 mb-1">
+            <label className="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">
               GitHub Owner / Organisasi
             </label>
             <input
@@ -1270,11 +1270,11 @@ export const AdminPanelPage: React.FC<AdminPanelPageProps> = ({
               value={syncDraft.repoOwner}
               onChange={(e) => setSyncDraft((p) => ({ ...p, repoOwner: e.target.value }))}
               placeholder="pesantren-trubus-iman"
-              className="w-full min-h-[42px] rounded-xl border border-slate-200 px-3 text-xs font-mono"
+              className="w-full min-h-[42px] rounded-xl border border-slate-200 dark:border-slate-700 glass:border-white/75 px-3 text-xs font-mono"
             />
           </div>
           <div>
-            <label className="block text-xs font-medium text-slate-600 mb-1">
+            <label className="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">
               Nama Repository
             </label>
             <input
@@ -1282,21 +1282,21 @@ export const AdminPanelPage: React.FC<AdminPanelPageProps> = ({
               value={syncDraft.repoName}
               onChange={(e) => setSyncDraft((p) => ({ ...p, repoName: e.target.value }))}
               placeholder="adm-guru-trubus-iman"
-              className="w-full min-h-[42px] rounded-xl border border-slate-200 px-3 text-xs font-mono"
+              className="w-full min-h-[42px] rounded-xl border border-slate-200 dark:border-slate-700 glass:border-white/75 px-3 text-xs font-mono"
             />
           </div>
           <div>
-            <label className="block text-xs font-medium text-slate-600 mb-1">Branch</label>
+            <label className="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">Branch</label>
             <input
               type="text"
               value={syncDraft.branch}
               onChange={(e) => setSyncDraft((p) => ({ ...p, branch: e.target.value }))}
               placeholder="main"
-              className="w-full min-h-[42px] rounded-xl border border-slate-200 px-3 text-xs font-mono"
+              className="w-full min-h-[42px] rounded-xl border border-slate-200 dark:border-slate-700 glass:border-white/75 px-3 text-xs font-mono"
             />
           </div>
           <div>
-            <label className="block text-xs font-medium text-slate-600 mb-1">
+            <label className="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">
               Path Manifest JSON
             </label>
             <input
@@ -1304,13 +1304,13 @@ export const AdminPanelPage: React.FC<AdminPanelPageProps> = ({
               value={syncDraft.manifestPath}
               onChange={(e) => setSyncDraft((p) => ({ ...p, manifestPath: e.target.value }))}
               placeholder="public/sync/central-data.json"
-              className="w-full min-h-[42px] rounded-xl border border-slate-200 px-3 text-xs font-mono"
+              className="w-full min-h-[42px] rounded-xl border border-slate-200 dark:border-slate-700 glass:border-white/75 px-3 text-xs font-mono"
             />
           </div>
         </div>
 
         <div>
-          <label className="block text-xs font-medium text-slate-600 mb-1">
+          <label className="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">
             Atau URL JSON Sinkronisasi Langsung HTTPS (opsional, menimpa konfigurasi repo di atas)
           </label>
           <input
@@ -1320,9 +1320,9 @@ export const AdminPanelPage: React.FC<AdminPanelPageProps> = ({
               setSyncDraft((p) => ({ ...p, customSyncUrl: e.target.value || null }))
             }
             placeholder="https://raw.githubusercontent.com/owner/repo/main/public/sync/central-data.json"
-            className="w-full min-h-[42px] rounded-xl border border-slate-200 px-3 text-xs font-mono"
+            className="w-full min-h-[42px] rounded-xl border border-slate-200 dark:border-slate-700 glass:border-white/75 px-3 text-xs font-mono"
           />
-          <p className="mt-1 text-[11px] text-slate-400">
+          <p className="mt-1 text-[11px] text-slate-400 dark:text-slate-500">
             Sumber aktif: {resolveSyncEndpoint(syncDraft).sourceLabel}
           </p>
         </div>
@@ -1340,7 +1340,7 @@ export const AdminPanelPage: React.FC<AdminPanelPageProps> = ({
             type="button"
             onClick={onSyncNow}
             disabled={isSyncing}
-            className="min-h-[42px] px-4 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-800 text-xs font-semibold inline-flex items-center gap-1.5"
+            className="min-h-[42px] px-4 rounded-xl border border-slate-200 dark:border-slate-700 glass:border-white/75 bg-white dark:bg-slate-900 glass:bg-white/62 glass:backdrop-blur-xl hover:bg-slate-50 dark:hover:bg-slate-800 glass:hover:bg-white/65 text-slate-800 dark:text-slate-200 text-xs font-semibold inline-flex items-center gap-1.5"
           >
             <RefreshCw className={`w-3.5 h-3.5 ${isSyncing ? 'animate-spin' : ''}`} />
             {isSyncing ? 'Menyinkronkan...' : 'Uji Sinkronisasi Sekarang'}
@@ -1348,10 +1348,10 @@ export const AdminPanelPage: React.FC<AdminPanelPageProps> = ({
         </div>
 
         {/* Central Announcements Manager */}
-        <div className="pt-4 border-t border-slate-100 space-y-3">
+        <div className="pt-4 border-t border-slate-100 dark:border-slate-800 glass:border-white/60 space-y-3">
           <div className="flex items-center gap-2">
-            <Megaphone className="w-4 h-4 text-amber-700" />
-            <h3 className="text-sm font-bold text-slate-900">
+            <Megaphone className="w-4 h-4 text-amber-700 dark:text-amber-400" />
+            <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100">
               Kelola Pengumuman / Info Pusat ({db.announcements.length})
             </h3>
           </div>
@@ -1360,7 +1360,7 @@ export const AdminPanelPage: React.FC<AdminPanelPageProps> = ({
             <select
               value={annPriority}
               onChange={(e) => setAnnPriority(e.target.value as 'penting' | 'info')}
-              className="sm:col-span-3 min-h-[40px] rounded-xl border border-slate-200 px-3 text-xs bg-white"
+              className="sm:col-span-3 min-h-[40px] rounded-xl border border-slate-200 dark:border-slate-700 glass:border-white/75 px-3 text-xs bg-white dark:bg-slate-900 glass:bg-white/62 glass:backdrop-blur-xl"
             >
               <option value="info">Info Pusat</option>
               <option value="penting">Penting</option>
@@ -1371,7 +1371,7 @@ export const AdminPanelPage: React.FC<AdminPanelPageProps> = ({
               value={annTitle}
               onChange={(e) => setAnnTitle(e.target.value)}
               placeholder="Judul pengumuman pusat..."
-              className="sm:col-span-9 min-h-[40px] rounded-xl border border-slate-200 px-3 text-xs"
+              className="sm:col-span-9 min-h-[40px] rounded-xl border border-slate-200 dark:border-slate-700 glass:border-white/75 px-3 text-xs"
             />
             <textarea
               rows={2}
@@ -1379,7 +1379,7 @@ export const AdminPanelPage: React.FC<AdminPanelPageProps> = ({
               value={annBody}
               onChange={(e) => setAnnBody(e.target.value)}
               placeholder="Isi pengumuman atau informasi penting dari Pesantren Trubus Iman..."
-              className="sm:col-span-10 rounded-xl border border-slate-200 p-2.5 text-xs"
+              className="sm:col-span-10 rounded-xl border border-slate-200 dark:border-slate-700 glass:border-white/75 p-2.5 text-xs"
             />
             <button
               type="submit"
@@ -1390,19 +1390,19 @@ export const AdminPanelPage: React.FC<AdminPanelPageProps> = ({
           </form>
 
           {db.announcements.length > 0 && (
-            <div className="rounded-xl border border-slate-200 divide-y divide-slate-100">
+            <div className="rounded-xl border border-slate-200 dark:border-slate-700 glass:border-white/75 divide-y divide-slate-100 dark:divide-slate-800 glass:divide-white/55">
               {db.announcements.map((a) => (
                 <div key={a.id} className="px-3.5 py-2.5 flex items-start justify-between gap-3">
                   <div className="min-w-0">
-                    <p className="text-xs font-bold text-slate-900">
+                    <p className="text-xs font-bold text-slate-900 dark:text-slate-100">
                       [{a.priority === 'penting' ? 'Penting' : 'Info'}] {a.title}
                     </p>
-                    <p className="text-[11px] text-slate-500 mt-0.5 line-clamp-2">{a.body}</p>
+                    <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 line-clamp-2">{a.body}</p>
                   </div>
                   <button
                     type="button"
                     onClick={() => handleDeleteAnnouncement(a.id)}
-                    className="w-8 h-8 rounded-lg hover:bg-rose-50 hover:text-rose-700 text-slate-400 flex items-center justify-center shrink-0"
+                    className="w-8 h-8 rounded-lg hover:bg-rose-50 dark:hover:bg-rose-950/60 glass:hover:bg-rose-50/80 hover:text-rose-700 dark:hover:text-rose-300 text-slate-400 dark:text-slate-500 flex items-center justify-center shrink-0"
                     aria-label="Hapus pengumuman"
                   >
                     <Trash2 className="w-3.5 h-3.5" />
@@ -1415,17 +1415,17 @@ export const AdminPanelPage: React.FC<AdminPanelPageProps> = ({
       </section>
 
       {/* 3D. Database Mata Pelajaran (Khusus Admin: Edit & Hapus) */}
-      <section className="rounded-2xl bg-white border border-slate-200/90 p-5 sm:p-6 space-y-4">
+      <section className="rounded-2xl bg-white dark:bg-slate-900 glass:bg-white/62 glass:backdrop-blur-xl border border-slate-200/90 dark:border-slate-800 glass:border-white/75 p-5 sm:p-6 space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="flex items-start gap-3">
-            <div className="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-800 flex items-center justify-center shrink-0">
+            <div className="w-10 h-10 rounded-xl bg-emerald-50 dark:bg-emerald-950/55 glass:bg-emerald-50/65 text-emerald-800 dark:text-emerald-300 flex items-center justify-center shrink-0">
               <BookOpen className="w-5 h-5" />
             </div>
             <div>
-              <h2 className="text-base font-bold text-slate-900">
+              <h2 className="text-base font-bold text-slate-900 dark:text-slate-100">
                 Database Mata Pelajaran ({adminSubjectList.length} Mapel)
               </h2>
-              <p className="text-xs text-slate-500 mt-0.5">
+              <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
                 Mapel baru dari fitur Absensi &amp; Nilai otomatis masuk ke sini. Hanya Admin yang dapat mengedit nama atau menghapus mapel.
               </p>
             </div>
@@ -1434,13 +1434,13 @@ export const AdminPanelPage: React.FC<AdminPanelPageProps> = ({
 
         <div className="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
           <div className="relative sm:col-span-5">
-            <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <Search className="w-4 h-4 text-slate-400 dark:text-slate-500 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
             <input
               type="text"
               value={subjectSearch}
               onChange={(e) => setSubjectSearch(e.target.value)}
               placeholder="Cari mapel di database..."
-              className="w-full min-h-[40px] rounded-xl border border-slate-200 pl-9 pr-3 text-xs focus:border-emerald-700 focus:outline-none"
+              className="w-full min-h-[40px] rounded-xl border border-slate-200 dark:border-slate-700 glass:border-white/75 pl-9 pr-3 text-xs focus:border-emerald-700 dark:focus:border-emerald-400 focus:outline-none"
             />
           </div>
 
@@ -1450,7 +1450,7 @@ export const AdminPanelPage: React.FC<AdminPanelPageProps> = ({
               value={newSubjectInput}
               onChange={(e) => setNewSubjectInput(e.target.value)}
               placeholder="Tambah mata pelajaran baru..."
-              className="flex-1 min-h-[40px] rounded-xl border border-slate-200 px-3 text-xs focus:border-emerald-700 focus:outline-none"
+              className="flex-1 min-h-[40px] rounded-xl border border-slate-200 dark:border-slate-700 glass:border-white/75 px-3 text-xs focus:border-emerald-700 dark:focus:border-emerald-400 focus:outline-none"
             />
             <button
               type="submit"
@@ -1464,18 +1464,18 @@ export const AdminPanelPage: React.FC<AdminPanelPageProps> = ({
         </div>
 
         {filteredAdminSubjects.length === 0 ? (
-          <p className="text-xs text-slate-500 py-4 text-center">
+          <p className="text-xs text-slate-500 dark:text-slate-400 py-4 text-center">
             Tidak ada mata pelajaran yang sesuai dengan pencarian.
           </p>
         ) : (
-          <div className="rounded-xl border border-slate-200 divide-y divide-slate-100 max-h-80 overflow-y-auto">
+          <div className="rounded-xl border border-slate-200 dark:border-slate-700 glass:border-white/75 divide-y divide-slate-100 dark:divide-slate-800 glass:divide-white/55 max-h-80 overflow-y-auto">
             {filteredAdminSubjects.map((subj, idx) => {
               const isEditing = editingSubjectOld === subj;
               const isConfirmDelete = confirmDeleteSubject === subj;
               return (
                 <div
                   key={subj}
-                  className="px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 hover:bg-slate-50/70"
+                  className="px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 hover:bg-slate-50/70 dark:hover:bg-slate-800/70 glass:hover:bg-white/60"
                 >
                   {isEditing ? (
                     <div className="flex-1 flex items-center gap-2 min-w-[200px]">
@@ -1493,7 +1493,7 @@ export const AdminPanelPage: React.FC<AdminPanelPageProps> = ({
                           }
                         }}
                         autoFocus
-                        className="flex-1 min-h-[36px] rounded-lg border border-emerald-600 px-2.5 text-xs font-medium text-slate-900 focus:outline-none"
+                        className="flex-1 min-h-[36px] rounded-lg border border-emerald-600 px-2.5 text-xs font-medium text-slate-900 dark:text-slate-100 focus:outline-none"
                       />
                       <button
                         type="button"
@@ -1509,7 +1509,7 @@ export const AdminPanelPage: React.FC<AdminPanelPageProps> = ({
                           setEditingSubjectOld(null);
                           setEditingSubjectNew('');
                         }}
-                        className="w-8 h-8 rounded-lg border border-slate-200 text-slate-500 hover:bg-slate-100 flex items-center justify-center"
+                        className="w-8 h-8 rounded-lg border border-slate-200 dark:border-slate-700 glass:border-white/75 text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-700 glass:hover:bg-white/70 flex items-center justify-center"
                         aria-label="Batal edit"
                       >
                         <X className="w-3.5 h-3.5" />
@@ -1518,10 +1518,10 @@ export const AdminPanelPage: React.FC<AdminPanelPageProps> = ({
                   ) : (
                     <>
                       <div className="flex items-center gap-2.5 min-w-0">
-                        <span className="font-mono text-[11px] text-slate-400 w-5 text-right tabular-nums">
+                        <span className="font-mono text-[11px] text-slate-400 dark:text-slate-500 w-5 text-right tabular-nums">
                           {idx + 1}
                         </span>
-                        <span className="text-xs sm:text-sm font-semibold text-slate-900 truncate">
+                        <span className="text-xs sm:text-sm font-semibold text-slate-900 dark:text-slate-100 truncate">
                           {subj}
                         </span>
                       </div>
@@ -1539,7 +1539,7 @@ export const AdminPanelPage: React.FC<AdminPanelPageProps> = ({
                             <button
                               type="button"
                               onClick={() => setConfirmDeleteSubject(null)}
-                              className="min-h-[32px] px-2.5 rounded-lg border border-slate-200 bg-white text-xs font-medium text-slate-700"
+                              className="min-h-[32px] px-2.5 rounded-lg border border-slate-200 dark:border-slate-700 glass:border-white/75 bg-white dark:bg-slate-900 glass:bg-white/68 text-xs font-medium text-slate-700 dark:text-slate-300"
                             >
                               Batal
                             </button>
@@ -1553,7 +1553,7 @@ export const AdminPanelPage: React.FC<AdminPanelPageProps> = ({
                                 setEditingSubjectNew(subj);
                                 setConfirmDeleteSubject(null);
                               }}
-                              className="w-8 h-8 rounded-lg hover:bg-emerald-50 hover:text-emerald-800 text-slate-500 flex items-center justify-center"
+                              className="w-8 h-8 rounded-lg hover:bg-emerald-50 dark:hover:bg-emerald-950/60 glass:hover:bg-emerald-50/80 hover:text-emerald-800 text-slate-500 dark:text-slate-400 flex items-center justify-center"
                               title={`Edit mapel ${subj}`}
                               aria-label={`Edit mapel ${subj}`}
                             >
@@ -1565,7 +1565,7 @@ export const AdminPanelPage: React.FC<AdminPanelPageProps> = ({
                                 setConfirmDeleteSubject(subj);
                                 setEditingSubjectOld(null);
                               }}
-                              className="w-8 h-8 rounded-lg hover:bg-rose-50 hover:text-rose-700 text-slate-400 flex items-center justify-center"
+                              className="w-8 h-8 rounded-lg hover:bg-rose-50 dark:hover:bg-rose-950/60 glass:hover:bg-rose-50/80 hover:text-rose-700 dark:hover:text-rose-300 text-slate-400 dark:text-slate-500 flex items-center justify-center"
                               title={`Hapus mapel ${subj}`}
                               aria-label={`Hapus mapel ${subj}`}
                             >
@@ -1586,15 +1586,15 @@ export const AdminPanelPage: React.FC<AdminPanelPageProps> = ({
       {/* 4. Catat Rilis Versi Baru (Auto-SemVer) */}
       <form
         onSubmit={handlePublishCustomRelease}
-        className="rounded-2xl bg-white border border-slate-200/90 p-5 sm:p-6 space-y-4"
+        className="rounded-2xl bg-white dark:bg-slate-900 glass:bg-white/62 glass:backdrop-blur-xl border border-slate-200/90 dark:border-slate-800 glass:border-white/75 p-5 sm:p-6 space-y-4"
       >
         <div className="flex items-center gap-2.5">
-          <Sparkles className="w-5 h-5 text-amber-700" />
+          <Sparkles className="w-5 h-5 text-amber-700 dark:text-amber-400" />
           <div>
-            <h2 className="text-base font-bold text-slate-900">
+            <h2 className="text-base font-bold text-slate-900 dark:text-slate-100">
               Catat Pembaruan Versi Aplikasi (Otomasi SemVer)
             </h2>
-            <p className="text-xs text-slate-500">
+            <p className="text-xs text-slate-500 dark:text-slate-400">
               Versi saat ini: <span className="font-mono font-semibold">v{db.installedAppVersion}</span> · Sistem otomatis menaikkan nomor versi dan mencatat tanggal rilis
             </p>
           </div>
@@ -1602,11 +1602,11 @@ export const AdminPanelPage: React.FC<AdminPanelPageProps> = ({
 
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <div>
-            <label className="block text-xs font-medium text-slate-600 mb-1">Tingkat Versi</label>
+            <label className="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">Tingkat Versi</label>
             <select
               value={bumpType}
               onChange={(e) => setBumpType(e.target.value as 'patch' | 'minor' | 'major')}
-              className="w-full min-h-[42px] rounded-xl border border-slate-200 px-3 text-xs bg-white"
+              className="w-full min-h-[42px] rounded-xl border border-slate-200 dark:border-slate-700 glass:border-white/75 px-3 text-xs bg-white dark:bg-slate-900 glass:bg-white/62 glass:backdrop-blur-xl"
             >
               <option value="patch">Patch (Perbaikan / Update Kecil)</option>
               <option value="minor">Minor (Penambahan Fitur Baru)</option>
@@ -1614,13 +1614,13 @@ export const AdminPanelPage: React.FC<AdminPanelPageProps> = ({
             </select>
           </div>
           <div className="sm:col-span-2">
-            <label className="block text-xs font-medium text-slate-600 mb-1">Judul Pembaruan</label>
+            <label className="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">Judul Pembaruan</label>
             <input
               type="text"
               value={releaseTitle}
               onChange={(e) => setReleaseTitle(e.target.value)}
               placeholder="Contoh: Pembaruan Kurikulum Semester Genap & Format Kop Baru"
-              className="w-full min-h-[42px] rounded-xl border border-slate-200 px-3 text-sm"
+              className="w-full min-h-[42px] rounded-xl border border-slate-200 dark:border-slate-700 glass:border-white/75 px-3 text-sm"
             />
           </div>
         </div>
@@ -1629,7 +1629,7 @@ export const AdminPanelPage: React.FC<AdminPanelPageProps> = ({
           <select
             value={changeType}
             onChange={(e) => setChangeType(e.target.value as VersionChangeType)}
-            className="min-h-[42px] rounded-xl border border-slate-200 px-3 text-xs bg-white sm:w-36"
+            className="min-h-[42px] rounded-xl border border-slate-200 dark:border-slate-700 glass:border-white/75 px-3 text-xs bg-white dark:bg-slate-900 glass:bg-white/62 glass:backdrop-blur-xl sm:w-36"
           >
             <option value="Added">Penambahan</option>
             <option value="Updated">Pembaruan</option>
@@ -1641,12 +1641,12 @@ export const AdminPanelPage: React.FC<AdminPanelPageProps> = ({
             value={changeText}
             onChange={(e) => setChangeText(e.target.value)}
             placeholder="Tulis detail perubahan lalu klik + Tambah Poin"
-            className="flex-1 min-h-[42px] rounded-xl border border-slate-200 px-3 text-sm"
+            className="flex-1 min-h-[42px] rounded-xl border border-slate-200 dark:border-slate-700 glass:border-white/75 px-3 text-sm"
           />
           <button
             type="button"
             onClick={handleAddPendingChange}
-            className="min-h-[42px] px-4 rounded-xl border border-slate-300 bg-slate-50 hover:bg-slate-100 text-xs font-semibold text-slate-800 inline-flex items-center justify-center gap-1 whitespace-nowrap"
+            className="min-h-[42px] px-4 rounded-xl border border-slate-300 dark:border-slate-600 glass:border-white/80 bg-slate-50 dark:bg-slate-800/80 glass:bg-white/45 hover:bg-slate-100 dark:hover:bg-slate-700 glass:hover:bg-white/70 text-xs font-semibold text-slate-800 dark:text-slate-200 inline-flex items-center justify-center gap-1 whitespace-nowrap"
           >
             <Plus className="w-4 h-4" />
             Tambah Poin
@@ -1654,16 +1654,16 @@ export const AdminPanelPage: React.FC<AdminPanelPageProps> = ({
         </div>
 
         {pendingChanges.length > 0 && (
-          <ul className="rounded-xl bg-slate-50 border border-slate-200 p-3 space-y-1.5 text-xs text-slate-700">
+          <ul className="rounded-xl bg-slate-50 dark:bg-slate-800/80 glass:bg-white/45 border border-slate-200 dark:border-slate-700 glass:border-white/75 p-3 space-y-1.5 text-xs text-slate-700 dark:text-slate-300">
             {pendingChanges.map((item, i) => (
               <li key={i} className="flex items-center justify-between gap-2">
                 <span>
-                  <strong className="text-emerald-900">[{item.type}]</strong> {item.summary}
+                  <strong className="text-emerald-900 dark:text-emerald-200">[{item.type}]</strong> {item.summary}
                 </span>
                 <button
                   type="button"
                   onClick={() => setPendingChanges((p) => p.filter((_, idx) => idx !== i))}
-                  className="text-rose-600 hover:underline shrink-0"
+                  className="text-rose-600 dark:text-rose-400 hover:underline shrink-0"
                 >
                   Hapus
                 </button>

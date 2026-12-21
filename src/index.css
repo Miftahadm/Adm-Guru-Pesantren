@@ -1,4 +1,6 @@
 @import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+@custom-variant glass (&:where(.glass, .glass *));
 
 @theme {
   --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
@@ -9,12 +11,55 @@
   html {
     font-family: var(--font-sans);
     -webkit-tap-highlight-color: transparent;
+    color-scheme: light;
+  }
+
+  html.dark {
+    color-scheme: dark;
   }
 
   body {
     background-color: #F6F8F7;
     color: #0F172A;
     overflow-x: hidden;
+    transition: background-color 180ms cubic-bezier(0.16, 1, 0.3, 1),
+      color 180ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  html.dark body {
+    background-color: #0B1120;
+    color: #F1F5F9;
+  }
+
+  html.glass body {
+    background-color: #E6F4F1;
+    color: #0F172A;
+    position: relative;
+  }
+
+  /* Organic calm ambient backdrop for Glassmorphism mode */
+  html.glass body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background:
+      radial-gradient(62% 52% at 10% 8%, rgba(16, 185, 129, 0.30) 0%, transparent 65%),
+      radial-gradient(54% 48% at 88% 14%, rgba(56, 189, 248, 0.28) 0%, transparent 64%),
+      radial-gradient(48% 52% at 76% 88%, rgba(251, 191, 36, 0.22) 0%, transparent 65%),
+      radial-gradient(50% 48% at 18% 86%, rgba(45, 212, 191, 0.28) 0%, transparent 65%),
+      linear-gradient(135deg, #ECFDF5 0%, #F0FDFA 45%, #F0F9FF 100%);
+  }
+
+  /* Soft shadow & frosted specular depth for glass surfaces */
+  html.glass .glass-surface {
+    background-color: rgba(255, 255, 255, 0.62);
+    border-color: rgba(255, 255, 255, 0.78);
+    backdrop-filter: blur(18px) saturate(160%);
+    -webkit-backdrop-filter: blur(18px) saturate(160%);
+    box-shadow: 0 10px 30px -14px rgba(6, 78, 59, 0.16),
+      inset 0 1px 0 rgba(255, 255, 255, 0.85);
   }
 }
 
@@ -40,6 +85,31 @@
 }
 ::-webkit-scrollbar-thumb:hover {
   background: rgba(15, 23, 42, 0.28);
+}
+
+html.dark ::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.28);
+}
+html.dark ::-webkit-scrollbar-thumb:hover {
+  background: rgba(148, 163, 184, 0.45);
+}
+
+html.glass ::-webkit-scrollbar-thumb {
+  background: rgba(6, 78, 59, 0.22);
+}
+html.glass ::-webkit-scrollbar-thumb:hover {
+  background: rgba(6, 78, 59, 0.36);
+}
+
+@media print {
+  html.glass body::before {
+    display: none;
+  }
+  html.dark body,
+  html.glass body {
+    background-color: #ffffff;
+    color: #0f172a;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -159,7 +159,7 @@ export const ShareApkModal: React.FC<ShareApkModalProps> = ({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/55 backdrop-blur-xs p-4 overflow-y-auto">
-      <div className="w-full max-w-lg rounded-3xl bg-white border border-slate-200 shadow-2xl overflow-hidden my-auto">
+      <div className="w-full max-w-lg rounded-3xl bg-white dark:bg-slate-900 glass:bg-white/62 glass:backdrop-blur-xl border border-slate-200 dark:border-slate-700 glass:border-white/75 shadow-2xl overflow-hidden my-auto">
         {/* Header */}
         <div className="px-6 py-4 bg-emerald-900 text-white flex items-center justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">
@@ -185,15 +185,15 @@ export const ShareApkModal: React.FC<ShareApkModalProps> = ({
 
         <div className="p-6 space-y-4 max-h-[75vh] overflow-y-auto">
           {checkingApk ? (
-            <p className="text-sm text-slate-500 text-center py-4">
+            <p className="text-sm text-slate-500 dark:text-slate-400 text-center py-4">
               Memeriksa paket APK Android di perangkat...
             </p>
           ) : hasAnyApk ? (
             <>
               {statusNote && (
-                <div className="rounded-2xl bg-emerald-50 border border-emerald-200 p-4 flex items-start gap-3">
-                  <CheckCircle2 className="w-5 h-5 text-emerald-700 shrink-0 mt-0.5" />
-                  <div className="text-xs text-emerald-950 leading-relaxed">
+                <div className="rounded-2xl bg-emerald-50 dark:bg-emerald-950/55 glass:bg-emerald-50/65 border border-emerald-200 dark:border-emerald-800/70 glass:border-emerald-200/80 p-4 flex items-start gap-3">
+                  <CheckCircle2 className="w-5 h-5 text-emerald-700 dark:text-emerald-400 shrink-0 mt-0.5" />
+                  <div className="text-xs text-emerald-950 dark:text-emerald-100 leading-relaxed">
                     <p className="font-semibold">
                       {autoDownloaded ? 'Unduhan APK Otomatis Dimulai' : 'Paket APK Siap Dibagikan'}
                     </p>
@@ -202,11 +202,11 @@ export const ShareApkModal: React.FC<ShareApkModalProps> = ({
                 </div>
               )}
 
-              <div className="rounded-2xl bg-slate-50 border border-slate-200 p-4 flex items-center justify-between gap-3">
+              <div className="rounded-2xl bg-slate-50 dark:bg-slate-800/80 glass:bg-white/45 border border-slate-200 dark:border-slate-700 glass:border-white/75 p-4 flex items-center justify-between gap-3">
                 <div className="min-w-0">
-                  <p className="text-xs font-semibold text-slate-500">File Paket Android</p>
-                  <p className="text-sm font-bold text-slate-900 truncate mt-0.5">{apkFileName}</p>
-                  <p className="text-xs text-slate-500 mt-0.5 tabular-nums">
+                  <p className="text-xs font-semibold text-slate-500 dark:text-slate-400">File Paket Android</p>
+                  <p className="text-sm font-bold text-slate-900 dark:text-slate-100 truncate mt-0.5">{apkFileName}</p>
+                  <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 tabular-nums">
                     {apkBlob ? 'Tersimpan lokal di perangkat' : 'Tautan unduh langsung Admin'}
                     {sizeMB ? ` · ${sizeMB}` : ''}
                   </p>
@@ -214,7 +214,7 @@ export const ShareApkModal: React.FC<ShareApkModalProps> = ({
                 <button
                   type="button"
                   onClick={handleManualDownloadApk}
-                  className="min-h-[40px] px-3.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-100 text-xs font-semibold text-slate-800 inline-flex items-center gap-1.5 shrink-0"
+                  className="min-h-[40px] px-3.5 rounded-xl border border-slate-200 dark:border-slate-700 glass:border-white/75 bg-white dark:bg-slate-900 glass:bg-white/62 glass:backdrop-blur-xl hover:bg-slate-100 dark:hover:bg-slate-700 glass:hover:bg-white/70 text-xs font-semibold text-slate-800 dark:text-slate-200 inline-flex items-center gap-1.5 shrink-0"
                 >
                   <Download className="w-4 h-4" />
                   Unduh Ulang
@@ -246,7 +246,7 @@ export const ShareApkModal: React.FC<ShareApkModalProps> = ({
                 <button
                   type="button"
                   onClick={handleCopyMessage}
-                  className="w-full min-h-[42px] rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold inline-flex items-center justify-center gap-1.5"
+                  className="w-full min-h-[42px] rounded-xl border border-slate-200 dark:border-slate-700 glass:border-white/75 bg-white dark:bg-slate-900 glass:bg-white/62 glass:backdrop-blur-xl hover:bg-slate-50 dark:hover:bg-slate-800 glass:hover:bg-white/65 text-slate-700 dark:text-slate-300 text-xs font-semibold inline-flex items-center justify-center gap-1.5"
                 >
                   <Copy className="w-4 h-4" />
                   {copied ? 'Pesan Undangan Tersalin!' : 'Salin Pesan & Tautan WhatsApp'}
@@ -255,11 +255,11 @@ export const ShareApkModal: React.FC<ShareApkModalProps> = ({
             </>
           ) : (
             <>
-              <div className="rounded-2xl bg-amber-50 border border-amber-200 p-4 space-y-2">
-                <p className="text-sm font-bold text-amber-950">
+              <div className="rounded-2xl bg-amber-50 dark:bg-amber-950/45 glass:bg-amber-50/65 border border-amber-200 dark:border-amber-800/70 glass:border-amber-200/80 p-4 space-y-2">
+                <p className="text-sm font-bold text-amber-950 dark:text-amber-100">
                   Paket File .APK Resmi Belum Diunggah oleh Admin
                 </p>
-                <p className="text-xs text-amber-900 leading-relaxed">
+                <p className="text-xs text-amber-900 dark:text-amber-200 leading-relaxed">
                   File <strong>.apk</strong> Android asli memerlukan penandatanganan digital (keystore) agar tidak gagal dipasang di HP. Anda tetap bisa langsung membagikan aplikasi via WhatsApp sekarang (rekan guru dapat langsung memasangnya sebagai aplikasi HP / PWA), atau unggah file <strong>.apk</strong> resmi di Panel Admin agar terunduh otomatis dari tombol ini.
                 </p>
               </div>
@@ -294,9 +294,9 @@ export const ShareApkModal: React.FC<ShareApkModalProps> = ({
                     onClick={() =>
                       downloadTwaManifest(db.branding.appName, db.installedAppVersion, appUrl)
                     }
-                    className="min-h-[44px] px-3.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-800 text-xs font-semibold inline-flex items-center justify-center gap-1.5"
+                    className="min-h-[44px] px-3.5 rounded-xl border border-slate-200 dark:border-slate-700 glass:border-white/75 bg-white dark:bg-slate-900 glass:bg-white/62 glass:backdrop-blur-xl hover:bg-slate-50 dark:hover:bg-slate-800 glass:hover:bg-white/65 text-slate-800 dark:text-slate-200 text-xs font-semibold inline-flex items-center justify-center gap-1.5"
                   >
-                    <FileCode2 className="w-4 h-4 text-emerald-800" />
+                    <FileCode2 className="w-4 h-4 text-emerald-800 dark:text-emerald-300" />
                     Unduh twa-manifest.json
                   </button>
                 </div>
@@ -305,7 +305,7 @@ export const ShareApkModal: React.FC<ShareApkModalProps> = ({
                   href={`https://www.pwabuilder.com/reportcard?site=${encodeURIComponent(appUrl)}`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="w-full min-h-[42px] rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 text-xs font-medium inline-flex items-center justify-center gap-1.5"
+                  className="w-full min-h-[42px] rounded-xl border border-slate-200 dark:border-slate-700 glass:border-white/75 bg-slate-50 dark:bg-slate-800/80 glass:bg-white/45 hover:bg-slate-100 dark:hover:bg-slate-700 glass:hover:bg-white/70 text-slate-700 dark:text-slate-300 text-xs font-medium inline-flex items-center justify-center gap-1.5"
                 >
                   <ExternalLink className="w-3.5 h-3.5" />
                   Kompilasi APK Resmi via PWABuilder (Gratis)

@@ -95,51 +95,34 @@ export function reconcileAppVersion(db: AppDatabase): {
       : CURRENT_APP_VERSION;
 
   const isLegacyDefaultProfile =
-    !db.profile.fullName ||
     db.profile.fullName === 'Ustadzah Sari Wulandari, S.Pd.' ||
     db.profile.nickName === 'Bu Sari';
 
   const migratedProfile = isLegacyDefaultProfile
     ? {
         ...db.profile,
-        fullName: 'Miftahur Rosyidin, S.Sy, S.H.I',
-        nickName: 'Ustadz Miftah',
-        gender: 'L' as const,
+        fullName: '',
+        nickName: '',
         nipNiy:
-          !db.profile.nipNiy || db.profile.nipNiy === 'NIY. 2011.04.018'
-            ? '30407852186003'
+          db.profile.nipNiy === 'NIY. 2011.04.018'
+            ? ''
             : db.profile.nipNiy,
       }
     : db.profile;
 
   const isLegacyDefaultMeta =
-    !db.journalReportMeta?.namaGuru ||
-    db.journalReportMeta.namaGuru === 'Ustadzah Sari Wulandari, S.Pd.';
+    db.journalReportMeta?.namaGuru === 'Ustadzah Sari Wulandari, S.Pd.';
 
   const migratedMeta = db.journalReportMeta
     ? {
         ...db.journalReportMeta,
         ...(isLegacyDefaultMeta
           ? {
-              namaGuru: 'Miftahur Rosyidin, S.Sy, S.H.I',
-              npk:
-                db.journalReportMeta.npk && db.journalReportMeta.npk !== '-'
-                  ? db.journalReportMeta.npk
-                  : '7860830109021',
-              pendidikan:
-                db.journalReportMeta.pendidikan && db.journalReportMeta.pendidikan !== 'S1'
-                  ? db.journalReportMeta.pendidikan
-                  : 'S1 Hukum',
-              statusGuru:
-                db.journalReportMeta.statusGuru &&
-                db.journalReportMeta.statusGuru !== 'Guru Mata Pelajaran'
-                  ? db.journalReportMeta.statusGuru
-                  : 'Guru Informatika dan Pendidikan Kewarganegaraan',
+              namaGuru: '',
               pegIdGuru:
-                db.journalReportMeta.pegIdGuru &&
-                db.journalReportMeta.pegIdGuru !== 'NIY. 2011.04.018'
-                  ? db.journalReportMeta.pegIdGuru
-                  : '30407852186003',
+                db.journalReportMeta.pegIdGuru === 'NIY. 2011.04.018'
+                  ? ''
+                  : db.journalReportMeta.pegIdGuru,
             }
           : {}),
       }

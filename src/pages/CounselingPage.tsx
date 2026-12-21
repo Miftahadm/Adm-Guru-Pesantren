@@ -43,27 +43,27 @@ const COUNSELING_CATEGORIES: Record<
 > = {
   prestasi: {
     label: 'Prestasi Akademik / Non-Akademik',
-    badge: 'bg-emerald-50 text-emerald-900 border-emerald-200',
+    badge: 'bg-emerald-50 dark:bg-emerald-950/55 glass:bg-emerald-50/65 text-emerald-900 dark:text-emerald-200 border-emerald-200 dark:border-emerald-800/70 glass:border-emerald-200/80',
     defaultPoints: 15,
   },
   tahfidz: {
     label: 'Capaian Tahfidz & Kitab',
-    badge: 'bg-indigo-50 text-indigo-900 border-indigo-200',
+    badge: 'bg-indigo-50 dark:bg-indigo-950/50 glass:bg-indigo-50/65 text-indigo-900 dark:text-indigo-200 border-indigo-200 dark:border-indigo-800/70',
     defaultPoints: 10,
   },
   adab: {
     label: 'Apresiasi Adab & Keteladanan',
-    badge: 'bg-amber-50 text-amber-900 border-amber-200',
+    badge: 'bg-amber-50 dark:bg-amber-950/45 glass:bg-amber-50/65 text-amber-900 dark:text-amber-200 border-amber-200 dark:border-amber-800/70 glass:border-amber-200/80',
     defaultPoints: 10,
   },
   pembinaan: {
     label: 'Konseling & Pembinaan',
-    badge: 'bg-slate-100 text-slate-800 border-slate-300',
+    badge: 'bg-slate-100 dark:bg-slate-800 glass:bg-white/52 text-slate-800 dark:text-slate-200 border-slate-300 dark:border-slate-600 glass:border-white/80',
     defaultPoints: 0,
   },
   pelanggaran: {
     label: 'Catatan Kedisiplinan / Pelanggaran',
-    badge: 'bg-rose-50 text-rose-900 border-rose-200',
+    badge: 'bg-rose-50 dark:bg-rose-950/50 glass:bg-rose-50/65 text-rose-900 dark:text-rose-200 border-rose-200 dark:border-rose-800/70 glass:border-rose-200/80',
     defaultPoints: -5,
   },
 };
@@ -572,7 +572,7 @@ export const CounselingPage: React.FC<CounselingPageProps> = ({ db, onUpdate }) 
   return (
     <div className="space-y-5">
       {/* Header Banner */}
-      <div className="rounded-3xl bg-white border border-slate-200/80 p-5 sm:p-6 shadow-xs">
+      <div className="rounded-3xl bg-white dark:bg-slate-900 glass:bg-white/62 glass:backdrop-blur-xl border border-slate-200/80 dark:border-slate-800 glass:border-white/70 p-5 sm:p-6 shadow-xs">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           <div className="flex items-start gap-3.5">
             <div className="w-12 h-12 rounded-2xl bg-emerald-900 text-amber-300 flex items-center justify-center shrink-0 shadow-xs">
@@ -580,14 +580,14 @@ export const CounselingPage: React.FC<CounselingPageProps> = ({ db, onUpdate }) 
             </div>
             <div>
               <div className="flex flex-wrap items-center gap-2">
-                <h2 className="text-lg sm:text-xl font-extrabold text-slate-900">
+                <h2 className="text-lg sm:text-xl font-extrabold text-slate-900 dark:text-slate-100">
                   Buku Konseling, Adab, Prestasi &amp; Tahfidz Santri
                 </h2>
-                <span className="px-2.5 py-0.5 rounded-md bg-emerald-50 border border-emerald-200 text-[11px] font-bold text-emerald-900">
+                <span className="px-2.5 py-0.5 rounded-md bg-emerald-50 dark:bg-emerald-950/55 glass:bg-emerald-50/65 border border-emerald-200 dark:border-emerald-800/70 glass:border-emerald-200/80 text-[11px] font-bold text-emerald-900 dark:text-emerald-200">
                   Integrasi WA Wali Santri 1-Klik
                 </span>
               </div>
-              <p className="text-xs sm:text-sm text-slate-600 mt-1">
+              <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 mt-1">
                 Dokumentasikan prestasi akademik, setoran tahfidz/kitab, keteladanan adab, hingga pembinaan kedisiplinan santri lengkap dengan laporan langsung ke WhatsApp Wali Santri.
               </p>
             </div>
@@ -597,32 +597,32 @@ export const CounselingPage: React.FC<CounselingPageProps> = ({ db, onUpdate }) 
             <button
               type="button"
               onClick={handleExportPDF}
-              className="min-h-[42px] px-3.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-900 border border-rose-200 text-xs font-bold inline-flex items-center gap-1.5"
+              className="min-h-[42px] px-3.5 rounded-xl bg-rose-50 dark:bg-rose-950/50 glass:bg-rose-50/65 hover:bg-rose-100 dark:hover:bg-rose-900/70 text-rose-900 dark:text-rose-200 border border-rose-200 dark:border-rose-800/70 glass:border-rose-200/80 text-xs font-bold inline-flex items-center gap-1.5"
             >
-              <FileText className="w-4 h-4 text-rose-700" />
+              <FileText className="w-4 h-4 text-rose-700 dark:text-rose-300" />
               Cetak PDF
             </button>
             <button
               type="button"
               onClick={handleExportExcel}
-              className="min-h-[42px] px-3.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-900 border border-emerald-200 text-xs font-bold inline-flex items-center gap-1.5"
+              className="min-h-[42px] px-3.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/55 glass:bg-emerald-50/65 hover:bg-emerald-100 dark:hover:bg-emerald-900/70 glass:hover:bg-emerald-100/85 text-emerald-900 dark:text-emerald-200 border border-emerald-200 dark:border-emerald-800/70 glass:border-emerald-200/80 text-xs font-bold inline-flex items-center gap-1.5"
             >
-              <FileSpreadsheet className="w-4 h-4 text-emerald-800" />
+              <FileSpreadsheet className="w-4 h-4 text-emerald-800 dark:text-emerald-300" />
               Excel
             </button>
             <button
               type="button"
               onClick={handleExportJsonDisiplin}
-              className="min-h-[42px] px-3.5 rounded-xl bg-teal-50 hover:bg-teal-100 text-teal-900 border border-teal-200 text-xs font-bold inline-flex items-center gap-1.5"
+              className="min-h-[42px] px-3.5 rounded-xl bg-teal-50 dark:bg-teal-950/50 glass:bg-teal-50/65 hover:bg-teal-100 dark:hover:bg-teal-900/70 text-teal-900 dark:text-teal-200 border border-teal-200 dark:border-teal-800/70 text-xs font-bold inline-flex items-center gap-1.5"
             >
-              <FileJson className="w-4 h-4 text-teal-800" />
+              <FileJson className="w-4 h-4 text-teal-800 dark:text-teal-300" />
               JSON Disiplin
             </button>
             <button
               type="button"
               onClick={openResetModal}
               disabled={records.length === 0}
-              className="min-h-[42px] px-3.5 rounded-xl bg-white hover:bg-rose-50 disabled:opacity-40 text-rose-700 border border-rose-200 text-xs font-bold inline-flex items-center gap-1.5"
+              className="min-h-[42px] px-3.5 rounded-xl bg-white dark:bg-slate-900 glass:bg-white/62 glass:backdrop-blur-xl hover:bg-rose-50 dark:hover:bg-rose-950/60 glass:hover:bg-rose-50/80 disabled:opacity-40 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-800/70 glass:border-rose-200/80 text-xs font-bold inline-flex items-center gap-1.5"
               title="Reset data dengan password"
             >
               <RotateCcw className="w-4 h-4" />
@@ -640,26 +640,26 @@ export const CounselingPage: React.FC<CounselingPageProps> = ({ db, onUpdate }) 
         </div>
 
         {/* Summary KPI Strip */}
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-5 pt-4 border-t border-slate-100">
-          <div className="rounded-2xl bg-slate-50 border border-slate-200/70 p-3">
-            <p className="text-[11px] text-slate-500 font-medium">Total Catatan</p>
-            <p className="text-xl font-extrabold text-slate-900 font-mono mt-0.5">{records.length}</p>
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-5 pt-4 border-t border-slate-100 dark:border-slate-800 glass:border-white/60">
+          <div className="rounded-2xl bg-slate-50 dark:bg-slate-800/80 glass:bg-white/45 border border-slate-200/70 dark:border-slate-800/80 glass:border-white/65 p-3">
+            <p className="text-[11px] text-slate-500 dark:text-slate-400 font-medium">Total Catatan</p>
+            <p className="text-xl font-extrabold text-slate-900 dark:text-slate-100 font-mono mt-0.5">{records.length}</p>
           </div>
-          <div className="rounded-2xl bg-emerald-50/70 border border-emerald-200/70 p-3">
-            <p className="text-[11px] text-emerald-800 font-medium">Prestasi, Tahfidz &amp; Adab</p>
-            <p className="text-xl font-extrabold text-emerald-900 font-mono mt-0.5">
+          <div className="rounded-2xl bg-emerald-50/70 dark:bg-emerald-950/45 glass:bg-emerald-50/55 border border-emerald-200/70 dark:border-emerald-800/60 glass:border-emerald-200/70 p-3">
+            <p className="text-[11px] text-emerald-800 dark:text-emerald-300 font-medium">Prestasi, Tahfidz &amp; Adab</p>
+            <p className="text-xl font-extrabold text-emerald-900 dark:text-emerald-200 font-mono mt-0.5">
               {stats.positiveCount}
             </p>
           </div>
-          <div className="rounded-2xl bg-rose-50/70 border border-rose-200/70 p-3">
-            <p className="text-[11px] text-rose-800 font-medium">Pembinaan &amp; Kedisiplinan</p>
-            <p className="text-xl font-extrabold text-rose-900 font-mono mt-0.5">
+          <div className="rounded-2xl bg-rose-50/70 dark:bg-rose-950/40 glass:bg-rose-50/55 border border-rose-200/70 p-3">
+            <p className="text-[11px] text-rose-800 dark:text-rose-200 font-medium">Pembinaan &amp; Kedisiplinan</p>
+            <p className="text-xl font-extrabold text-rose-900 dark:text-rose-200 font-mono mt-0.5">
               {stats.pembinaanCount}
             </p>
           </div>
-          <div className="rounded-2xl bg-amber-50/70 border border-amber-200/70 p-3">
-            <p className="text-[11px] text-amber-800 font-medium">Akumulasi Poin Karakter</p>
-            <p className="text-xl font-extrabold text-amber-950 font-mono mt-0.5">
+          <div className="rounded-2xl bg-amber-50/70 dark:bg-amber-950/40 glass:bg-amber-50/55 border border-amber-200/70 p-3">
+            <p className="text-[11px] text-amber-800 dark:text-amber-300 font-medium">Akumulasi Poin Karakter</p>
+            <p className="text-xl font-extrabold text-amber-950 dark:text-amber-100 font-mono mt-0.5">
               {stats.totalPoints >= 0 ? `+${stats.totalPoints}` : stats.totalPoints} Poin
             </p>
           </div>
@@ -667,15 +667,15 @@ export const CounselingPage: React.FC<CounselingPageProps> = ({ db, onUpdate }) 
       </div>
 
       {feedback && (
-        <div className="rounded-2xl bg-emerald-50 border border-emerald-200 px-4 py-3 flex items-center justify-between gap-2 text-xs text-emerald-950 font-medium">
+        <div className="rounded-2xl bg-emerald-50 dark:bg-emerald-950/55 glass:bg-emerald-50/65 border border-emerald-200 dark:border-emerald-800/70 glass:border-emerald-200/80 px-4 py-3 flex items-center justify-between gap-2 text-xs text-emerald-950 dark:text-emerald-100 font-medium">
           <div className="flex items-center gap-2">
-            <CheckCircle2 className="w-4 h-4 text-emerald-700 shrink-0" />
+            <CheckCircle2 className="w-4 h-4 text-emerald-700 dark:text-emerald-400 shrink-0" />
             <span>{feedback}</span>
           </div>
           <button
             type="button"
             onClick={() => setFeedback(null)}
-            className="text-emerald-800 hover:underline text-[11px] font-bold"
+            className="text-emerald-800 dark:text-emerald-300 hover:underline text-[11px] font-bold"
           >
             Tutup
           </button>
@@ -702,7 +702,7 @@ export const CounselingPage: React.FC<CounselingPageProps> = ({ db, onUpdate }) 
               className={`min-h-[38px] px-3.5 rounded-xl text-xs font-semibold transition-colors ${
                 filterCategory === t.id
                   ? 'bg-emerald-800 text-white shadow-xs'
-                  : 'bg-white border border-slate-200 text-slate-700 hover:bg-slate-100'
+                  : 'bg-white dark:bg-slate-900 glass:bg-white/70 border border-slate-200 dark:border-slate-700 glass:border-white/75 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 glass:hover:bg-white/70'
               }`}
             >
               {t.label}
@@ -714,7 +714,7 @@ export const CounselingPage: React.FC<CounselingPageProps> = ({ db, onUpdate }) 
           <select
             value={filterClassId}
             onChange={(e) => setFilterClassId(e.target.value)}
-            className="min-h-[38px] rounded-xl border border-slate-200 bg-white px-3 text-xs font-semibold"
+            className="min-h-[38px] rounded-xl border border-slate-200 dark:border-slate-700 glass:border-white/75 bg-white dark:bg-slate-900 glass:bg-white/62 glass:backdrop-blur-xl px-3 text-xs font-semibold"
           >
             <option value="all">Semua Kelas</option>
             {db.classes.map((c) => (
@@ -725,13 +725,13 @@ export const CounselingPage: React.FC<CounselingPageProps> = ({ db, onUpdate }) 
           </select>
 
           <div className="relative">
-            <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+            <Search className="w-3.5 h-3.5 text-slate-400 dark:text-slate-500 absolute left-3 top-1/2 -translate-y-1/2" />
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Cari santri, NIS, kelas, catatan..."
-              className="min-h-[38px] pl-8 pr-3 rounded-xl border border-slate-200 bg-white text-xs focus:border-emerald-700 focus:outline-none"
+              className="min-h-[38px] pl-8 pr-3 rounded-xl border border-slate-200 dark:border-slate-700 glass:border-white/75 bg-white dark:bg-slate-900 glass:bg-white/62 glass:backdrop-blur-xl text-xs focus:border-emerald-700 dark:focus:border-emerald-400 focus:outline-none"
             />
           </div>
 
@@ -742,7 +742,7 @@ export const CounselingPage: React.FC<CounselingPageProps> = ({ db, onUpdate }) 
             className={`min-h-[38px] px-3.5 rounded-xl border text-xs font-bold transition-colors disabled:opacity-40 ${
               showRecap
                 ? 'bg-amber-100 border-amber-300 text-amber-950'
-                : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50'
+                : 'bg-white dark:bg-slate-900 glass:bg-white/70 border-slate-200 dark:border-slate-700 glass:border-white/75 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 glass:hover:bg-white/65'
             }`}
           >
             Rekap Poin ({studentRecapList.length})
@@ -752,15 +752,15 @@ export const CounselingPage: React.FC<CounselingPageProps> = ({ db, onUpdate }) 
 
       {/* Collapsible Per-Student Point Recap */}
       {showRecap && studentRecapList.length > 0 && (
-        <div className="rounded-3xl bg-white border border-amber-200/80 p-4 sm:p-5 shadow-xs space-y-3">
+        <div className="rounded-3xl bg-white dark:bg-slate-900 glass:bg-white/62 glass:backdrop-blur-xl border border-amber-200/80 dark:border-amber-800/65 p-4 sm:p-5 shadow-xs space-y-3">
           <div className="flex items-center justify-between gap-2">
-            <h3 className="text-xs sm:text-sm font-bold text-slate-900">
+            <h3 className="text-xs sm:text-sm font-bold text-slate-900 dark:text-slate-100">
               Rekap Akumulasi Poin per Santri (sesuai filter)
             </h3>
             <button
               type="button"
               onClick={() => setShowRecap(false)}
-              className="text-[11px] font-semibold text-slate-500 hover:text-slate-800"
+              className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 hover:text-slate-800"
             >
               Sembunyikan
             </button>
@@ -769,21 +769,21 @@ export const CounselingPage: React.FC<CounselingPageProps> = ({ db, onUpdate }) 
             {studentRecapList.map((item) => (
               <div
                 key={item.key}
-                className="rounded-2xl border border-slate-200/80 bg-slate-50/70 px-3.5 py-2.5 flex items-center justify-between gap-2"
+                className="rounded-2xl border border-slate-200/80 dark:border-slate-800 glass:border-white/70 bg-slate-50/70 dark:bg-slate-800/60 glass:bg-white/40 px-3.5 py-2.5 flex items-center justify-between gap-2"
               >
                 <div className="min-w-0">
-                  <p className="text-xs font-bold text-slate-900 truncate">{item.studentName}</p>
-                  <p className="text-[11px] text-slate-500 truncate">
+                  <p className="text-xs font-bold text-slate-900 dark:text-slate-100 truncate">{item.studentName}</p>
+                  <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
                     {item.className} · {item.count} catatan
                   </p>
                 </div>
                 <span
                   className={`px-2 py-0.5 rounded-md font-mono text-[11px] font-extrabold shrink-0 tabular-nums ${
                     item.totalPoints > 0
-                      ? 'bg-emerald-100 text-emerald-900'
+                      ? 'bg-emerald-100 text-emerald-900 dark:text-emerald-200'
                       : item.totalPoints < 0
                         ? 'bg-rose-100 text-rose-900'
-                        : 'bg-slate-200 text-slate-700'
+                        : 'bg-slate-200 dark:bg-slate-700 glass:bg-white/60 text-slate-700 dark:text-slate-300'
                   }`}
                 >
                   {item.totalPoints > 0 ? `+${item.totalPoints}` : item.totalPoints}
@@ -797,10 +797,10 @@ export const CounselingPage: React.FC<CounselingPageProps> = ({ db, onUpdate }) 
       {/* Records List */}
       <div className="grid grid-cols-1 gap-3.5">
         {filteredRecords.length === 0 ? (
-          <div className="rounded-3xl bg-white border border-slate-200/80 p-10 text-center space-y-2">
+          <div className="rounded-3xl bg-white dark:bg-slate-900 glass:bg-white/62 glass:backdrop-blur-xl border border-slate-200/80 dark:border-slate-800 glass:border-white/70 p-10 text-center space-y-2">
             <Award className="w-10 h-10 text-slate-300 mx-auto" />
-            <p className="text-sm font-bold text-slate-700">Belum ada catatan konseling / prestasi santri</p>
-            <p className="text-xs text-slate-500">
+            <p className="text-sm font-bold text-slate-700 dark:text-slate-300">Belum ada catatan konseling / prestasi santri</p>
+            <p className="text-xs text-slate-500 dark:text-slate-400">
               Tambahkan catatan prestasi, hafalan tahfidz, atau pembinaan adab santri.
             </p>
           </div>
@@ -815,11 +815,11 @@ export const CounselingPage: React.FC<CounselingPageProps> = ({ db, onUpdate }) 
             return (
               <div
                 key={rec.id}
-                className="rounded-3xl bg-white border border-slate-200/80 p-5 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4"
+                className="rounded-3xl bg-white dark:bg-slate-900 glass:bg-white/62 glass:backdrop-blur-xl border border-slate-200/80 dark:border-slate-800 glass:border-white/70 p-5 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4"
               >
                 <div className="space-y-1.5 min-w-0">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="font-mono text-xs font-bold text-slate-500">{rec.date}</span>
+                    <span className="font-mono text-xs font-bold text-slate-500 dark:text-slate-400">{rec.date}</span>
                     <span
                       className={`px-2.5 py-0.5 rounded-md border text-[11px] font-bold ${catMeta.badge}`}
                     >
@@ -828,26 +828,26 @@ export const CounselingPage: React.FC<CounselingPageProps> = ({ db, onUpdate }) 
                     <span
                       className={`px-2.5 py-0.5 rounded-md font-mono text-[11px] font-extrabold ${
                         rec.points > 0
-                          ? 'bg-emerald-100 text-emerald-900'
+                          ? 'bg-emerald-100 text-emerald-900 dark:text-emerald-200'
                           : rec.points < 0
                             ? 'bg-rose-100 text-rose-900'
-                            : 'bg-slate-100 text-slate-700'
+                            : 'bg-slate-100 dark:bg-slate-800 glass:bg-white/52 text-slate-700 dark:text-slate-300'
                       }`}
                     >
                       {rec.points > 0 ? `+${rec.points} Poin` : `${rec.points} Poin`}
                     </span>
                   </div>
 
-                  <h3 className="text-sm sm:text-base font-extrabold text-slate-900">
+                  <h3 className="text-sm sm:text-base font-extrabold text-slate-900 dark:text-slate-100">
                     {rec.studentName}{' '}
-                    <span className="text-xs font-semibold text-emerald-800">
+                    <span className="text-xs font-semibold text-emerald-800 dark:text-emerald-300">
                       (Kelas {rec.className})
                     </span>{' '}
                     — {rec.title}
                   </h3>
-                  <p className="text-xs text-slate-700 leading-relaxed">{rec.description}</p>
+                  <p className="text-xs text-slate-700 dark:text-slate-300 leading-relaxed">{rec.description}</p>
                   {rec.followUp && (
-                    <p className="text-[11px] text-slate-500">
+                    <p className="text-[11px] text-slate-500 dark:text-slate-400">
                       <strong>Tindak Lanjut:</strong> {rec.followUp}
                     </p>
                   )}
@@ -866,7 +866,7 @@ export const CounselingPage: React.FC<CounselingPageProps> = ({ db, onUpdate }) 
                   <button
                     type="button"
                     onClick={() => openEdit(rec)}
-                    className="p-2 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-100"
+                    className="p-2 rounded-xl border border-slate-200 dark:border-slate-700 glass:border-white/75 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 glass:hover:bg-white/70"
                     title="Edit Catatan"
                   >
                     <Edit3 className="w-4 h-4" />
@@ -874,7 +874,7 @@ export const CounselingPage: React.FC<CounselingPageProps> = ({ db, onUpdate }) 
                   <button
                     type="button"
                     onClick={() => handleDelete(rec.id)}
-                    className="p-2 rounded-xl border border-rose-200 text-rose-600 hover:bg-rose-50"
+                    className="p-2 rounded-xl border border-rose-200 dark:border-rose-800/70 glass:border-rose-200/80 text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/60 glass:hover:bg-rose-50/80"
                     title="Hapus Catatan"
                   >
                     <Trash2 className="w-4 h-4" />
@@ -889,7 +889,7 @@ export const CounselingPage: React.FC<CounselingPageProps> = ({ db, onUpdate }) 
       {/* Modal Add / Edit */}
       {modalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 backdrop-blur-xs p-4 overflow-y-auto">
-          <div className="w-full max-w-xl rounded-3xl bg-white border border-slate-200 shadow-2xl overflow-hidden my-auto">
+          <div className="w-full max-w-xl rounded-3xl bg-white dark:bg-slate-900 glass:bg-white/62 glass:backdrop-blur-xl border border-slate-200 dark:border-slate-700 glass:border-white/75 shadow-2xl overflow-hidden my-auto">
             <div className="px-6 py-4 bg-emerald-950 text-white flex items-center justify-between">
               <h3 className="text-base font-bold">
                 {editing ? 'Edit Catatan Konseling Santri' : 'Tambah Catatan Adab, Prestasi & Konseling'}
@@ -906,17 +906,17 @@ export const CounselingPage: React.FC<CounselingPageProps> = ({ db, onUpdate }) 
             <form onSubmit={handleSave} className="p-6 space-y-4 max-h-[78vh] overflow-y-auto">
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div>
-                  <label className="block text-xs font-bold text-slate-700 mb-1">Tanggal</label>
+                  <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Tanggal</label>
                   <input
                     type="date"
                     required
                     value={date}
                     onChange={(e) => setDate(e.target.value)}
-                    className="w-full min-h-[40px] rounded-xl border border-slate-200 px-3 text-xs font-mono"
+                    className="w-full min-h-[40px] rounded-xl border border-slate-200 dark:border-slate-700 glass:border-white/75 px-3 text-xs font-mono"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-bold text-slate-700 mb-1">Kelas</label>
+                  <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Kelas</label>
                   <select
                     value={selectedClassId}
                     onChange={(e) => {
@@ -925,7 +925,7 @@ export const CounselingPage: React.FC<CounselingPageProps> = ({ db, onUpdate }) 
                       const firstStu = db.students.find((s) => s.classId === nextCls);
                       setSelectedStudentId(firstStu?.id || '');
                     }}
-                    className="w-full min-h-[40px] rounded-xl border border-slate-200 px-3 text-xs font-semibold"
+                    className="w-full min-h-[40px] rounded-xl border border-slate-200 dark:border-slate-700 glass:border-white/75 px-3 text-xs font-semibold"
                   >
                     {db.classes.map((c) => (
                       <option key={c.id} value={c.id}>
@@ -935,11 +935,11 @@ export const CounselingPage: React.FC<CounselingPageProps> = ({ db, onUpdate }) 
                   </select>
                 </div>
                 <div>
-                  <label className="block text-xs font-bold text-slate-700 mb-1">Nama Santri</label>
+                  <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Nama Santri</label>
                   <select
                     value={selectedStudentId}
                     onChange={(e) => setSelectedStudentId(e.target.value)}
-                    className="w-full min-h-[40px] rounded-xl border border-slate-200 px-3 text-xs font-semibold"
+                    className="w-full min-h-[40px] rounded-xl border border-slate-200 dark:border-slate-700 glass:border-white/75 px-3 text-xs font-semibold"
                   >
                     {studentsInSelectedClass.map((s) => (
                       <option key={s.id} value={s.id}>
@@ -952,7 +952,7 @@ export const CounselingPage: React.FC<CounselingPageProps> = ({ db, onUpdate }) 
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div className="sm:col-span-2">
-                  <label className="block text-xs font-bold text-slate-700 mb-1">
+                  <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
                     Kategori Catatan
                   </label>
                   <select
@@ -962,7 +962,7 @@ export const CounselingPage: React.FC<CounselingPageProps> = ({ db, onUpdate }) 
                       setCategory(nextCat);
                       setPoints(COUNSELING_CATEGORIES[nextCat].defaultPoints);
                     }}
-                    className="w-full min-h-[40px] rounded-xl border border-slate-200 px-3 text-xs font-semibold"
+                    className="w-full min-h-[40px] rounded-xl border border-slate-200 dark:border-slate-700 glass:border-white/75 px-3 text-xs font-semibold"
                   >
                     {Object.entries(COUNSELING_CATEGORIES).map(([k, v]) => (
                       <option key={k} value={k}>
@@ -972,20 +972,20 @@ export const CounselingPage: React.FC<CounselingPageProps> = ({ db, onUpdate }) 
                   </select>
                 </div>
                 <div>
-                  <label className="block text-xs font-bold text-slate-700 mb-1">
+                  <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
                     Bobot Poin (+/-)
                   </label>
                   <input
                     type="number"
                     value={points}
                     onChange={(e) => setPoints(Number(e.target.value) || 0)}
-                    className="w-full min-h-[40px] rounded-xl border border-slate-200 px-3 text-xs font-mono font-bold"
+                    className="w-full min-h-[40px] rounded-xl border border-slate-200 dark:border-slate-700 glass:border-white/75 px-3 text-xs font-mono font-bold"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1">
+                <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
                   Judul Prestasi / Hafalan / Pembinaan
                 </label>
                 <input
@@ -994,12 +994,12 @@ export const CounselingPage: React.FC<CounselingPageProps> = ({ db, onUpdate }) 
                   value={title}
                   onChange={(e) => setTitle(e.target.value)}
                   placeholder="Contoh: Mumtaz Tasmi' Juz 30 / Juara 1 Pidato Bahasa Arab"
-                  className="w-full min-h-[40px] rounded-xl border border-slate-200 px-3.5 text-xs"
+                  className="w-full min-h-[40px] rounded-xl border border-slate-200 dark:border-slate-700 glass:border-white/75 px-3.5 text-xs"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1">
+                <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
                   Uraian Lengkap
                 </label>
                 <textarea
@@ -1008,13 +1008,13 @@ export const CounselingPage: React.FC<CounselingPageProps> = ({ db, onUpdate }) 
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
                   placeholder="Detail capaian, adab, atau evaluasi pembinaan santri..."
-                  className="w-full rounded-xl border border-slate-200 p-3 text-xs"
+                  className="w-full rounded-xl border border-slate-200 dark:border-slate-700 glass:border-white/75 p-3 text-xs"
                 />
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-bold text-slate-700 mb-1">
+                  <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
                     Tindak Lanjut / Rekomendasi Guru
                   </label>
                   <input
@@ -1022,11 +1022,11 @@ export const CounselingPage: React.FC<CounselingPageProps> = ({ db, onUpdate }) 
                     value={followUp}
                     onChange={(e) => setFollowUp(e.target.value)}
                     placeholder="Contoh: Pemberian piagam & apresiasi"
-                    className="w-full min-h-[40px] rounded-xl border border-slate-200 px-3 text-xs"
+                    className="w-full min-h-[40px] rounded-xl border border-slate-200 dark:border-slate-700 glass:border-white/75 px-3 text-xs"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-bold text-slate-700 mb-1">
+                  <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
                     No. WhatsApp Wali Santri (Opsional)
                   </label>
                   <input
@@ -1034,7 +1034,7 @@ export const CounselingPage: React.FC<CounselingPageProps> = ({ db, onUpdate }) 
                     value={parentPhone}
                     onChange={(e) => setParentPhone(e.target.value)}
                     placeholder="Contoh: 081234567890"
-                    className="w-full min-h-[40px] rounded-xl border border-slate-200 px-3 text-xs font-mono"
+                    className="w-full min-h-[40px] rounded-xl border border-slate-200 dark:border-slate-700 glass:border-white/75 px-3 text-xs font-mono"
                   />
                 </div>
               </div>
@@ -1043,7 +1043,7 @@ export const CounselingPage: React.FC<CounselingPageProps> = ({ db, onUpdate }) 
                 <button
                   type="button"
                   onClick={() => setModalOpen(false)}
-                  className="min-h-[42px] px-4 rounded-xl border border-slate-200 text-xs font-semibold text-slate-600"
+                  className="min-h-[42px] px-4 rounded-xl border border-slate-200 dark:border-slate-700 glass:border-white/75 text-xs font-semibold text-slate-600 dark:text-slate-300"
                 >
                   Batal
                 </button>
@@ -1069,18 +1069,18 @@ export const CounselingPage: React.FC<CounselingPageProps> = ({ db, onUpdate }) 
         >
           <form
             onSubmit={handleConfirmReset}
-            className="w-full max-w-md rounded-3xl bg-white border border-slate-200 shadow-2xl p-6 space-y-4"
+            className="w-full max-w-md rounded-3xl bg-white dark:bg-slate-900 glass:bg-white/62 glass:backdrop-blur-xl border border-slate-200 dark:border-slate-700 glass:border-white/75 shadow-2xl p-6 space-y-4"
           >
             <div className="flex items-start justify-between gap-3">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl bg-rose-100 text-rose-700 flex items-center justify-center shrink-0">
+                <div className="w-10 h-10 rounded-xl bg-rose-100 dark:bg-rose-900/55 glass:bg-rose-100/72 text-rose-700 dark:text-rose-300 flex items-center justify-center shrink-0">
                   <Lock className="w-5 h-5" />
                 </div>
                 <div>
-                  <h3 className="text-base font-bold text-slate-900">
+                  <h3 className="text-base font-bold text-slate-900 dark:text-slate-100">
                     Reset Buku Konseling Santri
                   </h3>
-                  <p className="text-xs text-slate-500 mt-0.5">
+                  <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
                     Menghapus seluruh {records.length} catatan adab, prestasi, tahfidz &amp; kedisiplinan.
                   </p>
                 </div>
@@ -1088,14 +1088,14 @@ export const CounselingPage: React.FC<CounselingPageProps> = ({ db, onUpdate }) 
               <button
                 type="button"
                 onClick={() => setResetModalOpen(false)}
-                className="w-9 h-9 rounded-lg flex items-center justify-center text-slate-500 hover:bg-slate-100 shrink-0"
+                className="w-9 h-9 rounded-lg flex items-center justify-center text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-700 glass:hover:bg-white/70 shrink-0"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
             <div>
-              <label className="block text-xs font-bold text-slate-700 mb-1.5">
+              <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">
                 Masukkan Password Reset
               </label>
               <div className="relative">
@@ -1109,23 +1109,23 @@ export const CounselingPage: React.FC<CounselingPageProps> = ({ db, onUpdate }) 
                     if (resetError) setResetError('');
                   }}
                   placeholder="Masukkan password..."
-                  className="w-full min-h-[44px] rounded-xl border border-slate-200 pl-3.5 pr-10 text-sm focus:border-rose-600 focus:outline-none"
+                  className="w-full min-h-[44px] rounded-xl border border-slate-200 dark:border-slate-700 glass:border-white/75 pl-3.5 pr-10 text-sm focus:border-rose-600 focus:outline-none"
                 />
                 <button
                   type="button"
                   onClick={() => setShowResetPassword((v) => !v)}
-                  className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-slate-400 hover:text-slate-700"
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-slate-400 dark:text-slate-500 hover:text-slate-700"
                   aria-label={showResetPassword ? 'Sembunyikan password' : 'Tampilkan password'}
                 >
                   {showResetPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                 </button>
               </div>
               {resetError && (
-                <p className="text-xs font-semibold text-rose-700 mt-1.5">{resetError}</p>
+                <p className="text-xs font-semibold text-rose-700 dark:text-rose-300 mt-1.5">{resetError}</p>
               )}
             </div>
 
-            <p className="text-[11px] text-slate-500 leading-relaxed">
+            <p className="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">
               Saran: ekspor <strong>JSON Disiplin</strong> terlebih dahulu sebagai arsip cadangan sebelum mereset data.
             </p>
 
@@ -1133,7 +1133,7 @@ export const CounselingPage: React.FC<CounselingPageProps> = ({ db, onUpdate }) 
               <button
                 type="button"
                 onClick={() => setResetModalOpen(false)}
-                className="min-h-[42px] px-4 rounded-xl border border-slate-200 text-xs sm:text-sm font-medium text-slate-700"
+                className="min-h-[42px] px-4 rounded-xl border border-slate-200 dark:border-slate-700 glass:border-white/75 text-xs sm:text-sm font-medium text-slate-700 dark:text-slate-300"
               >
                 Batal
               </button>

@@ -296,10 +296,10 @@ export const ReportsPage: React.FC<ReportsPageProps> = ({ db }) => {
   return (
     <div className="space-y-5">
       <div>
-        <h1 className="text-xl sm:text-2xl font-bold text-slate-900">
+        <h1 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-slate-100">
           Rekap &amp; Unduh Dokumen Resmi
         </h1>
-        <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
+        <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-0.5">
           Ekspor seluruh data aplikasi dalam format resmi PDF (Kop Surat + TTD Digital) &amp; Excel Pesantren Trubus Iman
         </p>
       </div>
@@ -386,9 +386,9 @@ export const ReportsPage: React.FC<ReportsPageProps> = ({ db }) => {
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         {/* Left: Report Builder Form */}
         <div className="lg:col-span-7 space-y-4">
-          <div className="rounded-2xl bg-white border border-slate-200/90 p-5 space-y-4">
+          <div className="rounded-2xl bg-white dark:bg-slate-900 glass:bg-white/62 glass:backdrop-blur-xl border border-slate-200/90 dark:border-slate-800 glass:border-white/75 p-5 space-y-4">
             <div>
-              <label className="block text-xs font-semibold text-slate-600 mb-2">
+              <label className="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-2">
                 Data yang Direkap
               </label>
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
@@ -400,7 +400,7 @@ export const ReportsPage: React.FC<ReportsPageProps> = ({ db }) => {
                     className={`min-h-[42px] px-2.5 rounded-xl border text-xs font-semibold transition-colors ${
                       moduleType === opt.id
                         ? 'border-emerald-800 bg-emerald-800 text-white'
-                        : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
+                        : 'border-slate-200 dark:border-slate-700 glass:border-white/75 bg-white dark:bg-slate-900 glass:bg-white/70 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 glass:hover:bg-white/65'
                     }`}
                   >
                     {opt.label}
@@ -411,7 +411,7 @@ export const ReportsPage: React.FC<ReportsPageProps> = ({ db }) => {
 
             {(moduleType === 'attendance' || moduleType === 'grades' || moduleType === 'students') && (
               <div>
-                <label className="block text-xs font-semibold text-slate-600 mb-1.5">Kelas</label>
+                <label className="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">Kelas</label>
                 <div className="flex flex-wrap gap-2">
                   {db.classes.map((cls) => (
                     <button
@@ -424,7 +424,7 @@ export const ReportsPage: React.FC<ReportsPageProps> = ({ db }) => {
                       className={`min-h-[38px] px-3.5 rounded-xl text-xs font-semibold ${
                         activeClass?.id === cls.id
                           ? 'bg-emerald-100 text-emerald-950 border border-emerald-300'
-                          : 'bg-slate-100 text-slate-700'
+                          : 'bg-slate-100 dark:bg-slate-800 glass:bg-white/52 text-slate-700 dark:text-slate-300'
                       }`}
                     >
                       {cls.name}
@@ -436,7 +436,7 @@ export const ReportsPage: React.FC<ReportsPageProps> = ({ db }) => {
 
             {(moduleType === 'attendance' || moduleType === 'grades') && activeClass && (
               <div>
-                <label className="block text-xs font-semibold text-slate-600 mb-1.5">
+                <label className="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">
                   Mata Pelajaran
                 </label>
                 <div className="flex flex-wrap gap-2">
@@ -451,7 +451,7 @@ export const ReportsPage: React.FC<ReportsPageProps> = ({ db }) => {
                       className={`min-h-[36px] px-3 rounded-lg text-xs font-medium ${
                         selectedSubject === subj
                           ? 'bg-emerald-800 text-white'
-                          : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+                          : 'bg-slate-100 dark:bg-slate-800 glass:bg-white/52 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-600 glass:hover:bg-white/80'
                       }`}
                     >
                       {subj}
@@ -463,7 +463,7 @@ export const ReportsPage: React.FC<ReportsPageProps> = ({ db }) => {
 
             {moduleType === 'attendance' && (
               <div>
-                <label className="block text-xs font-semibold text-slate-600 mb-1.5">
+                <label className="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">
                   Bentuk Rekap Absensi
                 </label>
                 <div className="grid grid-cols-2 gap-2">
@@ -473,7 +473,7 @@ export const ReportsPage: React.FC<ReportsPageProps> = ({ db }) => {
                     className={`min-h-[42px] rounded-xl border text-xs font-semibold ${
                       attendanceMode === 'summary'
                         ? 'border-emerald-700 bg-emerald-50 text-emerald-950'
-                        : 'border-slate-200 text-slate-600'
+                        : 'border-slate-200 dark:border-slate-700 glass:border-white/75 text-slate-600 dark:text-slate-300'
                     }`}
                   >
                     Ringkas (Jumlah H, S, I, A &amp; %)
@@ -484,7 +484,7 @@ export const ReportsPage: React.FC<ReportsPageProps> = ({ db }) => {
                     className={`min-h-[42px] rounded-xl border text-xs font-semibold ${
                       attendanceMode === 'matrix'
                         ? 'border-emerald-700 bg-emerald-50 text-emerald-950'
-                        : 'border-slate-200 text-slate-600'
+                        : 'border-slate-200 dark:border-slate-700 glass:border-white/75 text-slate-600 dark:text-slate-300'
                     }`}
                   >
                     Per Tanggal (Matriks Hadir)
@@ -495,7 +495,7 @@ export const ReportsPage: React.FC<ReportsPageProps> = ({ db }) => {
 
             {moduleType === 'journal' && (
               <div>
-                <label className="block text-xs font-semibold text-slate-600 mb-1.5">
+                <label className="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">
                   Kategori Jurnal Mengajar
                 </label>
                 <div className="grid grid-cols-3 gap-2">
@@ -511,7 +511,7 @@ export const ReportsPage: React.FC<ReportsPageProps> = ({ db }) => {
                       className={`min-h-[42px] rounded-xl border text-xs font-semibold ${
                         journalFilter === f.id
                           ? 'border-emerald-700 bg-emerald-50 text-emerald-950'
-                          : 'border-slate-200 text-slate-600'
+                          : 'border-slate-200 dark:border-slate-700 glass:border-white/75 text-slate-600 dark:text-slate-300'
                       }`}
                     >
                       {f.label}
@@ -523,13 +523,13 @@ export const ReportsPage: React.FC<ReportsPageProps> = ({ db }) => {
 
             {moduleType === 'extracurricular' && (
               <div>
-                <label className="block text-xs font-semibold text-slate-600 mb-1.5">
+                <label className="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">
                   Pilih Program Ekskul / Les
                 </label>
                 <select
                   value={selectedEkskulId}
                   onChange={(e) => setSelectedEkskulId(e.target.value)}
-                  className="w-full min-h-[42px] rounded-xl border border-slate-200 px-3 text-sm bg-white"
+                  className="w-full min-h-[42px] rounded-xl border border-slate-200 dark:border-slate-700 glass:border-white/75 px-3 text-sm bg-white dark:bg-slate-900 glass:bg-white/62 glass:backdrop-blur-xl"
                 >
                   {db.extracurriculars.map((e) => (
                     <option key={e.id} value={e.id}>
@@ -541,20 +541,20 @@ export const ReportsPage: React.FC<ReportsPageProps> = ({ db }) => {
             )}
 
             {(moduleType === 'attendance' || moduleType === 'journal' || moduleType === 'labu') && (
-              <div className="space-y-2.5 pt-2 border-t border-slate-100">
-                <label className="block text-xs font-semibold text-slate-600">Rentang Tanggal</label>
+              <div className="space-y-2.5 pt-2 border-t border-slate-100 dark:border-slate-800 glass:border-white/60">
+                <label className="block text-xs font-semibold text-slate-600 dark:text-slate-300">Rentang Tanggal</label>
                 <div className="grid grid-cols-2 gap-3">
                   <input
                     type="date"
                     value={startDate}
                     onChange={(e) => setStartDate(e.target.value)}
-                    className="min-h-[42px] rounded-xl border border-slate-200 px-3 text-xs"
+                    className="min-h-[42px] rounded-xl border border-slate-200 dark:border-slate-700 glass:border-white/75 px-3 text-xs"
                   />
                   <input
                     type="date"
                     value={endDate}
                     onChange={(e) => setEndDate(e.target.value)}
-                    className="min-h-[42px] rounded-xl border border-slate-200 px-3 text-xs"
+                    className="min-h-[42px] rounded-xl border border-slate-200 dark:border-slate-700 glass:border-white/75 px-3 text-xs"
                   />
                 </div>
                 <div className="flex flex-wrap gap-2">
@@ -567,7 +567,7 @@ export const ReportsPage: React.FC<ReportsPageProps> = ({ db }) => {
                       key={r.id}
                       type="button"
                       onClick={() => setQuickRange(r.id)}
-                      className="min-h-[34px] px-3 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-medium text-slate-700"
+                      className="min-h-[34px] px-3 rounded-lg bg-slate-100 dark:bg-slate-800 glass:bg-white/52 hover:bg-slate-200 dark:hover:bg-slate-600 glass:hover:bg-white/80 text-xs font-medium text-slate-700 dark:text-slate-300"
                     >
                       {r.label}
                     </button>
@@ -577,9 +577,9 @@ export const ReportsPage: React.FC<ReportsPageProps> = ({ db }) => {
             )}
 
             {/* Paper & Orientation Options */}
-            <div className="grid grid-cols-2 gap-4 pt-3 border-t border-slate-100">
+            <div className="grid grid-cols-2 gap-4 pt-3 border-t border-slate-100 dark:border-slate-800 glass:border-white/60">
               <div>
-                <label className="block text-xs font-semibold text-slate-600 mb-1.5">
+                <label className="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">
                   Ukuran Kertas PDF
                 </label>
                 <div className="grid grid-cols-2 gap-2">
@@ -591,7 +591,7 @@ export const ReportsPage: React.FC<ReportsPageProps> = ({ db }) => {
                       className={`min-h-[40px] rounded-xl border text-xs font-semibold uppercase ${
                         paperSize === sz
                           ? 'border-emerald-700 bg-emerald-50 text-emerald-950'
-                          : 'border-slate-200 text-slate-600'
+                          : 'border-slate-200 dark:border-slate-700 glass:border-white/75 text-slate-600 dark:text-slate-300'
                       }`}
                     >
                       {sz === 'f4' ? 'F4 (Folio)' : 'A4'}
@@ -601,7 +601,7 @@ export const ReportsPage: React.FC<ReportsPageProps> = ({ db }) => {
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-600 mb-1.5">
+                <label className="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">
                   Orientasi PDF
                 </label>
                 <div className="grid grid-cols-2 gap-2">
@@ -616,7 +616,7 @@ export const ReportsPage: React.FC<ReportsPageProps> = ({ db }) => {
                       className={`min-h-[40px] rounded-xl border text-xs font-semibold ${
                         orientation === o.id
                           ? 'border-emerald-700 bg-emerald-50 text-emerald-950'
-                          : 'border-slate-200 text-slate-600'
+                          : 'border-slate-200 dark:border-slate-700 glass:border-white/75 text-slate-600 dark:text-slate-300'
                       }`}
                     >
                       {o.label}
@@ -650,35 +650,35 @@ export const ReportsPage: React.FC<ReportsPageProps> = ({ db }) => {
 
         {/* Right: Live Official Letterhead Preview */}
         <div className="lg:col-span-5">
-          <div className="rounded-2xl bg-white border border-slate-200/90 p-5 space-y-4 sticky top-6">
+          <div className="rounded-2xl bg-white dark:bg-slate-900 glass:bg-white/62 glass:backdrop-blur-xl border border-slate-200/90 dark:border-slate-800 glass:border-white/75 p-5 space-y-4 sticky top-6">
             <div className="flex items-center justify-between">
-              <p className="text-xs font-bold text-slate-500">Pratinjau Format Resmi Sekolah</p>
-              <span className="inline-flex items-center gap-1 text-[11px] font-mono text-slate-400">
+              <p className="text-xs font-bold text-slate-500 dark:text-slate-400">Pratinjau Format Resmi Sekolah</p>
+              <span className="inline-flex items-center gap-1 text-[11px] font-mono text-slate-400 dark:text-slate-500">
                 <Printer className="w-3.5 h-3.5" />
                 {paperSize.toUpperCase()} · {orientation === 'portrait' ? 'Potret' : 'Lanskap'}
               </span>
             </div>
 
-            <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs text-[10px] text-slate-800 space-y-3">
+            <div className="rounded-xl border border-slate-200 dark:border-slate-700 glass:border-white/75 bg-white dark:bg-slate-900 glass:bg-white/62 glass:backdrop-blur-xl p-5 shadow-xs text-[10px] text-slate-800 dark:text-slate-200 space-y-3">
               {/* Mini Official Kop Surat */}
               <div className="flex items-center gap-3 pb-2.5 border-b-2 border-emerald-900">
                 <BrandLogo logoDataUrl={db.branding.logoDataUrl} size="md" />
                 <div className="flex-1 text-center leading-tight">
-                  <p className="font-bold text-[9px] text-slate-700 uppercase">
+                  <p className="font-bold text-[9px] text-slate-700 dark:text-slate-300 uppercase">
                     {db.branding.foundationName}
                   </p>
-                  <p className="font-bold text-xs text-emerald-900 uppercase mt-0.5">
+                  <p className="font-bold text-xs text-emerald-900 dark:text-emerald-200 uppercase mt-0.5">
                     {db.branding.institutionName}
                   </p>
-                  <p className="text-[8px] text-slate-500 mt-0.5">{db.branding.address}</p>
+                  <p className="text-[8px] text-slate-500 dark:text-slate-400 mt-0.5">{db.branding.address}</p>
                 </div>
               </div>
 
-              <p className="text-center font-bold text-[11px] text-slate-900 pt-1">
+              <p className="text-center font-bold text-[11px] text-slate-900 dark:text-slate-100 pt-1">
                 {previewTitle}
               </p>
 
-              <div className="grid grid-cols-2 gap-1 text-[9px] text-slate-600">
+              <div className="grid grid-cols-2 gap-1 text-[9px] text-slate-600 dark:text-slate-300">
                 <p>
                   <strong>Guru:</strong> {db.profile.fullName}
                 </p>
@@ -688,19 +688,19 @@ export const ReportsPage: React.FC<ReportsPageProps> = ({ db }) => {
               </div>
 
               {/* Representative Skeleton Table Lines */}
-              <div className="border border-slate-200 rounded overflow-hidden">
+              <div className="border border-slate-200 dark:border-slate-700 glass:border-white/75 rounded overflow-hidden">
                 <div className="bg-emerald-900 text-white px-2.5 py-1.5 grid grid-cols-4 font-semibold text-[8.5px]">
                   <span>No</span>
                   <span className="col-span-2">Uraian / Nama Santri</span>
                   <span className="text-right">Keterangan</span>
                 </div>
-                <div className="divide-y divide-slate-100 text-[8.5px] text-slate-500">
+                <div className="divide-y divide-slate-100 dark:divide-slate-800 glass:divide-white/55 text-[8.5px] text-slate-500 dark:text-slate-400">
                   <div className="px-2.5 py-1.5 grid grid-cols-4">
                     <span>1</span>
                     <span className="col-span-2">Data tersinkron otomatis dari perangkat</span>
                     <span className="text-right font-mono">Resmi</span>
                   </div>
-                  <div className="px-2.5 py-1.5 grid grid-cols-4 bg-slate-50">
+                  <div className="px-2.5 py-1.5 grid grid-cols-4 bg-slate-50 dark:bg-slate-800/80 glass:bg-white/45">
                     <span>2</span>
                     <span className="col-span-2">Siap dicetak atau dibagikan langsung</span>
                     <span className="text-right font-mono">Resmi</span>
@@ -709,20 +709,20 @@ export const ReportsPage: React.FC<ReportsPageProps> = ({ db }) => {
               </div>
 
               {/* Signature Preview */}
-              <div className="pt-4 grid grid-cols-2 gap-4 text-[8.5px] text-slate-700">
+              <div className="pt-4 grid grid-cols-2 gap-4 text-[8.5px] text-slate-700 dark:text-slate-300">
                 <div>
                   <p>Mengetahui,</p>
                   <p>{db.branding.principalTitle}</p>
-                  <p className="mt-6 font-bold text-slate-900">{db.branding.principalName}</p>
-                  <p className="text-slate-500">{db.branding.principalNip}</p>
+                  <p className="mt-6 font-bold text-slate-900 dark:text-slate-100">{db.branding.principalName}</p>
+                  <p className="text-slate-500 dark:text-slate-400">{db.branding.principalNip}</p>
                 </div>
                 <div className="text-right">
                   <p>
                     {db.branding.city}, {formatTodayIndonesian()}
                   </p>
                   <p>Guru Pengampu,</p>
-                  <p className="mt-6 font-bold text-slate-900">{db.profile.fullName}</p>
-                  <p className="text-slate-500">{db.profile.nipNiy}</p>
+                  <p className="mt-6 font-bold text-slate-900 dark:text-slate-100">{db.profile.fullName}</p>
+                  <p className="text-slate-500 dark:text-slate-400">{db.profile.nipNiy}</p>
                 </div>
               </div>
             </div>

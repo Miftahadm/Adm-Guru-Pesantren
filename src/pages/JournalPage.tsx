@@ -414,8 +414,8 @@ export const JournalPage: React.FC<JournalPageProps> = ({
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-xl sm:text-2xl font-bold text-slate-900">Jurnal Mengajar</h1>
-          <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
+          <h1 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-slate-100">Jurnal Mengajar</h1>
+          <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-0.5">
             Tersinkron otomatis dengan Labu (Laporan Bulanan) · Atur Kop Gambar &amp; Preview, impor Excel, serta Terusan otomatis antarbulan
           </p>
         </div>
@@ -426,9 +426,9 @@ export const JournalPage: React.FC<JournalPageProps> = ({
               setFormatInitialTab('settings');
               setFormatModalOpen(true);
             }}
-            className="min-h-[38px] px-3 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap"
+            className="min-h-[38px] px-3 rounded-xl border border-slate-200 dark:border-slate-700 glass:border-white/75 bg-white dark:bg-slate-900 glass:bg-white/62 glass:backdrop-blur-xl hover:bg-slate-50 dark:hover:bg-slate-800 glass:hover:bg-white/65 text-slate-700 dark:text-slate-300 text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap"
           >
-            <Settings className="w-3.5 h-3.5 text-emerald-800" />
+            <Settings className="w-3.5 h-3.5 text-emerald-800 dark:text-emerald-300" />
             Pengaturan
           </button>
           <button
@@ -437,7 +437,7 @@ export const JournalPage: React.FC<JournalPageProps> = ({
               setFormatInitialTab('preview');
               setFormatModalOpen(true);
             }}
-            className="min-h-[38px] px-3 rounded-xl border border-emerald-700 bg-emerald-50 hover:bg-emerald-100 text-emerald-900 text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap"
+            className="min-h-[38px] px-3 rounded-xl border border-emerald-700 bg-emerald-50 dark:bg-emerald-950/55 glass:bg-emerald-50/65 hover:bg-emerald-100 dark:hover:bg-emerald-900/70 glass:hover:bg-emerald-100/85 text-emerald-900 dark:text-emerald-200 text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap"
           >
             <Eye className="w-3.5 h-3.5" />
             Preview
@@ -464,7 +464,7 @@ export const JournalPage: React.FC<JournalPageProps> = ({
 
       {/* Mode Filter & Terusan / Impor / Info Teknis / Non-Class Category Manager */}
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-        <div className="flex items-center gap-1 p-1 rounded-xl bg-white border border-slate-200/90 w-fit">
+        <div className="flex items-center gap-1 p-1 rounded-xl bg-white dark:bg-slate-900 glass:bg-white/62 glass:backdrop-blur-xl border border-slate-200/90 dark:border-slate-800 glass:border-white/75 w-fit">
           {[
             { id: 'all' as const, label: 'Semua Jurnal' },
             { id: 'in_class' as const, label: 'Di Kelas' },
@@ -477,7 +477,7 @@ export const JournalPage: React.FC<JournalPageProps> = ({
               className={`min-h-[38px] px-3.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-colors ${
                 filterCategory === f.id
                   ? 'bg-emerald-800 text-white'
-                  : 'text-slate-600 hover:text-slate-900'
+                  : 'text-slate-600 dark:text-slate-300 hover:text-slate-900'
               }`}
             >
               {f.label}
@@ -492,9 +492,9 @@ export const JournalPage: React.FC<JournalPageProps> = ({
               setTerusanInitialTab('import');
               setTerusanModalOpen(true);
             }}
-            className="min-h-[40px] px-3.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700 inline-flex items-center gap-1.5 whitespace-nowrap"
+            className="min-h-[40px] px-3.5 rounded-xl border border-slate-200 dark:border-slate-700 glass:border-white/75 bg-white dark:bg-slate-900 glass:bg-white/62 glass:backdrop-blur-xl hover:bg-slate-50 dark:hover:bg-slate-800 glass:hover:bg-white/65 text-xs font-semibold text-slate-700 dark:text-slate-300 inline-flex items-center gap-1.5 whitespace-nowrap"
           >
-            <Upload className="w-4 h-4 text-emerald-800" />
+            <Upload className="w-4 h-4 text-emerald-800 dark:text-emerald-300" />
             Impor Excel/CSV
           </button>
           <button
@@ -503,25 +503,25 @@ export const JournalPage: React.FC<JournalPageProps> = ({
               setTerusanInitialTab('terusan');
               setTerusanModalOpen(true);
             }}
-            className="min-h-[40px] px-3.5 rounded-xl border border-amber-300 bg-amber-50 hover:bg-amber-100 text-xs font-bold text-amber-950 inline-flex items-center gap-1.5 whitespace-nowrap"
+            className="min-h-[40px] px-3.5 rounded-xl border border-amber-300 dark:border-amber-700/80 bg-amber-50 dark:bg-amber-950/45 glass:bg-amber-50/65 hover:bg-amber-100 dark:hover:bg-amber-900/70 text-xs font-bold text-amber-950 dark:text-amber-100 inline-flex items-center gap-1.5 whitespace-nowrap"
           >
-            <RefreshCw className="w-4 h-4 text-amber-700" />
+            <RefreshCw className="w-4 h-4 text-amber-700 dark:text-amber-400" />
             Terusan Otomatis
           </button>
           <button
             type="button"
             onClick={() => setInfoModalOpen(true)}
-            className="min-h-[40px] px-3 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700 inline-flex items-center gap-1.5 whitespace-nowrap"
+            className="min-h-[40px] px-3 rounded-xl border border-slate-200 dark:border-slate-700 glass:border-white/75 bg-white dark:bg-slate-900 glass:bg-white/62 glass:backdrop-blur-xl hover:bg-slate-50 dark:hover:bg-slate-800 glass:hover:bg-white/65 text-xs font-semibold text-slate-700 dark:text-slate-300 inline-flex items-center gap-1.5 whitespace-nowrap"
           >
-            <Info className="w-4 h-4 text-emerald-800" />
+            <Info className="w-4 h-4 text-emerald-800 dark:text-emerald-300" />
             Info Teknis
           </button>
           <button
             type="button"
             onClick={() => setTypesModalOpen(true)}
-            className="min-h-[40px] px-3.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700 inline-flex items-center gap-1.5 whitespace-nowrap"
+            className="min-h-[40px] px-3.5 rounded-xl border border-slate-200 dark:border-slate-700 glass:border-white/75 bg-white dark:bg-slate-900 glass:bg-white/62 glass:backdrop-blur-xl hover:bg-slate-50 dark:hover:bg-slate-800 glass:hover:bg-white/65 text-xs font-semibold text-slate-700 dark:text-slate-300 inline-flex items-center gap-1.5 whitespace-nowrap"
           >
-            <Settings2 className="w-4 h-4 text-slate-600" />
+            <Settings2 className="w-4 h-4 text-slate-600 dark:text-slate-300" />
             Jenis Non Kelas
           </button>
           <button
@@ -536,15 +536,15 @@ export const JournalPage: React.FC<JournalPageProps> = ({
       </div>
 
       {syncNotice && (
-        <div className="rounded-2xl bg-emerald-50 border border-emerald-200 px-4 py-2.5 flex items-center justify-between gap-2 text-xs text-emerald-950 font-medium">
+        <div className="rounded-2xl bg-emerald-50 dark:bg-emerald-950/55 glass:bg-emerald-50/65 border border-emerald-200 dark:border-emerald-800/70 glass:border-emerald-200/80 px-4 py-2.5 flex items-center justify-between gap-2 text-xs text-emerald-950 dark:text-emerald-100 font-medium">
           <div className="flex items-center gap-2">
-            <CheckCircle2 className="w-4 h-4 text-emerald-700 shrink-0" />
+            <CheckCircle2 className="w-4 h-4 text-emerald-700 dark:text-emerald-400 shrink-0" />
             <span>{syncNotice}</span>
           </div>
           <button
             type="button"
             onClick={() => setSyncNotice(null)}
-            className="text-emerald-800 hover:text-emerald-950 font-semibold"
+            className="text-emerald-800 dark:text-emerald-300 hover:text-emerald-950 dark:hover:text-emerald-100 font-semibold"
           >
             Tutup
           </button>
@@ -554,23 +554,23 @@ export const JournalPage: React.FC<JournalPageProps> = ({
       {/* Main Split: Calendar (Left) + Daily Journal Entries (Right) */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
         {/* Monthly Calendar Card */}
-        <div className="lg:col-span-5 rounded-2xl bg-white border border-slate-200/90 p-5 h-fit">
+        <div className="lg:col-span-5 rounded-2xl bg-white dark:bg-slate-900 glass:bg-white/62 glass:backdrop-blur-xl border border-slate-200/90 dark:border-slate-800 glass:border-white/75 p-5 h-fit">
           <div className="flex items-center justify-between mb-4">
             <button
               type="button"
               onClick={() => shiftMonth(-1)}
-              className="w-10 h-10 rounded-xl border border-slate-200 hover:bg-slate-50 flex items-center justify-center text-slate-600"
+              className="w-10 h-10 rounded-xl border border-slate-200 dark:border-slate-700 glass:border-white/75 hover:bg-slate-50 dark:hover:bg-slate-800 glass:hover:bg-white/65 flex items-center justify-center text-slate-600 dark:text-slate-300"
               aria-label="Bulan sebelumnya"
             >
               <ChevronLeft className="w-4 h-4" />
             </button>
-            <h2 className="text-sm font-bold text-slate-900">
+            <h2 className="text-sm font-bold text-slate-900 dark:text-slate-100">
               {MONTH_NAMES[viewMonth]} {viewYear}
             </h2>
             <button
               type="button"
               onClick={() => shiftMonth(1)}
-              className="w-10 h-10 rounded-xl border border-slate-200 hover:bg-slate-50 flex items-center justify-center text-slate-600"
+              className="w-10 h-10 rounded-xl border border-slate-200 dark:border-slate-700 glass:border-white/75 hover:bg-slate-50 dark:hover:bg-slate-800 glass:hover:bg-white/65 flex items-center justify-center text-slate-600 dark:text-slate-300"
               aria-label="Bulan berikutnya"
             >
               <ChevronRight className="w-4 h-4" />
@@ -579,7 +579,7 @@ export const JournalPage: React.FC<JournalPageProps> = ({
 
           <div className="grid grid-cols-7 gap-1 text-center mb-2">
             {WEEKDAY_LABELS.map((w) => (
-              <span key={w} className="text-[11px] font-semibold text-slate-400 py-1">
+              <span key={w} className="text-[11px] font-semibold text-slate-400 dark:text-slate-500 py-1">
                 {w}
               </span>
             ))}
@@ -611,10 +611,10 @@ export const JournalPage: React.FC<JournalPageProps> = ({
                       : kaldikDay.isHoliday
                         ? 'bg-rose-50 text-rose-900 font-bold border border-rose-200 hover:bg-rose-100'
                         : isToday
-                          ? 'bg-emerald-50 text-emerald-900 font-bold border border-emerald-200'
+                          ? 'bg-emerald-50 text-emerald-900 dark:text-emerald-200 font-bold border border-emerald-200 dark:border-emerald-800/70 glass:border-emerald-200/80'
                           : hasKaldikUjian
                             ? 'bg-indigo-50/70 text-indigo-900 font-semibold border border-indigo-200/70 hover:bg-indigo-100'
-                            : 'text-slate-700 hover:bg-slate-100'
+                            : 'text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 glass:hover:bg-white/70'
                   }`}
                 >
                   <span>{cell.day}</span>
@@ -648,7 +648,7 @@ export const JournalPage: React.FC<JournalPageProps> = ({
             })}
           </div>
 
-          <div className="mt-4 pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500">
+          <div className="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800 glass:border-white/60 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500 dark:text-slate-400">
             <span className="inline-flex items-center gap-1.5">
               <span className="w-2 h-2 rounded-full bg-emerald-600" />
               Di Kelas
@@ -669,7 +669,7 @@ export const JournalPage: React.FC<JournalPageProps> = ({
                 setViewMonth(now.getMonth());
                 setSelectedDate(todayISO);
               }}
-              className="font-semibold text-emerald-800 hover:underline"
+              className="font-semibold text-emerald-800 dark:text-emerald-300 hover:underline"
             >
               Hari Ini
             </button>
@@ -680,10 +680,10 @@ export const JournalPage: React.FC<JournalPageProps> = ({
         <div className="lg:col-span-7 space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <h2 className="text-sm font-bold text-slate-900">
+              <h2 className="text-sm font-bold text-slate-900 dark:text-slate-100">
                 {formatIndonesianDate(selectedDate)}
               </h2>
-              <p className="text-xs text-slate-500 tabular-nums">
+              <p className="text-xs text-slate-500 dark:text-slate-400 tabular-nums">
                 {selectedDateJournals.length} catatan jurnal
               </p>
             </div>
@@ -691,14 +691,14 @@ export const JournalPage: React.FC<JournalPageProps> = ({
               <button
                 type="button"
                 onClick={() => openNewEntry('in_class')}
-                className="min-h-[38px] px-3 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-900 text-xs font-semibold inline-flex items-center gap-1.5"
+                className="min-h-[38px] px-3 rounded-xl bg-emerald-50 dark:bg-emerald-950/55 glass:bg-emerald-50/65 hover:bg-emerald-100 dark:hover:bg-emerald-900/70 glass:hover:bg-emerald-100/85 border border-emerald-200 dark:border-emerald-800/70 glass:border-emerald-200/80 text-emerald-900 dark:text-emerald-200 text-xs font-semibold inline-flex items-center gap-1.5"
               >
                 <BookOpen className="w-3.5 h-3.5" />+ Di Kelas
               </button>
               <button
                 type="button"
                 onClick={() => openNewEntry('non_class')}
-                className="min-h-[38px] px-3 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-900 text-xs font-semibold inline-flex items-center gap-1.5"
+                className="min-h-[38px] px-3 rounded-xl bg-amber-50 dark:bg-amber-950/45 glass:bg-amber-50/65 hover:bg-amber-100 dark:hover:bg-amber-900/70 border border-amber-200 dark:border-amber-800/70 glass:border-amber-200/80 text-amber-900 dark:text-amber-200 text-xs font-semibold inline-flex items-center gap-1.5"
               >
                 <Briefcase className="w-3.5 h-3.5" />+ Non Kelas
               </button>
@@ -726,12 +726,12 @@ export const JournalPage: React.FC<JournalPageProps> = ({
 
           {/* Smart Continuity Prompt when viewed month is still empty */}
           {!viewedMonthHasJournals && availableMonths.length > 0 && (
-            <div className="rounded-2xl bg-amber-50 border border-amber-200 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="rounded-2xl bg-amber-50 dark:bg-amber-950/45 glass:bg-amber-50/65 border border-amber-200 dark:border-amber-800/70 glass:border-amber-200/80 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div>
-                <p className="text-xs font-bold text-amber-950">
+                <p className="text-xs font-bold text-amber-950 dark:text-amber-100">
                   Terusan Otomatis untuk {MONTH_NAMES[viewMonth]} {viewYear}
                 </p>
-                <p className="text-xs text-amber-800 mt-0.5 leading-relaxed">
+                <p className="text-xs text-amber-800 dark:text-amber-300 mt-0.5 leading-relaxed">
                   Bulan ini belum memiliki jurnal. Lanjutkan pola KBM &amp; Non Kelas dari{' '}
                   <strong>{availableMonths[0].label}</strong> otomatis sesuai hari dan tanggal kalender{' '}
                   {MONTH_NAMES[viewMonth]} {viewYear}.
@@ -752,11 +752,11 @@ export const JournalPage: React.FC<JournalPageProps> = ({
           )}
 
           {selectedDateJournals.length === 0 ? (
-            <div className="rounded-2xl bg-white border border-slate-200/90 p-8 text-center">
-              <p className="text-sm font-semibold text-slate-700">
+            <div className="rounded-2xl bg-white dark:bg-slate-900 glass:bg-white/62 glass:backdrop-blur-xl border border-slate-200/90 dark:border-slate-800 glass:border-white/75 p-8 text-center">
+              <p className="text-sm font-semibold text-slate-700 dark:text-slate-300">
                 Belum ada jurnal pada {formatIndonesianDate(selectedDate)}
               </p>
-              <p className="text-xs text-slate-500 mt-1">
+              <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
                 Pilih <strong>+ Di Kelas</strong>, <strong>+ Non Kelas</strong>, atau gunakan{' '}
                 <strong>Impor Excel / Terusan Otomatis</strong> untuk pengisian satu bulan penuh.
               </p>
@@ -768,27 +768,27 @@ export const JournalPage: React.FC<JournalPageProps> = ({
                 return (
                   <article
                     key={entry.id}
-                    className="rounded-2xl bg-white border border-slate-200/90 p-5 space-y-3"
+                    className="rounded-2xl bg-white dark:bg-slate-900 glass:bg-white/62 glass:backdrop-blur-xl border border-slate-200/90 dark:border-slate-800 glass:border-white/75 p-5 space-y-3"
                   >
                     <div className="flex items-start justify-between gap-3">
                       <div>
-                        <p className="text-xs font-semibold text-slate-500 tabular-nums flex flex-wrap items-center gap-1.5">
-                          <span className={isInClass ? 'text-emerald-800' : 'text-amber-700'}>
+                        <p className="text-xs font-semibold text-slate-500 dark:text-slate-400 tabular-nums flex flex-wrap items-center gap-1.5">
+                          <span className={isInClass ? 'text-emerald-800 dark:text-emerald-300' : 'text-amber-700 dark:text-amber-400'}>
                             {isInClass ? 'Di Kelas' : 'Non Kelas'}
                           </span>
                           {entry.jamKe && (
-                            <span className="px-1.5 py-0.5 rounded bg-slate-100 text-slate-700 font-mono text-[10px]">
+                            <span className="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 glass:bg-white/52 text-slate-700 dark:text-slate-300 font-mono text-[10px]">
                               Jam {entry.jamKe}
                             </span>
                           )}
                           <span>· {entry.startTime}–{entry.endTime}</span>
                           {entry.hasil && (
-                            <span className="px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-800 text-[10px]">
+                            <span className="px-1.5 py-0.5 rounded bg-emerald-50 dark:bg-emerald-950/55 glass:bg-emerald-50/65 text-emerald-800 dark:text-emerald-300 text-[10px]">
                               {entry.hasil} ({entry.volume || '1 Keg'})
                             </span>
                           )}
                           {entry.sourceBatch === 'terusan' && (
-                            <span className="px-1.5 py-0.5 rounded bg-amber-50 text-amber-800 text-[10px]">
+                            <span className="px-1.5 py-0.5 rounded bg-amber-50 dark:bg-amber-950/45 glass:bg-amber-50/65 text-amber-800 dark:text-amber-300 text-[10px]">
                               Terusan
                             </span>
                           )}
@@ -796,7 +796,7 @@ export const JournalPage: React.FC<JournalPageProps> = ({
                             ? ` · Pengingat ${entry.reminderTime}`
                             : ''}
                         </p>
-                        <h3 className="text-base font-bold text-slate-900 mt-1">
+                        <h3 className="text-base font-bold text-slate-900 dark:text-slate-100 mt-1">
                           {isInClass
                             ? `${entry.className} · ${entry.subject}`
                             : entry.nonClassType}
@@ -807,7 +807,7 @@ export const JournalPage: React.FC<JournalPageProps> = ({
                         <button
                           type="button"
                           onClick={() => openEditEntry(entry)}
-                          className="w-9 h-9 rounded-xl hover:bg-slate-100 flex items-center justify-center text-slate-500"
+                          className="w-9 h-9 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-700 glass:hover:bg-white/70 flex items-center justify-center text-slate-500 dark:text-slate-400"
                           aria-label="Edit jurnal"
                         >
                           <Edit3 className="w-4 h-4" />
@@ -815,7 +815,7 @@ export const JournalPage: React.FC<JournalPageProps> = ({
                         <button
                           type="button"
                           onClick={() => handleDeleteEntry(entry.id)}
-                          className="w-9 h-9 rounded-xl hover:bg-rose-50 hover:text-rose-700 flex items-center justify-center text-slate-400"
+                          className="w-9 h-9 rounded-xl hover:bg-rose-50 dark:hover:bg-rose-950/60 glass:hover:bg-rose-50/80 hover:text-rose-700 dark:hover:text-rose-300 flex items-center justify-center text-slate-400 dark:text-slate-500"
                           aria-label="Hapus jurnal"
                         >
                           <Trash2 className="w-4 h-4" />
@@ -824,43 +824,43 @@ export const JournalPage: React.FC<JournalPageProps> = ({
                     </div>
 
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-                      <div className="rounded-xl bg-slate-50 p-3">
-                        <p className="font-semibold text-slate-500">
+                      <div className="rounded-xl bg-slate-50 dark:bg-slate-800/80 glass:bg-white/45 p-3">
+                        <p className="font-semibold text-slate-500 dark:text-slate-400">
                           {isInClass ? 'Materi Pokok' : 'Lokasi / Unit'}
                         </p>
-                        <p className="text-slate-900 mt-1 leading-relaxed">
+                        <p className="text-slate-900 dark:text-slate-100 mt-1 leading-relaxed">
                           {isInClass ? entry.material || '-' : entry.location || '-'}
                         </p>
                       </div>
-                      <div className="rounded-xl bg-slate-50 p-3">
-                        <p className="font-semibold text-slate-500">Kegiatan</p>
-                        <p className="text-slate-900 mt-1 leading-relaxed">
+                      <div className="rounded-xl bg-slate-50 dark:bg-slate-800/80 glass:bg-white/45 p-3">
+                        <p className="font-semibold text-slate-500 dark:text-slate-400">Kegiatan</p>
+                        <p className="text-slate-900 dark:text-slate-100 mt-1 leading-relaxed">
                           {entry.activity || '-'}
                         </p>
                       </div>
                     </div>
 
                     {entry.notes && (
-                      <p className="text-xs text-slate-600 leading-relaxed pt-1 border-t border-slate-100">
-                        <strong className="text-slate-700">Catatan:</strong> {entry.notes}
+                      <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed pt-1 border-t border-slate-100 dark:border-slate-800 glass:border-white/60">
+                        <strong className="text-slate-700 dark:text-slate-300">Catatan:</strong> {entry.notes}
                       </p>
                     )}
 
                     {entry.photoDataUrl && (
-                      <div className="pt-2 border-t border-slate-100 flex items-center justify-between gap-3">
+                      <div className="pt-2 border-t border-slate-100 dark:border-slate-800 glass:border-white/60 flex items-center justify-between gap-3">
                         <div className="flex items-center gap-3 min-w-0">
                           <img
                             src={entry.photoDataUrl}
                             alt={entry.photoCaption || 'Bukti Fisik Kegiatan'}
                             onClick={() => setPreviewPhotoEntry(entry)}
-                            className="w-16 h-12 rounded-xl object-cover border border-emerald-200 cursor-pointer hover:opacity-90 shrink-0"
+                            className="w-16 h-12 rounded-xl object-cover border border-emerald-200 dark:border-emerald-800/70 glass:border-emerald-200/80 cursor-pointer hover:opacity-90 shrink-0"
                           />
                           <div className="min-w-0">
-                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-800 text-[10px] font-bold">
+                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-emerald-50 dark:bg-emerald-950/55 glass:bg-emerald-50/65 text-emerald-800 dark:text-emerald-300 text-[10px] font-bold">
                               <Camera className="w-3 h-3" />
                               Lampiran Bukti Fisik Foto
                             </span>
-                            <p className="text-xs text-slate-600 truncate mt-0.5">
+                            <p className="text-xs text-slate-600 dark:text-slate-300 truncate mt-0.5">
                               {entry.photoCaption || 'Dokumentasi kegiatan KBM / Non-KBM'}
                             </p>
                           </div>
@@ -868,7 +868,7 @@ export const JournalPage: React.FC<JournalPageProps> = ({
                         <button
                           type="button"
                           onClick={() => setPreviewPhotoEntry(entry)}
-                          className="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold shrink-0"
+                          className="px-2.5 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 glass:bg-white/52 hover:bg-slate-200 dark:hover:bg-slate-600 glass:hover:bg-white/80 text-slate-700 dark:text-slate-300 text-xs font-semibold shrink-0"
                         >
                           Lihat Foto
                         </button>
@@ -885,13 +885,13 @@ export const JournalPage: React.FC<JournalPageProps> = ({
       {/* Preview Lampiran Foto Bukti Kegiatan Modal */}
       {previewPhotoEntry && previewPhotoEntry.photoDataUrl && (
         <div className="fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white rounded-2xl max-w-xl w-full p-4 sm:p-5 space-y-3 shadow-2xl">
+          <div className="bg-white dark:bg-slate-900 glass:bg-white/62 glass:backdrop-blur-xl rounded-2xl max-w-xl w-full p-4 sm:p-5 space-y-3 shadow-2xl">
             <div className="flex items-center justify-between gap-3">
               <div>
-                <span className="text-[11px] font-bold uppercase text-emerald-800 block">
+                <span className="text-[11px] font-bold uppercase text-emerald-800 dark:text-emerald-300 block">
                   Bukti Fisik Dokumentasi Jurnal ({previewPhotoEntry.date})
                 </span>
-                <h3 className="text-sm sm:text-base font-bold text-slate-900">
+                <h3 className="text-sm sm:text-base font-bold text-slate-900 dark:text-slate-100">
                   {previewPhotoEntry.category === 'in_class'
                     ? `${previewPhotoEntry.className} · ${previewPhotoEntry.subject}`
                     : previewPhotoEntry.nonClassType}
@@ -900,7 +900,7 @@ export const JournalPage: React.FC<JournalPageProps> = ({
               <button
                 type="button"
                 onClick={() => setPreviewPhotoEntry(null)}
-                className="w-8 h-8 rounded-lg flex items-center justify-center text-slate-500 hover:bg-slate-100"
+                className="w-8 h-8 rounded-lg flex items-center justify-center text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-700 glass:hover:bg-white/70"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -910,7 +910,7 @@ export const JournalPage: React.FC<JournalPageProps> = ({
               alt={previewPhotoEntry.photoCaption || 'Dokumentasi Kegiatan'}
               className="w-full max-h-[65vh] object-contain rounded-xl bg-slate-950"
             />
-            <p className="text-xs text-slate-600">
+            <p className="text-xs text-slate-600 dark:text-slate-300">
               <strong>Keterangan Foto:</strong>{' '}
               {previewPhotoEntry.photoCaption || previewPhotoEntry.activity}
             </p>
@@ -923,19 +923,19 @@ export const JournalPage: React.FC<JournalPageProps> = ({
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/50 backdrop-blur-xs p-4 overflow-y-auto">
           <form
             onSubmit={handleSaveEntry}
-            className="w-full max-w-lg rounded-3xl bg-white border border-slate-200 shadow-2xl overflow-hidden my-auto"
+            className="w-full max-w-lg rounded-3xl bg-white dark:bg-slate-900 glass:bg-white/62 glass:backdrop-blur-xl border border-slate-200 dark:border-slate-700 glass:border-white/75 shadow-2xl overflow-hidden my-auto"
           >
-            <div className="px-6 py-4 border-b border-slate-200 flex items-center justify-between">
+            <div className="px-6 py-4 border-b border-slate-200 dark:border-slate-700 glass:border-white/75 flex items-center justify-between">
               <div>
-                <h3 className="text-base font-bold text-slate-900">
+                <h3 className="text-base font-bold text-slate-900 dark:text-slate-100">
                   {editingId ? 'Edit Catatan Jurnal' : 'Tulis Jurnal Baru'}
                 </h3>
-                <p className="text-xs text-slate-500">{formatIndonesianDate(entryDate)}</p>
+                <p className="text-xs text-slate-500 dark:text-slate-400">{formatIndonesianDate(entryDate)}</p>
               </div>
               <button
                 type="button"
                 onClick={() => setModalOpen(false)}
-                className="w-9 h-9 rounded-lg flex items-center justify-center text-slate-500 hover:bg-slate-100"
+                className="w-9 h-9 rounded-lg flex items-center justify-center text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-700 glass:hover:bg-white/70"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -944,17 +944,17 @@ export const JournalPage: React.FC<JournalPageProps> = ({
             <div className="p-6 space-y-4 max-h-[72vh] overflow-y-auto">
               {/* Dual Category Switcher */}
               <div>
-                <label className="block text-xs font-medium text-slate-600 mb-1.5">
+                <label className="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1.5">
                   Pilihan Kategori Jurnal
                 </label>
-                <div className="grid grid-cols-2 gap-2 p-1 rounded-xl bg-slate-100">
+                <div className="grid grid-cols-2 gap-2 p-1 rounded-xl bg-slate-100 dark:bg-slate-800 glass:bg-white/52">
                   <button
                     type="button"
                     onClick={() => setCategory('in_class')}
                     className={`min-h-[42px] rounded-lg text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition-colors ${
                       category === 'in_class'
                         ? 'bg-emerald-800 text-white shadow-xs'
-                        : 'text-slate-600'
+                        : 'text-slate-600 dark:text-slate-300'
                     }`}
                   >
                     <BookOpen className="w-4 h-4" />
@@ -966,7 +966,7 @@ export const JournalPage: React.FC<JournalPageProps> = ({
                     className={`min-h-[42px] rounded-lg text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition-colors ${
                       category === 'non_class'
                         ? 'bg-amber-700 text-white shadow-xs'
-                        : 'text-slate-600'
+                        : 'text-slate-600 dark:text-slate-300'
                     }`}
                   >
                     <Briefcase className="w-4 h-4" />
@@ -977,7 +977,7 @@ export const JournalPage: React.FC<JournalPageProps> = ({
 
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                 <div className="col-span-2 sm:col-span-1">
-                  <label className="block text-xs font-medium text-slate-600 mb-1.5">
+                  <label className="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1.5">
                     Tanggal
                   </label>
                   <input
@@ -985,11 +985,11 @@ export const JournalPage: React.FC<JournalPageProps> = ({
                     required
                     value={entryDate}
                     onChange={(e) => setEntryDate(e.target.value)}
-                    className="w-full min-h-[42px] rounded-xl border border-slate-200 px-2.5 text-xs font-mono focus:border-emerald-700 focus:outline-none"
+                    className="w-full min-h-[42px] rounded-xl border border-slate-200 dark:border-slate-700 glass:border-white/75 px-2.5 text-xs font-mono focus:border-emerald-700 dark:focus:border-emerald-400 focus:outline-none"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-slate-600 mb-1.5">
+                  <label className="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1.5">
                     Jam Ke-
                   </label>
                   <input
@@ -997,11 +997,11 @@ export const JournalPage: React.FC<JournalPageProps> = ({
                     value={jamKe}
                     onChange={(e) => setJamKe(e.target.value)}
                     placeholder="Contoh: 1-2"
-                    className="w-full min-h-[42px] rounded-xl border border-slate-200 px-3 text-sm font-mono focus:border-emerald-700 focus:outline-none"
+                    className="w-full min-h-[42px] rounded-xl border border-slate-200 dark:border-slate-700 glass:border-white/75 px-3 text-sm font-mono focus:border-emerald-700 dark:focus:border-emerald-400 focus:outline-none"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-slate-600 mb-1.5">
+                  <label className="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1.5">
                     Jam Mulai
                   </label>
                   <input
@@ -1009,11 +1009,11 @@ export const JournalPage: React.FC<JournalPageProps> = ({
                     required
                     value={startTime}
                     onChange={(e) => setStartTime(e.target.value)}
-                    className="w-full min-h-[42px] rounded-xl border border-slate-200 px-2.5 text-sm font-mono focus:border-emerald-700 focus:outline-none"
+                    className="w-full min-h-[42px] rounded-xl border border-slate-200 dark:border-slate-700 glass:border-white/75 px-2.5 text-sm font-mono focus:border-emerald-700 dark:focus:border-emerald-400 focus:outline-none"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-slate-600 mb-1.5">
+                  <label className="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1.5">
                     Jam Selesai
                   </label>
                   <input
@@ -1021,14 +1021,14 @@ export const JournalPage: React.FC<JournalPageProps> = ({
                     required
                     value={endTime}
                     onChange={(e) => setEndTime(e.target.value)}
-                    className="w-full min-h-[42px] rounded-xl border border-slate-200 px-2.5 text-sm font-mono focus:border-emerald-700 focus:outline-none"
+                    className="w-full min-h-[42px] rounded-xl border border-slate-200 dark:border-slate-700 glass:border-white/75 px-2.5 text-sm font-mono focus:border-emerald-700 dark:focus:border-emerald-400 focus:outline-none"
                   />
                 </div>
               </div>
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-medium text-slate-600 mb-1.5">
+                  <label className="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1.5">
                     Hasil / Kehadiran Guru
                   </label>
                   <input
@@ -1037,7 +1037,7 @@ export const JournalPage: React.FC<JournalPageProps> = ({
                     value={hasil}
                     onChange={(e) => setHasil(e.target.value)}
                     placeholder="Terlaksana"
-                    className="w-full min-h-[40px] rounded-xl border border-slate-200 px-3 text-xs focus:border-emerald-700 focus:outline-none"
+                    className="w-full min-h-[40px] rounded-xl border border-slate-200 dark:border-slate-700 glass:border-white/75 px-3 text-xs focus:border-emerald-700 dark:focus:border-emerald-400 focus:outline-none"
                   />
                   <datalist id="hasil-suggestions">
                     <option value="Terlaksana" />
@@ -1048,7 +1048,7 @@ export const JournalPage: React.FC<JournalPageProps> = ({
                   </datalist>
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-slate-600 mb-1.5">
+                  <label className="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1.5">
                     Volume (Vol)
                   </label>
                   <input
@@ -1056,7 +1056,7 @@ export const JournalPage: React.FC<JournalPageProps> = ({
                     value={volume}
                     onChange={(e) => setVolume(e.target.value)}
                     placeholder="1 Keg"
-                    className="w-full min-h-[40px] rounded-xl border border-slate-200 px-3 text-xs focus:border-emerald-700 focus:outline-none"
+                    className="w-full min-h-[40px] rounded-xl border border-slate-200 dark:border-slate-700 glass:border-white/75 px-3 text-xs focus:border-emerald-700 dark:focus:border-emerald-400 focus:outline-none"
                   />
                 </div>
               </div>
@@ -1065,13 +1065,13 @@ export const JournalPage: React.FC<JournalPageProps> = ({
                 <>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
-                      <label className="block text-xs font-medium text-slate-600 mb-1.5">
+                      <label className="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1.5">
                         Kelas
                       </label>
                       <select
                         value={classId}
                         onChange={(e) => setClassId(e.target.value)}
-                        className="w-full min-h-[44px] rounded-xl border border-slate-200 px-3 text-sm bg-white focus:border-emerald-700 focus:outline-none"
+                        className="w-full min-h-[44px] rounded-xl border border-slate-200 dark:border-slate-700 glass:border-white/75 px-3 text-sm bg-white dark:bg-slate-900 glass:bg-white/62 glass:backdrop-blur-xl focus:border-emerald-700 dark:focus:border-emerald-400 focus:outline-none"
                       >
                         {db.classes.map((cls) => (
                           <option key={cls.id} value={cls.id}>
@@ -1081,7 +1081,7 @@ export const JournalPage: React.FC<JournalPageProps> = ({
                       </select>
                     </div>
                     <div>
-                      <label className="block text-xs font-medium text-slate-600 mb-1.5">
+                      <label className="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1.5">
                         Mata Pelajaran
                       </label>
                       <input
@@ -1091,7 +1091,7 @@ export const JournalPage: React.FC<JournalPageProps> = ({
                         value={subject}
                         onChange={(e) => setSubject(e.target.value)}
                         placeholder="Nama mata pelajaran"
-                        className="w-full min-h-[44px] rounded-xl border border-slate-200 px-3 text-sm focus:border-emerald-700 focus:outline-none"
+                        className="w-full min-h-[44px] rounded-xl border border-slate-200 dark:border-slate-700 glass:border-white/75 px-3 text-sm focus:border-emerald-700 dark:focus:border-emerald-400 focus:outline-none"
                       />
                       <datalist id="subject-suggestions">
                         {DEFAULT_SUBJECTS.map((s) => (
@@ -1103,11 +1103,11 @@ export const JournalPage: React.FC<JournalPageProps> = ({
 
                   <div>
                     <div className="flex items-center justify-between mb-1.5">
-                      <label className="block text-xs font-medium text-slate-600">
+                      <label className="block text-xs font-medium text-slate-600 dark:text-slate-300">
                         Materi Pembelajaran (Tersinkron dengan Perangkat Ajar)
                       </label>
                       {(db.perangkatAjar || []).length > 0 && (
-                        <span className="text-[10px] font-semibold text-emerald-800">
+                        <span className="text-[10px] font-semibold text-emerald-800 dark:text-emerald-300">
                           Klik topik RPP/Promes di bawah untuk isi otomatis
                         </span>
                       )}
@@ -1119,7 +1119,7 @@ export const JournalPage: React.FC<JournalPageProps> = ({
                       value={material}
                       onChange={(e) => setMaterial(e.target.value)}
                       placeholder="Contoh: Makna Sila Pertama / Hukum Tajwid Mad"
-                      className="w-full min-h-[44px] rounded-xl border border-slate-200 px-3.5 text-sm focus:border-emerald-700 focus:outline-none"
+                      className="w-full min-h-[44px] rounded-xl border border-slate-200 dark:border-slate-700 glass:border-white/75 px-3.5 text-sm focus:border-emerald-700 dark:focus:border-emerald-400 focus:outline-none"
                     />
                     <datalist id="perangkat-topic-suggestions">
                       {(db.perangkatAjar || []).map((pa) => (
@@ -1139,7 +1139,7 @@ export const JournalPage: React.FC<JournalPageProps> = ({
                               }
                               if (pa.subject) setSubject(pa.subject);
                             }}
-                            className="px-2.5 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-950 text-[11px] font-medium text-left truncate max-w-full"
+                            className="px-2.5 py-1 rounded-lg bg-emerald-50 dark:bg-emerald-950/55 glass:bg-emerald-50/65 hover:bg-emerald-100 dark:hover:bg-emerald-900/70 glass:hover:bg-emerald-100/85 border border-emerald-200 dark:border-emerald-800/70 glass:border-emerald-200/80 text-emerald-950 dark:text-emerald-100 text-[11px] font-medium text-left truncate max-w-full"
                             title={`${pa.babOrKompetensi}: ${pa.topic}`}
                           >
                             + {pa.topic}
@@ -1149,42 +1149,42 @@ export const JournalPage: React.FC<JournalPageProps> = ({
                     )}
                   </div>
 
-                  <div className="rounded-2xl bg-slate-50 border border-slate-200 p-3">
-                    <p className="text-[11px] font-semibold text-slate-700 mb-2">
+                  <div className="rounded-2xl bg-slate-50 dark:bg-slate-800/80 glass:bg-white/45 border border-slate-200 dark:border-slate-700 glass:border-white/75 p-3">
+                    <p className="text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-2">
                       Absensi Santri pada Sesi Ini (otomatis sinkron ke Labu)
                     </p>
                     <div className="grid grid-cols-3 gap-2.5">
                       <div>
-                        <label className="block text-[11px] text-slate-500 mb-1">Sakit (S)</label>
+                        <label className="block text-[11px] text-slate-500 dark:text-slate-400 mb-1">Sakit (S)</label>
                         <input
                           type="number"
                           min={0}
                           value={absensiS}
                           onChange={(e) => setAbsensiS(e.target.value)}
                           placeholder="0"
-                          className="w-full min-h-[38px] rounded-xl border border-slate-200 bg-white px-2.5 text-xs font-mono text-center focus:border-emerald-700 focus:outline-none"
+                          className="w-full min-h-[38px] rounded-xl border border-slate-200 dark:border-slate-700 glass:border-white/75 bg-white dark:bg-slate-900 glass:bg-white/62 glass:backdrop-blur-xl px-2.5 text-xs font-mono text-center focus:border-emerald-700 dark:focus:border-emerald-400 focus:outline-none"
                         />
                       </div>
                       <div>
-                        <label className="block text-[11px] text-slate-500 mb-1">Izin (I)</label>
+                        <label className="block text-[11px] text-slate-500 dark:text-slate-400 mb-1">Izin (I)</label>
                         <input
                           type="number"
                           min={0}
                           value={absensiI}
                           onChange={(e) => setAbsensiI(e.target.value)}
                           placeholder="0"
-                          className="w-full min-h-[38px] rounded-xl border border-slate-200 bg-white px-2.5 text-xs font-mono text-center focus:border-emerald-700 focus:outline-none"
+                          className="w-full min-h-[38px] rounded-xl border border-slate-200 dark:border-slate-700 glass:border-white/75 bg-white dark:bg-slate-900 glass:bg-white/62 glass:backdrop-blur-xl px-2.5 text-xs font-mono text-center focus:border-emerald-700 dark:focus:border-emerald-400 focus:outline-none"
                         />
                       </div>
                       <div>
-                        <label className="block text-[11px] text-slate-500 mb-1">Alpa (A)</label>
+                        <label className="block text-[11px] text-slate-500 dark:text-slate-400 mb-1">Alpa (A)</label>
                         <input
                           type="number"
                           min={0}
                           value={absensiA}
                           onChange={(e) => setAbsensiA(e.target.value)}
                           placeholder="0"
-                          className="w-full min-h-[38px] rounded-xl border border-slate-200 bg-white px-2.5 text-xs font-mono text-center focus:border-emerald-700 focus:outline-none"
+                          className="w-full min-h-[38px] rounded-xl border border-slate-200 dark:border-slate-700 glass:border-white/75 bg-white dark:bg-slate-900 glass:bg-white/62 glass:backdrop-blur-xl px-2.5 text-xs font-mono text-center focus:border-emerald-700 dark:focus:border-emerald-400 focus:outline-none"
                         />
                       </div>
                     </div>
@@ -1194,13 +1194,13 @@ export const JournalPage: React.FC<JournalPageProps> = ({
                 <>
                   <div>
                     <div className="flex items-center justify-between mb-1.5">
-                      <label className="text-xs font-medium text-slate-600">
+                      <label className="text-xs font-medium text-slate-600 dark:text-slate-300">
                         Jenis Kegiatan Non Kelas (bisa pilih atau ketik baru)
                       </label>
                       <button
                         type="button"
                         onClick={() => setTypesModalOpen(true)}
-                        className="text-[11px] font-semibold text-amber-800 hover:underline"
+                        className="text-[11px] font-semibold text-amber-800 dark:text-amber-300 hover:underline"
                       >
                         Edit / Hapus Daftar
                       </button>
@@ -1211,7 +1211,7 @@ export const JournalPage: React.FC<JournalPageProps> = ({
                       value={nonClassType}
                       onChange={(e) => setNonClassType(e.target.value)}
                       placeholder="Ketik kegiatan guru selain mengajar..."
-                      className="w-full min-h-[44px] rounded-xl border border-slate-200 px-3.5 text-sm focus:border-amber-700 focus:outline-none"
+                      className="w-full min-h-[44px] rounded-xl border border-slate-200 dark:border-slate-700 glass:border-white/75 px-3.5 text-sm focus:border-amber-700 focus:outline-none"
                     />
                     <div className="mt-2 flex flex-wrap gap-1.5">
                       {db.nonClassTypes.map((t) => (
@@ -1222,7 +1222,7 @@ export const JournalPage: React.FC<JournalPageProps> = ({
                           className={`px-2.5 py-1 rounded-lg text-xs border transition-colors ${
                             nonClassType === t
                               ? 'border-amber-700 bg-amber-50 text-amber-950 font-semibold'
-                              : 'border-slate-200 bg-slate-50 text-slate-600 hover:bg-slate-100'
+                              : 'border-slate-200 dark:border-slate-700 glass:border-white/75 bg-slate-50 dark:bg-slate-800/80 glass:bg-white/45 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 glass:hover:bg-white/70'
                           }`}
                         >
                           {t}
@@ -1232,7 +1232,7 @@ export const JournalPage: React.FC<JournalPageProps> = ({
                   </div>
 
                   <div>
-                    <label className="block text-xs font-medium text-slate-600 mb-1.5">
+                    <label className="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1.5">
                       Lokasi / Bagian Terkait
                     </label>
                     <input
@@ -1240,14 +1240,14 @@ export const JournalPage: React.FC<JournalPageProps> = ({
                       value={location}
                       onChange={(e) => setLocation(e.target.value)}
                       placeholder="Contoh: Ruang Guru, Masjid, Asrama Putra"
-                      className="w-full min-h-[44px] rounded-xl border border-slate-200 px-3.5 text-sm focus:border-amber-700 focus:outline-none"
+                      className="w-full min-h-[44px] rounded-xl border border-slate-200 dark:border-slate-700 glass:border-white/75 px-3.5 text-sm focus:border-amber-700 focus:outline-none"
                     />
                   </div>
                 </>
               )}
 
               <div>
-                <label className="block text-xs font-medium text-slate-600 mb-1.5">
+                <label className="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1.5">
                   {category === 'in_class' ? 'Kegiatan Pembelajaran' : 'Uraian Kegiatan Non Kelas'}
                 </label>
                 <textarea
@@ -1260,12 +1260,12 @@ export const JournalPage: React.FC<JournalPageProps> = ({
                       ? 'Contoh: Tanya jawab, praktik kelompok, dan evaluasi tugas.'
                       : 'Contoh: Mendampingi kegiatan shalat dhuha, evaluasi kedisiplinan asrama, atau penyusunan soal ujian.'
                   }
-                  className="w-full rounded-xl border border-slate-200 p-3 text-sm focus:border-emerald-700 focus:outline-none"
+                  className="w-full rounded-xl border border-slate-200 dark:border-slate-700 glass:border-white/75 p-3 text-sm focus:border-emerald-700 dark:focus:border-emerald-400 focus:outline-none"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-slate-600 mb-1.5">
+                <label className="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1.5">
                   Catatan / Tindak Lanjut (opsional)
                 </label>
                 <textarea
@@ -1273,16 +1273,16 @@ export const JournalPage: React.FC<JournalPageProps> = ({
                   value={notes}
                   onChange={(e) => setNotes(e.target.value)}
                   placeholder="Catatan khusus untuk pertemuan atau kegiatan berikutnya"
-                  className="w-full rounded-xl border border-slate-200 p-3 text-sm focus:border-emerald-700 focus:outline-none"
+                  className="w-full rounded-xl border border-slate-200 dark:border-slate-700 glass:border-white/75 p-3 text-sm focus:border-emerald-700 dark:focus:border-emerald-400 focus:outline-none"
                 />
               </div>
 
               {/* Lampiran Bukti Fisik Foto Kegiatan */}
-              <div className="rounded-2xl bg-emerald-50/60 border border-emerald-200 p-3.5 space-y-2.5">
+              <div className="rounded-2xl bg-emerald-50/60 dark:bg-emerald-950/45 glass:bg-emerald-50/55 border border-emerald-200 dark:border-emerald-800/70 glass:border-emerald-200/80 p-3.5 space-y-2.5">
                 <div className="flex items-center justify-between gap-2">
                   <div className="flex items-center gap-2">
-                    <Camera className="w-4 h-4 text-emerald-800" />
-                    <span className="text-xs font-bold text-emerald-950">
+                    <Camera className="w-4 h-4 text-emerald-800 dark:text-emerald-300" />
+                    <span className="text-xs font-bold text-emerald-950 dark:text-emerald-100">
                       Lampiran Foto Bukti Fisik Kegiatan (Opsional)
                     </span>
                   </div>
@@ -1297,7 +1297,7 @@ export const JournalPage: React.FC<JournalPageProps> = ({
                     />
                   </label>
                 </div>
-                <p className="text-[11px] text-slate-600">
+                <p className="text-[11px] text-slate-600 dark:text-slate-300">
                   Foto otomatis dikompresi agar hemat memori perangkat (IndexedDB) dan menjadi bukti
                   fisik supervisi / LKH.
                 </p>
@@ -1308,7 +1308,7 @@ export const JournalPage: React.FC<JournalPageProps> = ({
                       <img
                         src={photoDataUrl}
                         alt="Preview bukti kegiatan"
-                        className="h-28 rounded-xl object-cover border border-emerald-300"
+                        className="h-28 rounded-xl object-cover border border-emerald-300 dark:border-emerald-700/80"
                       />
                       <button
                         type="button"
@@ -1327,18 +1327,18 @@ export const JournalPage: React.FC<JournalPageProps> = ({
                       value={photoCaption}
                       onChange={(e) => setPhotoCaption(e.target.value)}
                       placeholder="Keterangan foto bukti kegiatan (misal: Praktikum jangka sorong Kelas 7A)"
-                      className="w-full min-h-[38px] rounded-xl border border-emerald-300 bg-white px-3 text-xs"
+                      className="w-full min-h-[38px] rounded-xl border border-emerald-300 dark:border-emerald-700/80 bg-white dark:bg-slate-900 glass:bg-white/62 glass:backdrop-blur-xl px-3 text-xs"
                     />
                   </div>
                 )}
               </div>
 
               {/* Reminder Toggle */}
-              <div className="rounded-2xl bg-slate-50 border border-slate-200 p-3.5 space-y-3">
+              <div className="rounded-2xl bg-slate-50 dark:bg-slate-800/80 glass:bg-white/45 border border-slate-200 dark:border-slate-700 glass:border-white/75 p-3.5 space-y-3">
                 <div className="flex items-center justify-between gap-3">
                   <div className="flex items-center gap-2">
-                    <Bell className="w-4 h-4 text-amber-700" />
-                    <span className="text-xs font-semibold text-slate-800">
+                    <Bell className="w-4 h-4 text-amber-700 dark:text-amber-400" />
+                    <span className="text-xs font-semibold text-slate-800 dark:text-slate-200">
                       Aktifkan Pengingat Pertemuan Berikutnya
                     </span>
                   </div>
@@ -1352,7 +1352,7 @@ export const JournalPage: React.FC<JournalPageProps> = ({
                     }`}
                   >
                     <span
-                      className={`block w-5 h-5 rounded-full bg-white transition-transform ${
+                      className={`block w-5 h-5 rounded-full bg-white dark:bg-slate-900 glass:bg-white/68 transition-transform ${
                         reminderEnabled ? 'translate-x-5' : 'translate-x-0'
                       }`}
                     />
@@ -1365,24 +1365,24 @@ export const JournalPage: React.FC<JournalPageProps> = ({
                       type="date"
                       value={reminderDate}
                       onChange={(e) => setReminderDate(e.target.value)}
-                      className="min-h-[40px] rounded-xl border border-slate-200 bg-white px-3 text-xs"
+                      className="min-h-[40px] rounded-xl border border-slate-200 dark:border-slate-700 glass:border-white/75 bg-white dark:bg-slate-900 glass:bg-white/62 glass:backdrop-blur-xl px-3 text-xs"
                     />
                     <input
                       type="time"
                       value={reminderTime}
                       onChange={(e) => setReminderTime(e.target.value)}
-                      className="min-h-[40px] rounded-xl border border-slate-200 bg-white px-3 text-xs font-mono"
+                      className="min-h-[40px] rounded-xl border border-slate-200 dark:border-slate-700 glass:border-white/75 bg-white dark:bg-slate-900 glass:bg-white/62 glass:backdrop-blur-xl px-3 text-xs font-mono"
                     />
                   </div>
                 )}
               </div>
             </div>
 
-            <div className="px-6 py-4 bg-slate-50 border-t border-slate-200 flex justify-end gap-2">
+            <div className="px-6 py-4 bg-slate-50 dark:bg-slate-800/80 glass:bg-white/45 border-t border-slate-200 dark:border-slate-700 glass:border-white/75 flex justify-end gap-2">
               <button
                 type="button"
                 onClick={() => setModalOpen(false)}
-                className="min-h-[44px] px-4 rounded-xl border border-slate-200 bg-white text-sm font-medium text-slate-700"
+                className="min-h-[44px] px-4 rounded-xl border border-slate-200 dark:border-slate-700 glass:border-white/75 bg-white dark:bg-slate-900 glass:bg-white/62 glass:backdrop-blur-xl text-sm font-medium text-slate-700 dark:text-slate-300"
               >
                 Batal
               </button>
@@ -1400,20 +1400,20 @@ export const JournalPage: React.FC<JournalPageProps> = ({
       {/* Manage Customizable Non-Class Activity Types Modal */}
       {typesModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/50 backdrop-blur-xs p-4">
-          <div className="w-full max-w-md rounded-3xl bg-white border border-slate-200 shadow-2xl overflow-hidden">
-            <div className="px-6 py-4 border-b border-slate-200 flex items-center justify-between">
+          <div className="w-full max-w-md rounded-3xl bg-white dark:bg-slate-900 glass:bg-white/62 glass:backdrop-blur-xl border border-slate-200 dark:border-slate-700 glass:border-white/75 shadow-2xl overflow-hidden">
+            <div className="px-6 py-4 border-b border-slate-200 dark:border-slate-700 glass:border-white/75 flex items-center justify-between">
               <div>
-                <h3 className="text-base font-bold text-slate-900">
+                <h3 className="text-base font-bold text-slate-900 dark:text-slate-100">
                   Kelola Jenis Kegiatan Non Kelas
                 </h3>
-                <p className="text-xs text-slate-500">
+                <p className="text-xs text-slate-500 dark:text-slate-400">
                   Tambah, ubah, atau hapus pilihan kegiatan guru selain mengajar
                 </p>
               </div>
               <button
                 type="button"
                 onClick={() => setTypesModalOpen(false)}
-                className="w-9 h-9 rounded-lg flex items-center justify-center text-slate-500 hover:bg-slate-100"
+                className="w-9 h-9 rounded-lg flex items-center justify-center text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-700 glass:hover:bg-white/70"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -1426,7 +1426,7 @@ export const JournalPage: React.FC<JournalPageProps> = ({
                   value={newTypeInput}
                   onChange={(e) => setNewTypeInput(e.target.value)}
                   placeholder="Contoh: Bimbingan Tahfidz Pagi"
-                  className="flex-1 min-h-[42px] rounded-xl border border-slate-200 px-3 text-sm focus:border-emerald-700 focus:outline-none"
+                  className="flex-1 min-h-[42px] rounded-xl border border-slate-200 dark:border-slate-700 glass:border-white/75 px-3 text-sm focus:border-emerald-700 dark:focus:border-emerald-400 focus:outline-none"
                 />
                 <button
                   type="button"
@@ -1437,7 +1437,7 @@ export const JournalPage: React.FC<JournalPageProps> = ({
                 </button>
               </div>
 
-              <div className="max-h-64 overflow-y-auto divide-y divide-slate-100 rounded-2xl border border-slate-200">
+              <div className="max-h-64 overflow-y-auto divide-y divide-slate-100 dark:divide-slate-800 glass:divide-white/55 rounded-2xl border border-slate-200 dark:border-slate-700 glass:border-white/75">
                 {db.nonClassTypes.map((typeItem, idx) => (
                   <div key={`${typeItem}_${idx}`} className="px-3.5 py-2.5 flex items-center justify-between gap-2">
                     {editingTypeIndex === idx ? (
@@ -1458,7 +1458,7 @@ export const JournalPage: React.FC<JournalPageProps> = ({
                       </div>
                     ) : (
                       <>
-                        <span className="text-xs font-medium text-slate-800 truncate">{typeItem}</span>
+                        <span className="text-xs font-medium text-slate-800 dark:text-slate-200 truncate">{typeItem}</span>
                         <div className="flex items-center gap-1 shrink-0">
                           <button
                             type="button"
@@ -1466,7 +1466,7 @@ export const JournalPage: React.FC<JournalPageProps> = ({
                               setEditingTypeIndex(idx);
                               setEditingTypeValue(typeItem);
                             }}
-                            className="w-8 h-8 rounded-lg hover:bg-slate-100 flex items-center justify-center text-slate-500"
+                            className="w-8 h-8 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-700 glass:hover:bg-white/70 flex items-center justify-center text-slate-500 dark:text-slate-400"
                             aria-label={`Edit ${typeItem}`}
                           >
                             <Edit3 className="w-3.5 h-3.5" />
@@ -1475,7 +1475,7 @@ export const JournalPage: React.FC<JournalPageProps> = ({
                             type="button"
                             disabled={db.nonClassTypes.length <= 1}
                             onClick={() => handleDeleteType(idx)}
-                            className="w-8 h-8 rounded-lg hover:bg-rose-50 hover:text-rose-700 disabled:opacity-30 flex items-center justify-center text-slate-400"
+                            className="w-8 h-8 rounded-lg hover:bg-rose-50 dark:hover:bg-rose-950/60 glass:hover:bg-rose-50/80 hover:text-rose-700 dark:hover:text-rose-300 disabled:opacity-30 flex items-center justify-center text-slate-400 dark:text-slate-500"
                             aria-label={`Hapus ${typeItem}`}
                           >
                             <Trash2 className="w-3.5 h-3.5" />

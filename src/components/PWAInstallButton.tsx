@@ -40,17 +40,17 @@ export const PWAInstallButton: React.FC<PWAInstallButtonProps> = ({ compact = fa
 
       {showGuide && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/50 backdrop-blur-xs p-4">
-          <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl border border-slate-200">
+          <div className="w-full max-w-md rounded-2xl bg-white dark:bg-slate-900 glass:bg-white/78 glass:backdrop-blur-2xl p-6 shadow-xl border border-slate-200 dark:border-slate-700 glass:border-white/85">
             <div className="flex items-start justify-between gap-4">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-800 flex items-center justify-center shrink-0">
+                <div className="w-10 h-10 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 flex items-center justify-center shrink-0">
                   <Smartphone className="w-5 h-5" />
                 </div>
                 <div>
-                  <h3 className="text-base font-semibold text-slate-900">
+                  <h3 className="text-base font-semibold text-slate-900 dark:text-slate-100">
                     Pasang Aplikasi di Perangkat
                   </h3>
-                  <p className="text-xs text-slate-500 mt-0.5">
+                  <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
                     Akses penuh offline tanpa kuota internet
                   </p>
                 </div>
@@ -58,14 +58,14 @@ export const PWAInstallButton: React.FC<PWAInstallButtonProps> = ({ compact = fa
               <button
                 type="button"
                 onClick={() => setShowGuide(false)}
-                className="w-9 h-9 rounded-lg flex items-center justify-center text-slate-500 hover:bg-slate-100"
+                className="w-9 h-9 rounded-lg flex items-center justify-center text-slate-500 dark:text-slate-400 hover:bg-slate-100 glass:hover:bg-white/70 dark:hover:bg-slate-800"
                 aria-label="Tutup panduan"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
-            <div className="mt-4 space-y-3 text-sm text-slate-600 leading-relaxed">
+            <div className="mt-4 space-y-3 text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
               {isIOS ? (
                 <ol className="list-decimal pl-5 space-y-2">
                   <li>

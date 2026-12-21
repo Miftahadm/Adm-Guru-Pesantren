@@ -346,9 +346,9 @@ export const TerusanModal: React.FC<TerusanModalProps> = ({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/55 backdrop-blur-xs p-3 sm:p-4 overflow-y-auto">
-      <div className="w-full max-w-3xl rounded-3xl bg-white border border-slate-200 shadow-2xl overflow-hidden my-auto">
+      <div className="w-full max-w-3xl rounded-3xl bg-white dark:bg-slate-900 glass:bg-white/62 glass:backdrop-blur-xl border border-slate-200 dark:border-slate-700 glass:border-white/75 shadow-2xl overflow-hidden my-auto">
         {/* Modal Header */}
-        <div className="px-5 sm:px-6 py-4 border-b border-slate-200 flex items-center justify-between gap-3 bg-emerald-950 text-white">
+        <div className="px-5 sm:px-6 py-4 border-b border-slate-200 dark:border-slate-700 glass:border-white/75 flex items-center justify-between gap-3 bg-emerald-950 text-white">
           <div className="flex items-center gap-3 min-w-0">
             <div className="w-10 h-10 rounded-xl bg-emerald-800/80 border border-emerald-700 flex items-center justify-center shrink-0">
               <RefreshCw className="w-5 h-5 text-amber-300" />
@@ -373,7 +373,7 @@ export const TerusanModal: React.FC<TerusanModalProps> = ({
         </div>
 
         {/* Navigation Tabs */}
-        <div className="px-5 sm:px-6 pt-3 pb-2 bg-slate-50 border-b border-slate-200 flex flex-wrap gap-2">
+        <div className="px-5 sm:px-6 pt-3 pb-2 bg-slate-50 dark:bg-slate-800/80 glass:bg-white/45 border-b border-slate-200 dark:border-slate-700 glass:border-white/75 flex flex-wrap gap-2">
           {[
             { id: 'terusan' as const, label: 'Terusan Bulan Berikutnya', icon: CalendarPlus },
             { id: 'import' as const, label: 'Impor Excel / CSV', icon: Upload },
@@ -393,7 +393,7 @@ export const TerusanModal: React.FC<TerusanModalProps> = ({
                 className={`min-h-[38px] px-3.5 rounded-xl text-xs font-semibold inline-flex items-center gap-1.5 transition-colors ${
                   active
                     ? 'bg-emerald-800 text-white shadow-xs'
-                    : 'bg-white border border-slate-200 text-slate-600 hover:text-slate-900'
+                    : 'bg-white dark:bg-slate-900 glass:bg-white/70 border border-slate-200 dark:border-slate-700 glass:border-white/75 text-slate-600 dark:text-slate-300 hover:text-slate-900'
                 }`}
               >
                 <Icon className="w-3.5 h-3.5" />
@@ -406,8 +406,8 @@ export const TerusanModal: React.FC<TerusanModalProps> = ({
         {/* Body */}
         <div className="p-5 sm:p-6 space-y-4 max-h-[72vh] overflow-y-auto">
           {statusFeedback && (
-            <div className="rounded-2xl bg-emerald-50 border border-emerald-200 px-4 py-3 flex items-start gap-2.5 text-xs text-emerald-950">
-              <CheckCircle2 className="w-4 h-4 text-emerald-700 shrink-0 mt-0.5" />
+            <div className="rounded-2xl bg-emerald-50 dark:bg-emerald-950/55 glass:bg-emerald-50/65 border border-emerald-200 dark:border-emerald-800/70 glass:border-emerald-200/80 px-4 py-3 flex items-start gap-2.5 text-xs text-emerald-950 dark:text-emerald-100">
+              <CheckCircle2 className="w-4 h-4 text-emerald-700 dark:text-emerald-400 shrink-0 mt-0.5" />
               <p className="leading-relaxed font-medium">{statusFeedback}</p>
             </div>
           )}
@@ -415,13 +415,13 @@ export const TerusanModal: React.FC<TerusanModalProps> = ({
           {/* TAB 1: IMPOR EXCEL / CSV */}
           {tab === 'import' && (
             <div className="space-y-4">
-              <div className="rounded-2xl border-2 border-dashed border-emerald-300 bg-emerald-50/40 p-5 text-center space-y-3">
-                <FileSpreadsheet className="w-9 h-9 text-emerald-800 mx-auto" />
+              <div className="rounded-2xl border-2 border-dashed border-emerald-300 dark:border-emerald-700/80 bg-emerald-50/40 dark:bg-emerald-950/35 glass:bg-emerald-50/45 p-5 text-center space-y-3">
+                <FileSpreadsheet className="w-9 h-9 text-emerald-800 dark:text-emerald-300 mx-auto" />
                 <div>
-                  <p className="text-sm font-bold text-slate-900">
+                  <p className="text-sm font-bold text-slate-900 dark:text-slate-100">
                     Unggah File Jurnal Mengajar (.xlsx, .xls, atau .csv)
                   </p>
-                  <p className="text-xs text-slate-600 mt-1 max-w-lg mx-auto leading-relaxed">
+                  <p className="text-xs text-slate-600 dark:text-slate-300 mt-1 max-w-lg mx-auto leading-relaxed">
                     Mendukung langsung format <strong>JURNAL MENGAJAR DAN LAPORAN KINERJA HARIAN</strong>{' '}
                     lengkap dengan pengelompokan tanggal, Jam Ke-, Kelas, Mata Pelajaran, Kegiatan/Materi, serta Identitas Guru &amp; Madrasah.
                   </p>
@@ -443,65 +443,65 @@ export const TerusanModal: React.FC<TerusanModalProps> = ({
                   Pilih File Excel / CSV
                 </button>
                 {importFileName && (
-                  <p className="text-[11px] font-mono text-slate-500">File dipilih: {importFileName}</p>
+                  <p className="text-[11px] font-mono text-slate-500 dark:text-slate-400">File dipilih: {importFileName}</p>
                 )}
               </div>
 
               {importError && (
-                <div className="rounded-2xl bg-rose-50 border border-rose-200 p-4 text-xs text-rose-900 font-medium">
+                <div className="rounded-2xl bg-rose-50 dark:bg-rose-950/50 glass:bg-rose-50/65 border border-rose-200 dark:border-rose-800/70 glass:border-rose-200/80 p-4 text-xs text-rose-900 dark:text-rose-200 font-medium">
                   {importError}
                 </div>
               )}
 
               {importPreview && (
-                <div className="rounded-2xl border border-slate-200 bg-white p-4 space-y-4">
-                  <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-100">
+                <div className="rounded-2xl border border-slate-200 dark:border-slate-700 glass:border-white/75 bg-white dark:bg-slate-900 glass:bg-white/62 glass:backdrop-blur-xl p-4 space-y-4">
+                  <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-100 dark:border-slate-800 glass:border-white/60">
                     <div>
-                      <p className="text-xs font-semibold text-emerald-800 uppercase tracking-wide">
+                      <p className="text-xs font-semibold text-emerald-800 dark:text-emerald-300 uppercase tracking-wide">
                         Pratinjau Hasil Pembacaan File
                       </p>
-                      <h4 className="text-sm font-bold text-slate-900 mt-0.5">
+                      <h4 className="text-sm font-bold text-slate-900 dark:text-slate-100 mt-0.5">
                         Periode: {BULAN_INDONESIA[importPreview.detectedMonthIndex]}{' '}
                         {importPreview.detectedYear}
                       </h4>
                     </div>
                     <div className="flex flex-wrap gap-2 text-xs font-mono">
-                      <span className="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 font-semibold">
+                      <span className="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 glass:bg-white/52 text-slate-700 dark:text-slate-300 font-semibold">
                         {importPreview.distinctDatesCount} Hari
                       </span>
-                      <span className="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-900 font-semibold">
+                      <span className="px-2.5 py-1 rounded-lg bg-emerald-50 dark:bg-emerald-950/55 glass:bg-emerald-50/65 text-emerald-900 dark:text-emerald-200 font-semibold">
                         {importPreview.inClassCount} Di Kelas
                       </span>
-                      <span className="px-2.5 py-1 rounded-lg bg-amber-50 text-amber-900 font-semibold">
+                      <span className="px-2.5 py-1 rounded-lg bg-amber-50 dark:bg-amber-950/45 glass:bg-amber-50/65 text-amber-900 dark:text-amber-200 font-semibold">
                         {importPreview.nonClassCount} Non Kelas
                       </span>
                     </div>
                   </div>
 
                   {importPreview.detectedMeta.namaGuru && (
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs bg-slate-50 rounded-xl p-3">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs bg-slate-50 dark:bg-slate-800/80 glass:bg-white/45 rounded-xl p-3">
                       <p>
-                        <span className="text-slate-500">Guru:</span>{' '}
-                        <strong className="text-slate-900">{importPreview.detectedMeta.namaGuru}</strong>
+                        <span className="text-slate-500 dark:text-slate-400">Guru:</span>{' '}
+                        <strong className="text-slate-900 dark:text-slate-100">{importPreview.detectedMeta.namaGuru}</strong>
                       </p>
                       <p>
-                        <span className="text-slate-500">Madrasah:</span>{' '}
-                        <strong className="text-slate-900">
+                        <span className="text-slate-500 dark:text-slate-400">Madrasah:</span>{' '}
+                        <strong className="text-slate-900 dark:text-slate-100">
                           {importPreview.detectedMeta.namaMadrasah || '-'}
                         </strong>
                       </p>
                       {importPreview.detectedMeta.kepalaMadrasah && (
                         <p>
-                          <span className="text-slate-500">Kepala Madrasah:</span>{' '}
-                          <strong className="text-slate-900">
+                          <span className="text-slate-500 dark:text-slate-400">Kepala Madrasah:</span>{' '}
+                          <strong className="text-slate-900 dark:text-slate-100">
                             {importPreview.detectedMeta.kepalaMadrasah}
                           </strong>
                         </p>
                       )}
                       {importPreview.detectedMeta.pengawasMadrasah && (
                         <p>
-                          <span className="text-slate-500">Pengawas:</span>{' '}
-                          <strong className="text-slate-900">
+                          <span className="text-slate-500 dark:text-slate-400">Pengawas:</span>{' '}
+                          <strong className="text-slate-900 dark:text-slate-100">
                             {importPreview.detectedMeta.pengawasMadrasah}
                           </strong>
                         </p>
@@ -510,36 +510,36 @@ export const TerusanModal: React.FC<TerusanModalProps> = ({
                   )}
 
                   {/* Sample preview rows */}
-                  <div className="max-h-44 overflow-y-auto rounded-xl border border-slate-200 divide-y divide-slate-100 text-xs">
+                  <div className="max-h-44 overflow-y-auto rounded-xl border border-slate-200 dark:border-slate-700 glass:border-white/75 divide-y divide-slate-100 dark:divide-slate-800 glass:divide-white/55 text-xs">
                     {importPreview.entries.slice(0, 10).map((item) => (
                       <div key={item.id} className="px-3 py-2 flex items-center justify-between gap-3">
                         <div className="min-w-0">
-                          <p className="font-semibold text-slate-900 truncate">
+                          <p className="font-semibold text-slate-900 dark:text-slate-100 truncate">
                             {item.date} · Jam {item.jamKe || item.startTime} ·{' '}
                             {item.category === 'in_class'
                               ? `${item.className} (${item.subject})`
                               : 'Non Kelas'}
                           </p>
-                          <p className="text-slate-500 truncate">{item.activity}</p>
+                          <p className="text-slate-500 dark:text-slate-400 truncate">{item.activity}</p>
                         </div>
-                        <span className="text-[11px] font-mono text-emerald-800 shrink-0">
+                        <span className="text-[11px] font-mono text-emerald-800 dark:text-emerald-300 shrink-0">
                           {item.hasil}
                         </span>
                       </div>
                     ))}
                     {importPreview.entries.length > 10 && (
-                      <p className="px-3 py-2 text-center text-[11px] text-slate-500 bg-slate-50">
+                      <p className="px-3 py-2 text-center text-[11px] text-slate-500 dark:text-slate-400 bg-slate-50 dark:bg-slate-800/80 glass:bg-white/45">
                         + {importPreview.entries.length - 10} entri lainnya siap diimpor...
                       </p>
                     )}
                   </div>
 
-                  <label className="flex items-center gap-2 text-xs text-slate-700 cursor-pointer">
+                  <label className="flex items-center gap-2 text-xs text-slate-700 dark:text-slate-300 cursor-pointer">
                     <input
                       type="checkbox"
                       checked={importReplaceMonth}
                       onChange={(e) => setImportReplaceMonth(e.target.checked)}
-                      className="rounded border-slate-300 text-emerald-800"
+                      className="rounded border-slate-300 dark:border-slate-600 glass:border-white/80 text-emerald-800 dark:text-emerald-300"
                     />
                     Ganti catatan yang sudah ada di bulan{' '}
                     <strong>
@@ -552,7 +552,7 @@ export const TerusanModal: React.FC<TerusanModalProps> = ({
                     <button
                       type="button"
                       onClick={() => handleConfirmImport(false)}
-                      className="min-h-[42px] px-4 rounded-xl border border-emerald-800 text-emerald-900 hover:bg-emerald-50 text-xs font-semibold"
+                      className="min-h-[42px] px-4 rounded-xl border border-emerald-800 text-emerald-900 dark:text-emerald-200 hover:bg-emerald-50 dark:hover:bg-emerald-950/60 glass:hover:bg-emerald-50/80 text-xs font-semibold"
                     >
                       Simpan ke Jurnal
                     </button>
@@ -574,11 +574,11 @@ export const TerusanModal: React.FC<TerusanModalProps> = ({
           {tab === 'terusan' && (
             <div className="space-y-4">
               {!hasAnyTerusanSource ? (
-                <div className="rounded-2xl bg-slate-50 border border-slate-200 p-6 text-center space-y-3">
-                  <p className="text-sm font-bold text-slate-800">
+                <div className="rounded-2xl bg-slate-50 dark:bg-slate-800/80 glass:bg-white/45 border border-slate-200 dark:border-slate-700 glass:border-white/75 p-6 text-center space-y-3">
+                  <p className="text-sm font-bold text-slate-800 dark:text-slate-200">
                     Belum ada jurnal sumber maupun jadwal mengajar aktif
                   </p>
-                  <p className="text-xs text-slate-500 max-w-md mx-auto">
+                  <p className="text-xs text-slate-500 dark:text-slate-400 max-w-md mx-auto">
                     Silakan impor file Excel/CSV jurnal bulan pertama, catat jurnal minimal 1 pekan di
                     Jurnal Mengajar, atau isi Jadwal Mengajar terlebih dahulu.
                   </p>
@@ -594,15 +594,15 @@ export const TerusanModal: React.FC<TerusanModalProps> = ({
               ) : (
                 <>
                   {/* Source & Target Config Grid */}
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 rounded-2xl bg-slate-50 border border-slate-200 p-4">
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 rounded-2xl bg-slate-50 dark:bg-slate-800/80 glass:bg-white/45 border border-slate-200 dark:border-slate-700 glass:border-white/75 p-4">
                     <div>
-                      <label className="block text-[11px] font-semibold text-slate-600 mb-1">
+                      <label className="block text-[11px] font-semibold text-slate-600 dark:text-slate-300 mb-1">
                         1. Pola Sumber KBM
                       </label>
                       <select
                         value={sourceKey}
                         onChange={(e) => setSourceKey(e.target.value)}
-                        className="w-full min-h-[40px] rounded-xl border border-slate-200 bg-white px-3 text-xs font-semibold"
+                        className="w-full min-h-[40px] rounded-xl border border-slate-200 dark:border-slate-700 glass:border-white/75 bg-white dark:bg-slate-900 glass:bg-white/62 glass:backdrop-blur-xl px-3 text-xs font-semibold"
                       >
                         {availableMonths.map((m) => {
                           const key = `${m.year}-${String(m.monthIndex).padStart(2, '0')}`;
@@ -621,14 +621,14 @@ export const TerusanModal: React.FC<TerusanModalProps> = ({
                     </div>
 
                     <div>
-                      <label className="block text-[11px] font-semibold text-slate-600 mb-1">
+                      <label className="block text-[11px] font-semibold text-slate-600 dark:text-slate-300 mb-1">
                         2. Mulai Bulan Tujuan
                       </label>
                       <div className="grid grid-cols-2 gap-1.5">
                         <select
                           value={targetMonthIndex}
                           onChange={(e) => setTargetMonthIndex(Number(e.target.value))}
-                          className="min-h-[40px] rounded-xl border border-slate-200 bg-white px-2 text-xs font-semibold"
+                          className="min-h-[40px] rounded-xl border border-slate-200 dark:border-slate-700 glass:border-white/75 bg-white dark:bg-slate-900 glass:bg-white/62 glass:backdrop-blur-xl px-2 text-xs font-semibold"
                         >
                           {BULAN_INDONESIA.map((name, idx) => (
                             <option key={name} value={idx}>
@@ -642,19 +642,19 @@ export const TerusanModal: React.FC<TerusanModalProps> = ({
                           max={2035}
                           value={targetYear}
                           onChange={(e) => setTargetYear(Number(e.target.value) || 2026)}
-                          className="min-h-[40px] rounded-xl border border-slate-200 bg-white px-2.5 text-xs font-mono font-semibold"
+                          className="min-h-[40px] rounded-xl border border-slate-200 dark:border-slate-700 glass:border-white/75 bg-white dark:bg-slate-900 glass:bg-white/62 glass:backdrop-blur-xl px-2.5 text-xs font-mono font-semibold"
                         />
                       </div>
                     </div>
 
                     <div>
-                      <label className="block text-[11px] font-semibold text-slate-600 mb-1">
+                      <label className="block text-[11px] font-semibold text-slate-600 dark:text-slate-300 mb-1">
                         3. Durasi Terusan
                       </label>
                       <select
                         value={monthCount}
                         onChange={(e) => setMonthCount(Number(e.target.value))}
-                        className="w-full min-h-[40px] rounded-xl border border-slate-200 bg-white px-3 text-xs font-semibold"
+                        className="w-full min-h-[40px] rounded-xl border border-slate-200 dark:border-slate-700 glass:border-white/75 bg-white dark:bg-slate-900 glass:bg-white/62 glass:backdrop-blur-xl px-3 text-xs font-semibold"
                       >
                         <option value={1}>1 Bulan ({BULAN_INDONESIA[targetMonthIndex]})</option>
                         <option value={2}>2 Bulan Berurutan</option>
@@ -668,10 +668,10 @@ export const TerusanModal: React.FC<TerusanModalProps> = ({
                   <div className="space-y-2.5">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <div>
-                        <h4 className="text-xs font-bold text-slate-900">
+                        <h4 className="text-xs font-bold text-slate-900 dark:text-slate-100">
                           Pola KBM &amp; Non Kelas Otomatis per Hari ({activeSlotsCount} slot aktif)
                         </h4>
-                        <p className="text-[11px] text-slate-500">
+                        <p className="text-[11px] text-slate-500 dark:text-slate-400">
                           Terusan menyesuaikan tanggal kalender bulan berikutnya secara otomatis sesuai hari
                           (Senin–Sabtu/Ahad).
                         </p>
@@ -685,18 +685,18 @@ export const TerusanModal: React.FC<TerusanModalProps> = ({
                         return (
                           <div
                             key={dow}
-                            className="rounded-2xl border border-slate-200 bg-white overflow-hidden"
+                            className="rounded-2xl border border-slate-200 dark:border-slate-700 glass:border-white/75 bg-white dark:bg-slate-900 glass:bg-white/62 glass:backdrop-blur-xl overflow-hidden"
                           >
-                            <div className="px-3.5 py-2 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
-                              <span className="text-xs font-bold text-emerald-900">
+                            <div className="px-3.5 py-2 bg-slate-50 dark:bg-slate-800/80 glass:bg-white/45 border-b border-slate-200 dark:border-slate-700 glass:border-white/75 flex items-center justify-between">
+                              <span className="text-xs font-bold text-emerald-900 dark:text-emerald-200">
                                 Hari {DAY_NAMES[dow]}
                               </span>
-                              <span className="text-[11px] text-slate-500 font-mono">
+                              <span className="text-[11px] text-slate-500 dark:text-slate-400 font-mono">
                                 {daySlots.filter((s) => s.frequency !== 'disabled').length}/{daySlots.length}{' '}
                                 kegiatan aktif
                               </span>
                             </div>
-                            <div className="divide-y divide-slate-100">
+                            <div className="divide-y divide-slate-100 dark:divide-slate-800 glass:divide-white/55">
                               {daySlots.map((slot) => (
                                 <div
                                   key={slot.slotId}
@@ -706,13 +706,13 @@ export const TerusanModal: React.FC<TerusanModalProps> = ({
                                 >
                                   <div className="min-w-0">
                                     <div className="flex flex-wrap items-center gap-1.5">
-                                      <span className="px-1.5 py-0.5 rounded bg-slate-100 font-mono text-[10px] font-bold text-slate-700">
+                                      <span className="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 glass:bg-white/52 font-mono text-[10px] font-bold text-slate-700 dark:text-slate-300">
                                         Jam {slot.jamKe}
                                       </span>
                                       <span
                                         className={`px-1.5 py-0.5 rounded text-[10px] font-semibold ${
                                           slot.category === 'in_class'
-                                            ? 'bg-emerald-50 text-emerald-900'
+                                            ? 'bg-emerald-50 text-emerald-900 dark:text-emerald-200'
                                             : 'bg-amber-50 text-amber-900'
                                         }`}
                                       >
@@ -721,12 +721,12 @@ export const TerusanModal: React.FC<TerusanModalProps> = ({
                                           : 'Non Kelas'}
                                       </span>
                                       {sourceKey !== 'schedule' && (
-                                        <span className="text-[10px] text-slate-400">
+                                        <span className="text-[10px] text-slate-400 dark:text-slate-500">
                                           (muncul {slot.occurrencesInSource}/{slot.totalDaysForWeekday}x)
                                         </span>
                                       )}
                                     </div>
-                                    <p className="text-slate-700 font-medium mt-0.5 truncate">
+                                    <p className="text-slate-700 dark:text-slate-300 font-medium mt-0.5 truncate">
                                       {slot.activity}
                                     </p>
                                   </div>
@@ -736,7 +736,7 @@ export const TerusanModal: React.FC<TerusanModalProps> = ({
                                     onChange={(e) =>
                                       handleCycleFrequency(slot.slotId, e.target.value as PatternFrequency)
                                     }
-                                    className="min-h-[34px] rounded-lg border border-slate-200 bg-white px-2 text-[11px] font-semibold text-slate-700 shrink-0"
+                                    className="min-h-[34px] rounded-lg border border-slate-200 dark:border-slate-700 glass:border-white/75 bg-white dark:bg-slate-900 glass:bg-white/68 px-2 text-[11px] font-semibold text-slate-700 dark:text-slate-300 shrink-0"
                                   >
                                     <option value="weekly">Setiap Pekan</option>
                                     <option value="first_occurrence">Awal Bulan Saja</option>
@@ -752,9 +752,9 @@ export const TerusanModal: React.FC<TerusanModalProps> = ({
                   </div>
 
                   {/* Optional Holiday Exclusions & Overwrite toggle */}
-                  <div className="rounded-2xl bg-slate-50 border border-slate-200 p-3.5 space-y-2.5">
+                  <div className="rounded-2xl bg-slate-50 dark:bg-slate-800/80 glass:bg-white/45 border border-slate-200 dark:border-slate-700 glass:border-white/75 p-3.5 space-y-2.5">
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                      <span className="text-xs font-semibold text-slate-700">
+                      <span className="text-xs font-semibold text-slate-700 dark:text-slate-300">
                         Kecualikan Tanggal Libur / Tanggal Merah (opsional):
                       </span>
                       <div className="flex items-center gap-1.5">
@@ -762,7 +762,7 @@ export const TerusanModal: React.FC<TerusanModalProps> = ({
                           type="date"
                           value={holidayInput}
                           onChange={(e) => setHolidayInput(e.target.value)}
-                          className="min-h-[36px] rounded-lg border border-slate-200 bg-white px-2.5 text-xs"
+                          className="min-h-[36px] rounded-lg border border-slate-200 dark:border-slate-700 glass:border-white/75 bg-white dark:bg-slate-900 glass:bg-white/68 px-2.5 text-xs"
                         />
                         <button
                           type="button"
@@ -781,7 +781,7 @@ export const TerusanModal: React.FC<TerusanModalProps> = ({
                             key={d}
                             type="button"
                             onClick={() => setExcludedDates((prev) => prev.filter((x) => x !== d))}
-                            className="px-2.5 py-1 rounded-lg bg-rose-50 border border-rose-200 text-rose-800 text-[11px] font-mono inline-flex items-center gap-1"
+                            className="px-2.5 py-1 rounded-lg bg-rose-50 dark:bg-rose-950/50 glass:bg-rose-50/65 border border-rose-200 dark:border-rose-800/70 glass:border-rose-200/80 text-rose-800 dark:text-rose-200 text-[11px] font-mono inline-flex items-center gap-1"
                           >
                             {d} <X className="w-3 h-3" />
                           </button>
@@ -789,23 +789,23 @@ export const TerusanModal: React.FC<TerusanModalProps> = ({
                       </div>
                     )}
 
-                    <label className="flex items-center gap-2 text-xs text-emerald-950 font-medium cursor-pointer pt-1">
+                    <label className="flex items-center gap-2 text-xs text-emerald-950 dark:text-emerald-100 font-medium cursor-pointer pt-1">
                       <input
                         type="checkbox"
                         checked={skipAcademicHolidays}
                         onChange={(e) => setSkipAcademicHolidays(e.target.checked)}
-                        className="rounded border-slate-300 text-emerald-800"
+                        className="rounded border-slate-300 dark:border-slate-600 glass:border-white/80 text-emerald-800 dark:text-emerald-300"
                       />
                       Lewati otomatis tanggal libur dari menu Kalender Akademik ({activeAcademicHolidayCount}{' '}
                       agenda libur aktif)
                     </label>
 
-                    <label className="flex items-center gap-2 text-xs text-slate-700 cursor-pointer pt-1">
+                    <label className="flex items-center gap-2 text-xs text-slate-700 dark:text-slate-300 cursor-pointer pt-1">
                       <input
                         type="checkbox"
                         checked={overwriteTarget}
                         onChange={(e) => setOverwriteTarget(e.target.checked)}
-                        className="rounded border-slate-300 text-emerald-800"
+                        className="rounded border-slate-300 dark:border-slate-600 glass:border-white/80 text-emerald-800 dark:text-emerald-300"
                       />
                       Timpa entri yang sudah ada pada bulan tujuan (kosongkan centang untuk hanya mengisi
                       hari/jam yang belum ada)
@@ -818,7 +818,7 @@ export const TerusanModal: React.FC<TerusanModalProps> = ({
                       type="button"
                       disabled={activeSlotsCount === 0}
                       onClick={() => handleExecuteTerusan(false)}
-                      className="min-h-[46px] rounded-xl border border-emerald-800 text-emerald-900 hover:bg-emerald-50 disabled:opacity-40 text-xs font-bold inline-flex items-center justify-center gap-2"
+                      className="min-h-[46px] rounded-xl border border-emerald-800 text-emerald-900 dark:text-emerald-200 hover:bg-emerald-50 dark:hover:bg-emerald-950/60 glass:hover:bg-emerald-50/80 disabled:opacity-40 text-xs font-bold inline-flex items-center justify-center gap-2"
                     >
                       <CalendarPlus className="w-4 h-4" />
                       Terapkan Terusan ke Jurnal
@@ -842,12 +842,12 @@ export const TerusanModal: React.FC<TerusanModalProps> = ({
           {tab === 'identitas' && (
             <div className="space-y-4">
               {/* Quick Export Section */}
-              <div className="rounded-2xl bg-emerald-50 border border-emerald-200 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div className="rounded-2xl bg-emerald-50 dark:bg-emerald-950/55 glass:bg-emerald-50/65 border border-emerald-200 dark:border-emerald-800/70 glass:border-emerald-200/80 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div>
-                  <p className="text-xs font-bold text-emerald-950">
+                  <p className="text-xs font-bold text-emerald-950 dark:text-emerald-100">
                     Unduh Langsung Laporan Kinerja (Format Terusan)
                   </p>
-                  <p className="text-[11px] text-emerald-800 mt-0.5">
+                  <p className="text-[11px] text-emerald-800 dark:text-emerald-300 mt-0.5">
                     Menghasilkan file .xlsx / .pdf lengkap dengan Absensi S/I/A otomatis &amp; Kop Pengaturan
                   </p>
                 </div>
@@ -855,7 +855,7 @@ export const TerusanModal: React.FC<TerusanModalProps> = ({
                   <select
                     value={exportMonthIndex}
                     onChange={(e) => setExportMonthIndex(Number(e.target.value))}
-                    className="min-h-[38px] rounded-xl border border-emerald-300 bg-white px-2.5 text-xs font-semibold"
+                    className="min-h-[38px] rounded-xl border border-emerald-300 dark:border-emerald-700/80 bg-white dark:bg-slate-900 glass:bg-white/62 glass:backdrop-blur-xl px-2.5 text-xs font-semibold"
                   >
                     {BULAN_INDONESIA.map((name, idx) => (
                       <option key={name} value={idx}>
@@ -867,7 +867,7 @@ export const TerusanModal: React.FC<TerusanModalProps> = ({
                     type="number"
                     value={exportYear}
                     onChange={(e) => setExportYear(Number(e.target.value) || 2026)}
-                    className="w-20 min-h-[38px] rounded-xl border border-emerald-300 bg-white px-2.5 text-xs font-mono font-semibold"
+                    className="w-20 min-h-[38px] rounded-xl border border-emerald-300 dark:border-emerald-700/80 bg-white dark:bg-slate-900 glass:bg-white/62 glass:backdrop-blur-xl px-2.5 text-xs font-mono font-semibold"
                   />
                   <button
                     type="button"
@@ -931,7 +931,7 @@ export const TerusanModal: React.FC<TerusanModalProps> = ({
                   { key: 'kotaTtd' as const, label: 'Kota Tanda Tangan (mis. Paser)' },
                 ].map((field) => (
                   <div key={field.key}>
-                    <label className="block text-[11px] font-semibold text-slate-600 mb-1">
+                    <label className="block text-[11px] font-semibold text-slate-600 dark:text-slate-300 mb-1">
                       {field.label}
                     </label>
                     <input
@@ -940,7 +940,7 @@ export const TerusanModal: React.FC<TerusanModalProps> = ({
                       onChange={(e) =>
                         setMetaForm((prev) => ({ ...prev, [field.key]: e.target.value }))
                       }
-                      className="w-full min-h-[38px] rounded-xl border border-slate-200 px-3 text-xs focus:border-emerald-700 focus:outline-none"
+                      className="w-full min-h-[38px] rounded-xl border border-slate-200 dark:border-slate-700 glass:border-white/75 px-3 text-xs focus:border-emerald-700 dark:focus:border-emerald-400 focus:outline-none"
                     />
                   </div>
                 ))}
@@ -963,27 +963,27 @@ export const TerusanModal: React.FC<TerusanModalProps> = ({
 
           {/* TAB 4: INFO TEKNIS PENGGUNAAN TERUSAN OTOMATIS */}
           {tab === 'info' && (
-            <div className="space-y-3 text-xs text-slate-700">
-              <div className="rounded-2xl bg-emerald-50 border border-emerald-200 p-4 space-y-1.5">
-                <h4 className="font-bold text-emerald-950 text-sm flex items-center gap-1.5">
-                  <BookOpenCheck className="w-4 h-4 text-emerald-800" />
+            <div className="space-y-3 text-xs text-slate-700 dark:text-slate-300">
+              <div className="rounded-2xl bg-emerald-50 dark:bg-emerald-950/55 glass:bg-emerald-50/65 border border-emerald-200 dark:border-emerald-800/70 glass:border-emerald-200/80 p-4 space-y-1.5">
+                <h4 className="font-bold text-emerald-950 dark:text-emerald-100 text-sm flex items-center gap-1.5">
+                  <BookOpenCheck className="w-4 h-4 text-emerald-800 dark:text-emerald-300" />
                   Cara Kerja Terusan Otomatis
                 </h4>
-                <p className="leading-relaxed text-emerald-950/90">
+                <p className="leading-relaxed text-emerald-950/90 dark:text-emerald-100/90">
                   Sistem membaca pola hari (Senin–Sabtu/Ahad) dari bulan sumber yang dipilih (hasil Impor Excel, catatan manual, atau Jadwal Mengajar aktif), lalu memetakan setiap slot ke tanggal kalender yang sesuai di 1–6 bulan berikutnya secara otomatis.
                 </p>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                <div className="rounded-2xl border border-slate-200 p-3.5 space-y-1">
-                  <p className="font-bold text-slate-900">Frekuensi Pola</p>
-                  <p className="text-slate-600 leading-relaxed">
+                <div className="rounded-2xl border border-slate-200 dark:border-slate-700 glass:border-white/75 p-3.5 space-y-1">
+                  <p className="font-bold text-slate-900 dark:text-slate-100">Frekuensi Pola</p>
+                  <p className="text-slate-600 dark:text-slate-300 leading-relaxed">
                     <strong>Setiap Pekan</strong> berulang tiap minggu; <strong>Awal Bulan Saja</strong> hanya masuk pada kemunculan pertama hari tersebut di bulan target; <strong>Lewati</strong> menonaktifkan slot.
                   </p>
                 </div>
-                <div className="rounded-2xl border border-slate-200 p-3.5 space-y-1">
-                  <p className="font-bold text-slate-900">Sinkronisasi Absensi &amp; Kelas</p>
-                  <p className="text-slate-600 leading-relaxed">
+                <div className="rounded-2xl border border-slate-200 dark:border-slate-700 glass:border-white/75 p-3.5 space-y-1">
+                  <p className="font-bold text-slate-900 dark:text-slate-100">Sinkronisasi Absensi &amp; Kelas</p>
+                  <p className="text-slate-600 dark:text-slate-300 leading-relaxed">
                     Kelas &amp; mapel baru dari Excel otomatis masuk ke Jadwal, Siswa, Absensi &amp; Nilai. Angka S/I/A pada laporan otomatis ditarik dari Absensi harian jika belum diisi manual.
                   </p>
                 </div>

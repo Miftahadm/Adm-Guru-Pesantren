@@ -777,11 +777,12 @@ export const GradesPage: React.FC<GradesPageProps> = ({
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-xl sm:text-2xl font-bold text-slate-900">
+          <h1 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-slate-100">
             Daftar Nilai &amp; Analisis KKM {activeClass?.name}
           </h1>
-          <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
-            {selectedSubject} · KKM {kkm} · Semester {semester} · TA {academicYear} · {selectedTeacher}
+          <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-0.5">
+            {selectedSubject} · KKM {kkm} · Semester {semester} · TA {academicYear}
+            {selectedTeacher ? ` · ${selectedTeacher}` : ''}
           </p>
         </div>
 
@@ -813,8 +814,8 @@ export const GradesPage: React.FC<GradesPageProps> = ({
       </div>
 
       {/* Filters + KKM */}
-      <div className="rounded-2xl bg-white border border-slate-200/90 p-4 space-y-3.5">
-        <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
+      <div className="rounded-2xl bg-white dark:bg-slate-900 glass:bg-white/62 glass:backdrop-blur-xl border border-slate-200/90 dark:border-slate-800 glass:border-white/75 p-4 space-y-3.5">
+        <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400">
           <span>
             {hasManualOverride
               ? 'Penentuan manual aktif'
@@ -824,7 +825,7 @@ export const GradesPage: React.FC<GradesPageProps> = ({
             <button
               type="button"
               onClick={handleResetAutoSync}
-              className="inline-flex items-center gap-1.5 font-semibold text-emerald-800 hover:text-emerald-950"
+              className="inline-flex items-center gap-1.5 font-semibold text-emerald-800 dark:text-emerald-300 hover:text-emerald-950 dark:hover:text-emerald-100"
             >
               <RefreshCw className="w-3.5 h-3.5" />
               Sinkron Otomatis
@@ -871,18 +872,18 @@ export const GradesPage: React.FC<GradesPageProps> = ({
         </div>
 
         {subjectNotice && (
-          <p className="text-xs font-medium text-emerald-800">{subjectNotice}</p>
+          <p className="text-xs font-medium text-emerald-800 dark:text-emerald-300">{subjectNotice}</p>
         )}
 
-        <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-slate-100">
-          <div className="flex items-center gap-1.5 p-1 rounded-xl bg-slate-100">
+        <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-slate-100 dark:border-slate-800 glass:border-white/60">
+          <div className="flex items-center gap-1.5 p-1 rounded-xl bg-slate-100 dark:bg-slate-800 glass:bg-white/52">
             {(['Ganjil', 'Genap'] as const).map((sem) => (
               <button
                 key={sem}
                 type="button"
                 onClick={() => setSemester(sem)}
                 className={`min-h-[36px] px-3.5 rounded-lg text-xs font-semibold ${
-                  semester === sem ? 'bg-white text-emerald-900 shadow-xs' : 'text-slate-600'
+                  semester === sem ? 'bg-white dark:bg-slate-900 glass:bg-white/68 glass:backdrop-blur-xl text-emerald-900 dark:text-emerald-200 shadow-xs' : 'text-slate-600 dark:text-slate-300'
                 }`}
               >
                 {sem}
@@ -891,15 +892,15 @@ export const GradesPage: React.FC<GradesPageProps> = ({
           </div>
 
           <div className="flex flex-wrap items-center gap-2.5">
-            <div className="flex items-center gap-1.5 bg-emerald-50 border border-emerald-200 rounded-xl px-3 py-1">
-              <span className="text-xs font-bold text-emerald-900">Standar KKM:</span>
+            <div className="flex items-center gap-1.5 bg-emerald-50 dark:bg-emerald-950/55 glass:bg-emerald-50/65 border border-emerald-200 dark:border-emerald-800/70 glass:border-emerald-200/80 rounded-xl px-3 py-1">
+              <span className="text-xs font-bold text-emerald-900 dark:text-emerald-200">Standar KKM:</span>
               <input
                 type="number"
                 min={50}
                 max={100}
                 value={kkm}
                 onChange={(e) => handleKkmChange(e.target.value)}
-                className="w-14 min-h-[30px] rounded-lg border border-emerald-300 bg-white text-center font-mono text-xs font-bold text-emerald-950"
+                className="w-14 min-h-[30px] rounded-lg border border-emerald-300 dark:border-emerald-700/80 bg-white dark:bg-slate-900 glass:bg-white/68 text-center font-mono text-xs font-bold text-emerald-950 dark:text-emerald-100"
               />
             </div>
 
@@ -908,7 +909,7 @@ export const GradesPage: React.FC<GradesPageProps> = ({
               value={academicYear}
               onChange={(e) => setAcademicYear(e.target.value)}
               aria-label="Tahun pelajaran"
-              className="w-32 min-h-[38px] rounded-xl border border-slate-200 px-3 text-xs font-mono text-center text-slate-800 focus:border-emerald-700 focus:outline-none"
+              className="w-32 min-h-[38px] rounded-xl border border-slate-200 dark:border-slate-700 glass:border-white/75 px-3 text-xs font-mono text-center text-slate-800 dark:text-slate-200 focus:border-emerald-700 dark:focus:border-emerald-400 focus:outline-none"
             />
           </div>
         </div>
@@ -916,40 +917,40 @@ export const GradesPage: React.FC<GradesPageProps> = ({
 
       {/* Mastery Analytics Strip */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-        <div className="rounded-2xl bg-white border border-slate-200/80 p-3.5">
-          <p className="text-[11px] text-slate-500 font-medium">Rata-Rata Kelas</p>
-          <p className="text-xl font-extrabold text-slate-900 font-mono mt-0.5">
+        <div className="rounded-2xl bg-white dark:bg-slate-900 glass:bg-white/62 glass:backdrop-blur-xl border border-slate-200/80 dark:border-slate-800 glass:border-white/70 p-3.5">
+          <p className="text-[11px] text-slate-500 dark:text-slate-400 font-medium">Rata-Rata Kelas</p>
+          <p className="text-xl font-extrabold text-slate-900 dark:text-slate-100 font-mono mt-0.5">
             {masterySummary.classAvg === null ? '-' : masterySummary.classAvg.toFixed(1)}
           </p>
-          <p className="text-[10px] text-slate-400 mt-0.5">Standar KKM: {kkm}</p>
+          <p className="text-[10px] text-slate-400 dark:text-slate-500 mt-0.5">Standar KKM: {kkm}</p>
         </div>
 
-        <div className="rounded-2xl bg-emerald-50/80 border border-emerald-200/80 p-3.5">
+        <div className="rounded-2xl bg-emerald-50/80 dark:bg-emerald-950/50 glass:bg-emerald-50/65 border border-emerald-200/80 dark:border-emerald-800/65 glass:border-emerald-200/75 p-3.5">
           <div className="flex items-center justify-between">
-            <p className="text-[11px] text-emerald-800 font-medium">Tuntas KKM (≥ {kkm})</p>
-            <CheckCircle2 className="w-4 h-4 text-emerald-700" />
+            <p className="text-[11px] text-emerald-800 dark:text-emerald-300 font-medium">Tuntas KKM (≥ {kkm})</p>
+            <CheckCircle2 className="w-4 h-4 text-emerald-700 dark:text-emerald-400" />
           </div>
-          <p className="text-xl font-extrabold text-emerald-950 font-mono mt-0.5">
+          <p className="text-xl font-extrabold text-emerald-950 dark:text-emerald-100 font-mono mt-0.5">
             {masterySummary.tuntasCount} Santri ({masterySummary.masteryPct}%)
           </p>
         </div>
 
-        <div className="rounded-2xl bg-rose-50/80 border border-rose-200/80 p-3.5">
+        <div className="rounded-2xl bg-rose-50/80 border border-rose-200/80 dark:border-rose-800/65 p-3.5">
           <div className="flex items-center justify-between">
-            <p className="text-[11px] text-rose-800 font-medium">Perlu Remedial (&lt; {kkm})</p>
-            <AlertTriangle className="w-4 h-4 text-rose-600" />
+            <p className="text-[11px] text-rose-800 dark:text-rose-200 font-medium">Perlu Remedial (&lt; {kkm})</p>
+            <AlertTriangle className="w-4 h-4 text-rose-600 dark:text-rose-400" />
           </div>
           <p className="text-xl font-extrabold text-rose-950 font-mono mt-0.5">
             {masterySummary.remedialCount} Santri
           </p>
         </div>
 
-        <div className="rounded-2xl bg-amber-50/80 border border-amber-200/80 p-3.5">
+        <div className="rounded-2xl bg-amber-50/80 border border-amber-200/80 dark:border-amber-800/65 p-3.5">
           <div className="flex items-center justify-between">
-            <p className="text-[11px] text-amber-900 font-medium">Kandidat Pengayaan (≥ 90)</p>
-            <Award className="w-4 h-4 text-amber-700" />
+            <p className="text-[11px] text-amber-900 dark:text-amber-200 font-medium">Kandidat Pengayaan (≥ 90)</p>
+            <Award className="w-4 h-4 text-amber-700 dark:text-amber-400" />
           </div>
-          <p className="text-xl font-extrabold text-amber-950 font-mono mt-0.5">
+          <p className="text-xl font-extrabold text-amber-950 dark:text-amber-100 font-mono mt-0.5">
             {masterySummary.pengayaanCount} Santri
           </p>
         </div>
@@ -957,7 +958,7 @@ export const GradesPage: React.FC<GradesPageProps> = ({
 
       {/* Component Tabs + Add Column */}
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-wrap items-center gap-1 p-1 rounded-xl bg-white border border-slate-200/90">
+        <div className="flex flex-wrap items-center gap-1 p-1 rounded-xl bg-white dark:bg-slate-900 glass:bg-white/62 glass:backdrop-blur-xl border border-slate-200/90 dark:border-slate-800 glass:border-white/75">
           {[
             { id: 'tugas' as GradeTab, label: 'Tugas' },
             { id: 'harian' as GradeTab, label: 'Harian (PH)' },
@@ -973,7 +974,7 @@ export const GradesPage: React.FC<GradesPageProps> = ({
               type="button"
               onClick={() => setTab(t.id)}
               className={`min-h-[40px] px-3.5 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap transition-colors ${
-                tab === t.id ? 'bg-emerald-800 text-white' : 'text-slate-600 hover:text-slate-900'
+                tab === t.id ? 'bg-emerald-800 text-white' : 'text-slate-600 dark:text-slate-300 hover:text-slate-900'
               }`}
             >
               {t.label}
@@ -985,7 +986,7 @@ export const GradesPage: React.FC<GradesPageProps> = ({
           <button
             type="button"
             onClick={handleAddColumn}
-            className="min-h-[40px] px-3.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-900 text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap"
+            className="min-h-[40px] px-3.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/55 glass:bg-emerald-50/65 hover:bg-emerald-100 dark:hover:bg-emerald-900/70 glass:hover:bg-emerald-100/85 border border-emerald-200 dark:border-emerald-800/70 glass:border-emerald-200/80 text-emerald-900 dark:text-emerald-200 text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap"
           >
             <Plus className="w-4 h-4" />
             Tambah Kolom {tab === 'tugas' ? 'Tugas' : 'PH'}
@@ -994,16 +995,16 @@ export const GradesPage: React.FC<GradesPageProps> = ({
       </div>
 
       {/* Score Table */}
-      <div className="rounded-2xl bg-white border border-slate-200/90 overflow-x-auto">
+      <div className="rounded-2xl bg-white dark:bg-slate-900 glass:bg-white/62 glass:backdrop-blur-xl border border-slate-200/90 dark:border-slate-800 glass:border-white/75 overflow-x-auto">
         {classStudents.length === 0 ? (
-          <div className="p-8 text-center text-sm text-slate-500">
+          <div className="p-8 text-center text-sm text-slate-500 dark:text-slate-400">
             Belum ada santri di {activeClass?.name}. Tambahkan santri di menu Data Siswa terlebih dahulu.
           </div>
         ) : tab === 'tugas' || tab === 'harian' ? (
           <table className="w-full text-left border-collapse min-w-[520px]">
             <thead>
-              <tr className="border-b border-slate-200 bg-slate-50/80 text-xs font-semibold text-slate-600">
-                <th className="py-3 px-4 sticky left-0 bg-slate-50 z-10 min-w-[180px]">
+              <tr className="border-b border-slate-200 dark:border-slate-700 glass:border-white/75 bg-slate-50/80 dark:bg-slate-800/65 glass:bg-white/45 text-xs font-semibold text-slate-600 dark:text-slate-300">
+                <th className="py-3 px-4 sticky left-0 bg-slate-50 dark:bg-slate-800/80 glass:bg-white/45 z-10 min-w-[180px]">
                   Nama Santri
                 </th>
                 {columns.map((col) => (
@@ -1014,7 +1015,7 @@ export const GradesPage: React.FC<GradesPageProps> = ({
                         <button
                           type="button"
                           onClick={() => handleRemoveColumn(col.id)}
-                          className="text-slate-400 hover:text-rose-600"
+                          className="text-slate-400 dark:text-slate-500 hover:text-rose-600"
                           title={`Hapus kolom ${col.label}`}
                         >
                           <Trash2 className="w-3 h-3" />
@@ -1023,18 +1024,18 @@ export const GradesPage: React.FC<GradesPageProps> = ({
                     </div>
                   </th>
                 ))}
-                <th className="py-3 px-4 text-center bg-emerald-50/80 text-emerald-900 min-w-[84px]">
+                <th className="py-3 px-4 text-center bg-emerald-50/80 dark:bg-emerald-950/50 glass:bg-emerald-50/65 text-emerald-900 dark:text-emerald-200 min-w-[84px]">
                   Rata²
                 </th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100 text-sm">
+            <tbody className="divide-y divide-slate-100 dark:divide-slate-800 glass:divide-white/55 text-sm">
               {classStudents.map((stu) => {
                 const stuVals = columns.map((c) => scoresMap[stu.id]?.[c.id] ?? null);
                 const avg = calcAvg(stuVals);
                 return (
                   <tr key={stu.id} className="hover:bg-slate-50/60">
-                    <td className="py-2.5 px-4 font-medium text-slate-900 sticky left-0 bg-white">
+                    <td className="py-2.5 px-4 font-medium text-slate-900 dark:text-slate-100 sticky left-0 bg-white dark:bg-slate-900 glass:bg-white/68">
                       {stu.name}
                     </td>
                     {columns.map((col) => {
@@ -1048,12 +1049,12 @@ export const GradesPage: React.FC<GradesPageProps> = ({
                             value={val === null || val === undefined ? '' : val}
                             onChange={(e) => handleScoreChange(stu.id, col.id, e.target.value)}
                             placeholder="-"
-                            className="w-16 min-h-[38px] rounded-lg border border-slate-200 text-center font-mono text-sm tabular-nums focus:border-emerald-700 focus:outline-none"
+                            className="w-16 min-h-[38px] rounded-lg border border-slate-200 dark:border-slate-700 glass:border-white/75 text-center font-mono text-sm tabular-nums focus:border-emerald-700 dark:focus:border-emerald-400 focus:outline-none"
                           />
                         </td>
                       );
                     })}
-                    <td className="py-2.5 px-4 text-center font-mono font-bold text-emerald-900 bg-emerald-50/40 tabular-nums">
+                    <td className="py-2.5 px-4 text-center font-mono font-bold text-emerald-900 dark:text-emerald-200 bg-emerald-50/40 dark:bg-emerald-950/35 glass:bg-emerald-50/45 tabular-nums">
                       {avg === null ? '-' : avg.toFixed(1)}
                     </td>
                   </tr>
@@ -1064,16 +1065,16 @@ export const GradesPage: React.FC<GradesPageProps> = ({
         ) : tab === 'ujian' ? (
           <table className="w-full text-left border-collapse min-w-[460px]">
             <thead>
-              <tr className="border-b border-slate-200 bg-slate-50/80 text-xs font-semibold text-slate-600">
+              <tr className="border-b border-slate-200 dark:border-slate-700 glass:border-white/75 bg-slate-50/80 dark:bg-slate-800/65 glass:bg-white/45 text-xs font-semibold text-slate-600 dark:text-slate-300">
                 <th className="py-3 px-4 min-w-[180px]">Nama Santri</th>
                 <th className="py-3 px-3 text-center">UTS</th>
                 <th className="py-3 px-3 text-center">UAS</th>
-                <th className="py-3 px-4 text-center bg-emerald-50/80 text-emerald-900">
+                <th className="py-3 px-4 text-center bg-emerald-50/80 dark:bg-emerald-950/50 glass:bg-emerald-50/65 text-emerald-900 dark:text-emerald-200">
                   Nilai Akhir
                 </th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100 text-sm">
+            <tbody className="divide-y divide-slate-100 dark:divide-slate-800 glass:divide-white/55 text-sm">
               {classStudents.map((stu) => {
                 const exam = sheet.examScores[stu.id] || { uts: null, uas: null };
                 const avgT = calcAvg(
@@ -1086,7 +1087,7 @@ export const GradesPage: React.FC<GradesPageProps> = ({
 
                 return (
                   <tr key={stu.id} className="hover:bg-slate-50/60">
-                    <td className="py-2.5 px-4 font-medium text-slate-900">
+                    <td className="py-2.5 px-4 font-medium text-slate-900 dark:text-slate-100">
                       {stu.name}
                     </td>
                     <td className="py-2 px-3 text-center">
@@ -1097,7 +1098,7 @@ export const GradesPage: React.FC<GradesPageProps> = ({
                         value={exam.uts === null ? '' : exam.uts}
                         onChange={(e) => handleExamChange(stu.id, 'uts', e.target.value)}
                         placeholder="-"
-                        className="w-20 min-h-[40px] rounded-lg border border-slate-200 text-center font-mono text-sm tabular-nums focus:border-emerald-700 focus:outline-none"
+                        className="w-20 min-h-[40px] rounded-lg border border-slate-200 dark:border-slate-700 glass:border-white/75 text-center font-mono text-sm tabular-nums focus:border-emerald-700 dark:focus:border-emerald-400 focus:outline-none"
                       />
                     </td>
                     <td className="py-2 px-3 text-center">
@@ -1108,10 +1109,10 @@ export const GradesPage: React.FC<GradesPageProps> = ({
                         value={exam.uas === null ? '' : exam.uas}
                         onChange={(e) => handleExamChange(stu.id, 'uas', e.target.value)}
                         placeholder="-"
-                        className="w-20 min-h-[40px] rounded-lg border border-slate-200 text-center font-mono text-sm tabular-nums focus:border-emerald-700 focus:outline-none"
+                        className="w-20 min-h-[40px] rounded-lg border border-slate-200 dark:border-slate-700 glass:border-white/75 text-center font-mono text-sm tabular-nums focus:border-emerald-700 dark:focus:border-emerald-400 focus:outline-none"
                       />
                     </td>
-                    <td className="py-2.5 px-4 text-center font-mono font-bold text-emerald-900 bg-emerald-50/40 tabular-nums">
+                    <td className="py-2.5 px-4 text-center font-mono font-bold text-emerald-900 dark:text-emerald-200 bg-emerald-50/40 dark:bg-emerald-950/35 glass:bg-emerald-50/45 tabular-nums">
                       {finalAvg === null ? '-' : finalAvg.toFixed(1)}
                     </td>
                   </tr>
@@ -1122,13 +1123,13 @@ export const GradesPage: React.FC<GradesPageProps> = ({
         ) : tab === 'analisis' ? (
           <table className="w-full text-left border-collapse min-w-[680px]">
             <thead>
-              <tr className="border-b border-slate-200 bg-slate-50/80 text-xs font-semibold text-slate-600">
+              <tr className="border-b border-slate-200 dark:border-slate-700 glass:border-white/75 bg-slate-50/80 dark:bg-slate-800/65 glass:bg-white/45 text-xs font-semibold text-slate-600 dark:text-slate-300">
                 <th className="py-3 px-4 min-w-[180px]">Nama Santri</th>
                 <th className="py-3 px-2.5 text-center">Rata Tugas</th>
                 <th className="py-3 px-2.5 text-center">Rata PH</th>
                 <th className="py-3 px-2.5 text-center">UTS</th>
                 <th className="py-3 px-2.5 text-center">UAS</th>
-                <th className="py-3 px-3 text-center bg-emerald-50/80 text-emerald-900">
+                <th className="py-3 px-3 text-center bg-emerald-50/80 dark:bg-emerald-950/50 glass:bg-emerald-50/65 text-emerald-900 dark:text-emerald-200">
                   Nilai Akhir
                 </th>
                 <th className="py-3 px-2.5 text-center">Predikat</th>
@@ -1136,10 +1137,10 @@ export const GradesPage: React.FC<GradesPageProps> = ({
                 <th className="py-3 px-4 text-right">Rapor Bayangan</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100 text-xs">
+            <tbody className="divide-y divide-slate-100 dark:divide-slate-800 glass:divide-white/55 text-xs">
               {studentAnalysisRows.map((row) => (
-                <tr key={row.student.id} className="hover:bg-slate-50/70">
-                  <td className="py-3 px-4 font-bold text-slate-900">
+                <tr key={row.student.id} className="hover:bg-slate-50/70 dark:hover:bg-slate-800/70 glass:hover:bg-white/60">
+                  <td className="py-3 px-4 font-bold text-slate-900 dark:text-slate-100">
                     {row.student.name}
                   </td>
                   <td className="py-3 px-2.5 text-center font-mono">
@@ -1150,10 +1151,10 @@ export const GradesPage: React.FC<GradesPageProps> = ({
                   </td>
                   <td className="py-3 px-2.5 text-center font-mono">{row.uts ?? '-'}</td>
                   <td className="py-3 px-2.5 text-center font-mono">{row.uas ?? '-'}</td>
-                  <td className="py-3 px-3 text-center font-mono text-sm font-extrabold text-emerald-950 bg-emerald-50/40">
+                  <td className="py-3 px-3 text-center font-mono text-sm font-extrabold text-emerald-950 dark:text-emerald-100 bg-emerald-50/40 dark:bg-emerald-950/35 glass:bg-emerald-50/45">
                     {row.finalAvg === null ? '-' : row.finalAvg.toFixed(1)}
                   </td>
-                  <td className="py-3 px-2.5 text-center font-mono font-extrabold text-slate-900">
+                  <td className="py-3 px-2.5 text-center font-mono font-extrabold text-slate-900 dark:text-slate-100">
                     {row.predikat.grade}
                   </td>
                   <td className="py-3 px-3 text-center">
@@ -1162,10 +1163,10 @@ export const GradesPage: React.FC<GradesPageProps> = ({
                         row.predikat.status === 'pengayaan'
                           ? 'bg-amber-50 border-amber-200 text-amber-900'
                           : row.predikat.status === 'tuntas'
-                            ? 'bg-emerald-50 border-emerald-200 text-emerald-900'
+                            ? 'bg-emerald-50 border-emerald-200 dark:border-emerald-800/70 glass:border-emerald-200/80 text-emerald-900 dark:text-emerald-200'
                             : row.predikat.status === 'remedial'
                               ? 'bg-rose-50 border-rose-200 text-rose-900'
-                              : 'bg-slate-100 border-slate-200 text-slate-500'
+                              : 'bg-slate-100 dark:bg-slate-800 glass:bg-white/52 border-slate-200 dark:border-slate-700 glass:border-white/75 text-slate-500 dark:text-slate-400'
                       }`}
                     >
                       {row.predikat.label}
@@ -1187,16 +1188,16 @@ export const GradesPage: React.FC<GradesPageProps> = ({
           </table>
         ) : (
           <div className="p-4 sm:p-5 space-y-4">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-200">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-200 dark:border-slate-700 glass:border-white/75">
               <div>
-                <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-900 text-[11px] font-bold mb-1">
+                <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-950/55 glass:bg-emerald-50/65 border border-emerald-200 dark:border-emerald-800/70 glass:border-emerald-200/80 text-emerald-900 dark:text-emerald-200 text-[11px] font-bold mb-1">
                   <Sparkles className="w-3 h-3" />
                   <span>Bukti Fisik Tindak Lanjut Evaluasi KKM ({kkm})</span>
                 </div>
-                <h3 className="text-base font-bold text-slate-900">
+                <h3 className="text-base font-bold text-slate-900 dark:text-slate-100">
                   Berita Acara &amp; Jurnal Pelaksanaan Remedial dan Pengayaan
                 </h3>
-                <p className="text-xs text-slate-500">
+                <p className="text-xs text-slate-500 dark:text-slate-400">
                   Tarik daftar santri di bawah KKM ({masterySummary.remedialCount} santri) dan
                   kandidat pengayaan ({masterySummary.pengayaanCount} santri) secara otomatis
                 </p>
@@ -1214,7 +1215,7 @@ export const GradesPage: React.FC<GradesPageProps> = ({
                 <button
                   type="button"
                   onClick={() => handleAddManualRemedialRecord('Remedial')}
-                  className="min-h-[38px] px-3 rounded-xl bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-900 text-xs font-bold inline-flex items-center gap-1"
+                  className="min-h-[38px] px-3 rounded-xl bg-rose-50 dark:bg-rose-950/50 glass:bg-rose-50/65 hover:bg-rose-100 dark:hover:bg-rose-900/70 border border-rose-200 dark:border-rose-800/70 glass:border-rose-200/80 text-rose-900 dark:text-rose-200 text-xs font-bold inline-flex items-center gap-1"
                 >
                   <Plus className="w-3.5 h-3.5" />
                   + Remedial
@@ -1222,7 +1223,7 @@ export const GradesPage: React.FC<GradesPageProps> = ({
                 <button
                   type="button"
                   onClick={() => handleAddManualRemedialRecord('Pengayaan')}
-                  className="min-h-[38px] px-3 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-900 text-xs font-bold inline-flex items-center gap-1"
+                  className="min-h-[38px] px-3 rounded-xl bg-amber-50 dark:bg-amber-950/45 glass:bg-amber-50/65 hover:bg-amber-100 dark:hover:bg-amber-900/70 border border-amber-200 dark:border-amber-800/70 glass:border-amber-200/80 text-amber-900 dark:text-amber-200 text-xs font-bold inline-flex items-center gap-1"
                 >
                   <Plus className="w-3.5 h-3.5" />
                   + Pengayaan
@@ -1241,7 +1242,7 @@ export const GradesPage: React.FC<GradesPageProps> = ({
             </div>
 
             {classRemedialRecords.length === 0 ? (
-              <div className="py-8 text-center space-y-2 text-xs text-slate-500">
+              <div className="py-8 text-center space-y-2 text-xs text-slate-500 dark:text-slate-400">
                 <p>
                   Belum ada catatan pelaksanaan Remedial atau Pengayaan untuk{' '}
                   <strong>{activeClass?.name}</strong> ({selectedSubject}).
@@ -1255,7 +1256,7 @@ export const GradesPage: React.FC<GradesPageProps> = ({
               <div className="overflow-x-auto">
                 <table className="w-full text-left border-collapse min-w-[820px]">
                   <thead>
-                    <tr className="border-b border-slate-200 bg-slate-50 text-xs font-bold text-slate-700">
+                    <tr className="border-b border-slate-200 dark:border-slate-700 glass:border-white/75 bg-slate-50 dark:bg-slate-800/80 glass:bg-white/45 text-xs font-bold text-slate-700 dark:text-slate-300">
                       <th className="py-2.5 px-3">Tanggal</th>
                       <th className="py-2.5 px-3">Nama Santri</th>
                       <th className="py-2.5 px-3">Program</th>
@@ -1267,9 +1268,9 @@ export const GradesPage: React.FC<GradesPageProps> = ({
                       <th className="py-2.5 px-3 text-right">Aksi</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-100 text-xs">
+                  <tbody className="divide-y divide-slate-100 dark:divide-slate-800 glass:divide-white/55 text-xs">
                     {classRemedialRecords.map((rec) => (
-                      <tr key={rec.id} className="hover:bg-slate-50/70">
+                      <tr key={rec.id} className="hover:bg-slate-50/70 dark:hover:bg-slate-800/70 glass:hover:bg-white/60">
                         <td className="py-2.5 px-3">
                           <input
                             type="date"
@@ -1277,7 +1278,7 @@ export const GradesPage: React.FC<GradesPageProps> = ({
                             onChange={(e) =>
                               handleUpdateRemedialField(rec.id, { date: e.target.value })
                             }
-                            className="rounded-lg border border-slate-200 px-2 py-1 text-xs font-mono"
+                            className="rounded-lg border border-slate-200 dark:border-slate-700 glass:border-white/75 px-2 py-1 text-xs font-mono"
                           />
                         </td>
                         <td className="py-2.5 px-3">
@@ -1292,7 +1293,7 @@ export const GradesPage: React.FC<GradesPageProps> = ({
                                 });
                               }
                             }}
-                            className="rounded-lg border border-slate-200 px-2 py-1 text-xs font-bold text-slate-900"
+                            className="rounded-lg border border-slate-200 dark:border-slate-700 glass:border-white/75 px-2 py-1 text-xs font-bold text-slate-900 dark:text-slate-100"
                           >
                             {classStudents.map((s) => (
                               <option key={s.id} value={s.id}>
@@ -1328,7 +1329,7 @@ export const GradesPage: React.FC<GradesPageProps> = ({
                                 assessmentName: e.target.value,
                               })
                             }
-                            className="w-32 rounded-lg border border-slate-200 px-2 py-1 text-xs"
+                            className="w-32 rounded-lg border border-slate-200 dark:border-slate-700 glass:border-white/75 px-2 py-1 text-xs"
                           />
                         </td>
                         <td className="py-2.5 px-3 text-center">
@@ -1342,7 +1343,7 @@ export const GradesPage: React.FC<GradesPageProps> = ({
                                 initialScore: Number(e.target.value),
                               })
                             }
-                            className="w-16 rounded-lg border border-slate-200 px-2 py-1 text-center font-mono text-xs"
+                            className="w-16 rounded-lg border border-slate-200 dark:border-slate-700 glass:border-white/75 px-2 py-1 text-center font-mono text-xs"
                           />
                         </td>
                         <td className="py-2.5 px-3">
@@ -1354,7 +1355,7 @@ export const GradesPage: React.FC<GradesPageProps> = ({
                                 followUpMethod: e.target.value,
                               })
                             }
-                            className="w-52 rounded-lg border border-slate-200 px-2 py-1 text-xs"
+                            className="w-52 rounded-lg border border-slate-200 dark:border-slate-700 glass:border-white/75 px-2 py-1 text-xs"
                           />
                         </td>
                         <td className="py-2.5 px-3 text-center">
@@ -1368,7 +1369,7 @@ export const GradesPage: React.FC<GradesPageProps> = ({
                                 finalScore: Number(e.target.value),
                               })
                             }
-                            className="w-16 rounded-lg border border-emerald-300 bg-emerald-50/50 px-2 py-1 text-center font-mono font-bold text-emerald-950 text-xs"
+                            className="w-16 rounded-lg border border-emerald-300 dark:border-emerald-700/80 bg-emerald-50/50 px-2 py-1 text-center font-mono font-bold text-emerald-950 dark:text-emerald-100 text-xs"
                           />
                         </td>
                         <td className="py-2.5 px-3 text-center">
@@ -1379,7 +1380,7 @@ export const GradesPage: React.FC<GradesPageProps> = ({
                                 status: e.target.value as 'Tuntas' | 'Proses',
                               })
                             }
-                            className="rounded-lg border border-slate-200 px-2 py-1 text-xs font-bold text-emerald-900"
+                            className="rounded-lg border border-slate-200 dark:border-slate-700 glass:border-white/75 px-2 py-1 text-xs font-bold text-emerald-900 dark:text-emerald-200"
                           >
                             <option value="Tuntas">Tuntas</option>
                             <option value="Proses">Proses</option>
@@ -1389,7 +1390,7 @@ export const GradesPage: React.FC<GradesPageProps> = ({
                           <button
                             type="button"
                             onClick={() => handleDeleteRemedialRecord(rec.id)}
-                            className="p-1.5 rounded-lg text-rose-600 hover:bg-rose-50"
+                            className="p-1.5 rounded-lg text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/60 glass:hover:bg-rose-50/80"
                             title="Hapus"
                           >
                             <Trash2 className="w-4 h-4" />

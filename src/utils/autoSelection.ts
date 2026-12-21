@@ -7,7 +7,7 @@ import { DEFAULT_SUBJECTS, getTodayDayOfWeek, OFFICIAL_TEACHERS } from '../data/
  */
 export function resolveDefaultTeacherName(fullName?: string): string {
   const raw = (fullName || '').trim();
-  if (!raw) return OFFICIAL_TEACHERS[0] || '';
+  if (!raw) return '';
   const upper = raw.toUpperCase();
 
   const exact = OFFICIAL_TEACHERS.find((t) => t === upper);

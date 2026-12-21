@@ -553,14 +553,14 @@ export const SupervisionArchivePage: React.FC<SupervisionArchivePageProps> = ({
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-900 text-xs font-bold mb-1">
+          <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-900/60 glass:bg-emerald-100/72 text-emerald-900 dark:text-emerald-200 text-xs font-bold mb-1">
             <ShieldCheck className="w-3.5 h-3.5" />
             <span>Kesiapan Supervisi Kepala Madrasah, Pengawas &amp; Akreditasi</span>
           </div>
-          <h1 className="text-xl sm:text-2xl font-bold text-slate-900">
+          <h1 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-slate-100">
             Supervisi PKG Mandiri &amp; Brankas Arsip SK / Sertifikat Guru
           </h1>
-          <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
+          <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-0.5">
             Otomatis memeriksa kelengkapan 10 komponen administrasi guru &amp; menyimpan dokumen SK resmi
           </p>
         </div>
@@ -577,9 +577,9 @@ export const SupervisionArchivePage: React.FC<SupervisionArchivePageProps> = ({
           <button
             type="button"
             onClick={handleExportExcel}
-            className="min-h-[40px] px-3.5 rounded-xl bg-teal-50 hover:bg-teal-100 border border-teal-200 text-teal-950 text-xs font-bold inline-flex items-center gap-1.5"
+            className="min-h-[40px] px-3.5 rounded-xl bg-teal-50 dark:bg-teal-950/50 glass:bg-teal-50/65 hover:bg-teal-100 dark:hover:bg-teal-900/70 border border-teal-200 dark:border-teal-800/70 text-teal-950 dark:text-teal-100 text-xs font-bold inline-flex items-center gap-1.5"
           >
-            <FileSpreadsheet className="w-4 h-4 text-teal-800" />
+            <FileSpreadsheet className="w-4 h-4 text-teal-800 dark:text-teal-300" />
             Ekspor Excel
           </button>
         </div>
@@ -643,10 +643,10 @@ export const SupervisionArchivePage: React.FC<SupervisionArchivePageProps> = ({
       </div>
 
       {activeTab === 'supervisi' ? (
-        <div className="rounded-2xl bg-white border border-slate-200/90 overflow-x-auto">
+        <div className="rounded-2xl bg-white dark:bg-slate-900 glass:bg-white/62 glass:backdrop-blur-xl border border-slate-200/90 dark:border-slate-800 glass:border-white/75 overflow-x-auto">
           <table className="w-full text-left border-collapse min-w-[800px]">
             <thead>
-              <tr className="border-b border-slate-200 bg-slate-50 text-xs font-bold text-slate-700">
+              <tr className="border-b border-slate-200 dark:border-slate-700 glass:border-white/75 bg-slate-50 dark:bg-slate-800/80 glass:bg-white/45 text-xs font-bold text-slate-700 dark:text-slate-300">
                 <th className="py-3 px-4 w-12 text-center">No</th>
                 <th className="py-3 px-4">Aspek &amp; Komponen Administrasi</th>
                 <th className="py-3 px-4">Bukti Fisik Otomatis di Aplikasi</th>
@@ -655,33 +655,33 @@ export const SupervisionArchivePage: React.FC<SupervisionArchivePageProps> = ({
                 <th className="py-3 px-4 text-right">Pintasan Modul</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100 text-xs">
+            <tbody className="divide-y divide-slate-100 dark:divide-slate-800 glass:divide-white/55 text-xs">
               {readiness.items.map((item) => (
-                <tr key={item.id} className="hover:bg-slate-50/70">
-                  <td className="py-3.5 px-4 text-center font-mono font-bold text-slate-900">
+                <tr key={item.id} className="hover:bg-slate-50/70 dark:hover:bg-slate-800/70 glass:hover:bg-white/60">
+                  <td className="py-3.5 px-4 text-center font-mono font-bold text-slate-900 dark:text-slate-100">
                     {item.order}
                   </td>
                   <td className="py-3.5 px-4">
-                    <span className="text-[10px] font-bold uppercase text-emerald-800 block">
+                    <span className="text-[10px] font-bold uppercase text-emerald-800 dark:text-emerald-300 block">
                       {item.aspect}
                     </span>
-                    <p className="font-bold text-slate-900 mt-0.5">{item.title}</p>
+                    <p className="font-bold text-slate-900 dark:text-slate-100 mt-0.5">{item.title}</p>
                   </td>
-                  <td className="py-3.5 px-4 text-slate-600 max-w-[260px]">
+                  <td className="py-3.5 px-4 text-slate-600 dark:text-slate-300 max-w-[260px]">
                     {item.evidenceSummary}
                   </td>
                   <td className="py-3.5 px-4 text-center">
                     <span
                       className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg font-bold text-[11px] ${
                         item.status === 'lengkap'
-                          ? 'bg-emerald-50 border border-emerald-200 text-emerald-900'
+                          ? 'bg-emerald-50 border border-emerald-200 dark:border-emerald-800/70 glass:border-emerald-200/80 text-emerald-900 dark:text-emerald-200'
                           : item.status === 'sebagian'
                             ? 'bg-amber-50 border border-amber-200 text-amber-900'
                             : 'bg-rose-50 border border-rose-200 text-rose-900'
                       }`}
                     >
                       {item.status === 'lengkap' ? (
-                        <CheckCircle2 className="w-3.5 h-3.5 text-emerald-700" />
+                        <CheckCircle2 className="w-3.5 h-3.5 text-emerald-700 dark:text-emerald-400" />
                       ) : (
                         <AlertCircle className="w-3.5 h-3.5" />
                       )}
@@ -694,7 +694,7 @@ export const SupervisionArchivePage: React.FC<SupervisionArchivePageProps> = ({
                       value={db.supervisionNotes?.[item.id] || ''}
                       onChange={(e) => handleSupervisionNoteChange(item.id, e.target.value)}
                       placeholder="Ketik catatan refleksi / supervisi..."
-                      className="w-full min-h-[34px] rounded-lg border border-slate-200 px-2.5 text-xs"
+                      className="w-full min-h-[34px] rounded-lg border border-slate-200 dark:border-slate-700 glass:border-white/75 px-2.5 text-xs"
                     />
                   </td>
                   <td className="py-3.5 px-4 text-right">
@@ -707,7 +707,7 @@ export const SupervisionArchivePage: React.FC<SupervisionArchivePageProps> = ({
                           onNavigate(item.targetTab);
                         }
                       }}
-                      className="min-h-[34px] px-3 rounded-xl bg-slate-100 hover:bg-emerald-50 hover:text-emerald-900 text-slate-700 text-xs font-bold inline-flex items-center gap-1"
+                      className="min-h-[34px] px-3 rounded-xl bg-slate-100 dark:bg-slate-800 glass:bg-white/52 hover:bg-emerald-50 dark:hover:bg-emerald-950/60 glass:hover:bg-emerald-50/80 hover:text-emerald-900 text-slate-700 dark:text-slate-300 text-xs font-bold inline-flex items-center gap-1"
                     >
                       <span>Buka</span>
                       <ArrowRight className="w-3.5 h-3.5" />
@@ -721,7 +721,7 @@ export const SupervisionArchivePage: React.FC<SupervisionArchivePageProps> = ({
       ) : (
         <div className="space-y-4">
           {/* Toolbar Arsip SK */}
-          <div className="rounded-2xl bg-white border border-slate-200/90 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="rounded-2xl bg-white dark:bg-slate-900 glass:bg-white/62 glass:backdrop-blur-xl border border-slate-200/90 dark:border-slate-800 glass:border-white/75 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div className="flex flex-wrap items-center gap-1.5">
               {['ALL', ...ARCHIVE_CATEGORIES].map((cat) => (
                 <button
@@ -731,7 +731,7 @@ export const SupervisionArchivePage: React.FC<SupervisionArchivePageProps> = ({
                   className={`px-3 py-1.5 rounded-xl text-xs font-bold transition ${
                     filterCat === cat
                       ? 'bg-emerald-800 text-white'
-                      : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                      : 'bg-slate-100 dark:bg-slate-800 glass:bg-white/52 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-600 glass:hover:bg-white/80'
                   }`}
                 >
                   {cat === 'ALL' ? 'Semua Dokumen' : cat}
@@ -750,12 +750,12 @@ export const SupervisionArchivePage: React.FC<SupervisionArchivePageProps> = ({
           </div>
 
           {filteredArchives.length === 0 ? (
-            <div className="rounded-2xl bg-white border border-slate-200/90 p-10 text-center space-y-2">
-              <FileBadge className="w-10 h-10 text-emerald-700 mx-auto" />
-              <h3 className="text-base font-bold text-slate-900">
+            <div className="rounded-2xl bg-white dark:bg-slate-900 glass:bg-white/62 glass:backdrop-blur-xl border border-slate-200/90 dark:border-slate-800 glass:border-white/75 p-10 text-center space-y-2">
+              <FileBadge className="w-10 h-10 text-emerald-700 dark:text-emerald-400 mx-auto" />
+              <h3 className="text-base font-bold text-slate-900 dark:text-slate-100">
                 Belum Ada Dokumen Arsip pada Kategori Ini
               </h3>
-              <p className="text-xs text-slate-500">
+              <p className="text-xs text-slate-500 dark:text-slate-400">
                 Simpan SK Pembagian Tugas Mengajar, Surat Tugas, atau Sertifikat Diklat beserta
                 lampiran gambarnya agar terdaftar otomatis di Bundel Portofolio.
               </p>
@@ -765,11 +765,11 @@ export const SupervisionArchivePage: React.FC<SupervisionArchivePageProps> = ({
               {filteredArchives.map((arc) => (
                 <div
                   key={arc.id}
-                  className="rounded-2xl bg-white border border-slate-200/90 p-4 sm:p-5 flex flex-col justify-between gap-3 shadow-xs"
+                  className="rounded-2xl bg-white dark:bg-slate-900 glass:bg-white/62 glass:backdrop-blur-xl border border-slate-200/90 dark:border-slate-800 glass:border-white/75 p-4 sm:p-5 flex flex-col justify-between gap-3 shadow-xs"
                 >
                   <div className="space-y-2">
                     <div className="flex items-start justify-between gap-2">
-                      <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md bg-emerald-50 border border-emerald-200 text-emerald-900 text-[11px] font-bold">
+                      <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md bg-emerald-50 dark:bg-emerald-950/55 glass:bg-emerald-50/65 border border-emerald-200 dark:border-emerald-800/70 glass:border-emerald-200/80 text-emerald-900 dark:text-emerald-200 text-[11px] font-bold">
                         <Award className="w-3 h-3" />
                         {arc.category}
                       </span>
@@ -778,7 +778,7 @@ export const SupervisionArchivePage: React.FC<SupervisionArchivePageProps> = ({
                           <button
                             type="button"
                             onClick={() => setPreviewDoc(arc)}
-                            className="p-1.5 rounded-lg text-emerald-800 hover:bg-emerald-50"
+                            className="p-1.5 rounded-lg text-emerald-800 dark:text-emerald-300 hover:bg-emerald-50 dark:hover:bg-emerald-950/60 glass:hover:bg-emerald-50/80"
                             title="Lihat Lampiran"
                           >
                             <Eye className="w-4 h-4" />
@@ -787,7 +787,7 @@ export const SupervisionArchivePage: React.FC<SupervisionArchivePageProps> = ({
                         <button
                           type="button"
                           onClick={() => openEditArchiveModal(arc)}
-                          className="p-1.5 rounded-lg text-slate-600 hover:bg-slate-100"
+                          className="p-1.5 rounded-lg text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 glass:hover:bg-white/70"
                           title="Edit"
                         >
                           <Edit3 className="w-4 h-4" />
@@ -795,7 +795,7 @@ export const SupervisionArchivePage: React.FC<SupervisionArchivePageProps> = ({
                         <button
                           type="button"
                           onClick={() => handleDeleteArchive(arc.id)}
-                          className="p-1.5 rounded-lg text-rose-600 hover:bg-rose-50"
+                          className="p-1.5 rounded-lg text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/60 glass:hover:bg-rose-50/80"
                           title="Hapus"
                         >
                           <Trash2 className="w-4 h-4" />
@@ -803,39 +803,39 @@ export const SupervisionArchivePage: React.FC<SupervisionArchivePageProps> = ({
                       </div>
                     </div>
 
-                    <h3 className="text-sm sm:text-base font-bold text-slate-900 leading-snug">
+                    <h3 className="text-sm sm:text-base font-bold text-slate-900 dark:text-slate-100 leading-snug">
                       {arc.title}
                     </h3>
 
-                    <div className="grid grid-cols-2 gap-2 text-xs bg-slate-50 p-3 rounded-xl border border-slate-200/70">
+                    <div className="grid grid-cols-2 gap-2 text-xs bg-slate-50 dark:bg-slate-800/80 glass:bg-white/45 p-3 rounded-xl border border-slate-200/70 dark:border-slate-800/80 glass:border-white/65">
                       <div>
-                        <span className="text-[10px] text-slate-400 font-bold uppercase block">
+                        <span className="text-[10px] text-slate-400 dark:text-slate-500 font-bold uppercase block">
                           Nomor Dokumen / SK
                         </span>
-                        <p className="font-mono font-bold text-slate-800 truncate">
+                        <p className="font-mono font-bold text-slate-800 dark:text-slate-200 truncate">
                           {arc.documentNumber}
                         </p>
                       </div>
                       <div>
-                        <span className="text-[10px] text-slate-400 font-bold uppercase block">
+                        <span className="text-[10px] text-slate-400 dark:text-slate-500 font-bold uppercase block">
                           Tanggal Terbit
                         </span>
-                        <p className="font-mono text-slate-800">{arc.issueDate}</p>
+                        <p className="font-mono text-slate-800 dark:text-slate-200">{arc.issueDate}</p>
                       </div>
                       <div className="col-span-2">
-                        <span className="text-[10px] text-slate-400 font-bold uppercase block">
+                        <span className="text-[10px] text-slate-400 dark:text-slate-500 font-bold uppercase block">
                           Penerbit / Instansi
                         </span>
-                        <p className="font-semibold text-slate-800">{arc.issuedBy}</p>
+                        <p className="font-semibold text-slate-800 dark:text-slate-200">{arc.issuedBy}</p>
                       </div>
                     </div>
 
                     {arc.notes && (
-                      <p className="text-xs text-slate-600 leading-relaxed">{arc.notes}</p>
+                      <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">{arc.notes}</p>
                     )}
                   </div>
 
-                  <div className="pt-2 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-500">
+                  <div className="pt-2 border-t border-slate-100 dark:border-slate-800 glass:border-white/60 flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400">
                     <span>
                       TA {arc.academicYear} ({arc.semester})
                     </span>
@@ -843,7 +843,7 @@ export const SupervisionArchivePage: React.FC<SupervisionArchivePageProps> = ({
                       <button
                         type="button"
                         onClick={() => setPreviewDoc(arc)}
-                        className="text-emerald-800 font-bold hover:underline inline-flex items-center gap-1"
+                        className="text-emerald-800 dark:text-emerald-300 font-bold hover:underline inline-flex items-center gap-1"
                       >
                         <Eye className="w-3.5 h-3.5" />
                         Lihat Lampiran Berkas
@@ -864,16 +864,16 @@ export const SupervisionArchivePage: React.FC<SupervisionArchivePageProps> = ({
         <div className="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
           <form
             onSubmit={handleSaveArchive}
-            className="bg-white rounded-2xl max-w-lg w-full p-5 sm:p-6 shadow-xl border border-slate-200 space-y-4 my-8"
+            className="bg-white dark:bg-slate-900 glass:bg-white/62 glass:backdrop-blur-xl rounded-2xl max-w-lg w-full p-5 sm:p-6 shadow-xl border border-slate-200 dark:border-slate-700 glass:border-white/75 space-y-4 my-8"
           >
-            <div className="flex items-center justify-between pb-3 border-b border-slate-200">
-              <h3 className="text-base font-bold text-slate-900">
+            <div className="flex items-center justify-between pb-3 border-b border-slate-200 dark:border-slate-700 glass:border-white/75">
+              <h3 className="text-base font-bold text-slate-900 dark:text-slate-100">
                 {editingId ? 'Edit Dokumen SK / Sertifikat' : 'Tambah Arsip SK / Sertifikat Guru'}
               </h3>
               <button
                 type="button"
                 onClick={() => setModalOpen(false)}
-                className="w-8 h-8 rounded-lg flex items-center justify-center text-slate-500 hover:bg-slate-100"
+                className="w-8 h-8 rounded-lg flex items-center justify-center text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-700 glass:hover:bg-white/70"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -881,13 +881,13 @@ export const SupervisionArchivePage: React.FC<SupervisionArchivePageProps> = ({
 
             <div className="space-y-3 text-xs">
               <div>
-                <label className="font-semibold text-slate-700 block mb-1">
+                <label className="font-semibold text-slate-700 dark:text-slate-300 block mb-1">
                   Kategori Dokumen
                 </label>
                 <select
                   value={category}
                   onChange={(e) => setCategory(e.target.value as ArchiveDocumentCategory)}
-                  className="w-full min-h-[40px] rounded-xl border border-slate-200 px-3 font-semibold"
+                  className="w-full min-h-[40px] rounded-xl border border-slate-200 dark:border-slate-700 glass:border-white/75 px-3 font-semibold"
                 >
                   {ARCHIVE_CATEGORIES.map((c) => (
                     <option key={c} value={c}>
@@ -898,7 +898,7 @@ export const SupervisionArchivePage: React.FC<SupervisionArchivePageProps> = ({
               </div>
 
               <div>
-                <label className="font-semibold text-slate-700 block mb-1">
+                <label className="font-semibold text-slate-700 dark:text-slate-300 block mb-1">
                   Judul / Nama Dokumen
                 </label>
                 <input
@@ -907,13 +907,13 @@ export const SupervisionArchivePage: React.FC<SupervisionArchivePageProps> = ({
                   value={title}
                   onChange={(e) => setTitle(e.target.value)}
                   placeholder="Contoh: SK Pembagian Tugas Mengajar Semester Ganjil 2026/2027"
-                  className="w-full min-h-[40px] rounded-xl border border-slate-200 px-3"
+                  className="w-full min-h-[40px] rounded-xl border border-slate-200 dark:border-slate-700 glass:border-white/75 px-3"
                 />
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="font-semibold text-slate-700 block mb-1">
+                  <label className="font-semibold text-slate-700 dark:text-slate-300 block mb-1">
                     Nomor SK / Surat / Sertifikat
                   </label>
                   <input
@@ -922,11 +922,11 @@ export const SupervisionArchivePage: React.FC<SupervisionArchivePageProps> = ({
                     value={documentNumber}
                     onChange={(e) => setDocumentNumber(e.target.value)}
                     placeholder="Contoh: SK/014/YSPITI/VII/2026"
-                    className="w-full min-h-[40px] rounded-xl border border-slate-200 px-3 font-mono"
+                    className="w-full min-h-[40px] rounded-xl border border-slate-200 dark:border-slate-700 glass:border-white/75 px-3 font-mono"
                   />
                 </div>
                 <div>
-                  <label className="font-semibold text-slate-700 block mb-1">
+                  <label className="font-semibold text-slate-700 dark:text-slate-300 block mb-1">
                     Instansi Penerbit
                   </label>
                   <input
@@ -934,14 +934,14 @@ export const SupervisionArchivePage: React.FC<SupervisionArchivePageProps> = ({
                     required
                     value={issuedBy}
                     onChange={(e) => setIssuedBy(e.target.value)}
-                    className="w-full min-h-[40px] rounded-xl border border-slate-200 px-3"
+                    className="w-full min-h-[40px] rounded-xl border border-slate-200 dark:border-slate-700 glass:border-white/75 px-3"
                   />
                 </div>
               </div>
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="font-semibold text-slate-700 block mb-1">
+                  <label className="font-semibold text-slate-700 dark:text-slate-300 block mb-1">
                     Tanggal Terbit
                   </label>
                   <input
@@ -949,24 +949,24 @@ export const SupervisionArchivePage: React.FC<SupervisionArchivePageProps> = ({
                     required
                     value={issueDate}
                     onChange={(e) => setIssueDate(e.target.value)}
-                    className="w-full min-h-[40px] rounded-xl border border-slate-200 px-3 font-mono"
+                    className="w-full min-h-[40px] rounded-xl border border-slate-200 dark:border-slate-700 glass:border-white/75 px-3 font-mono"
                   />
                 </div>
                 <div>
-                  <label className="font-semibold text-slate-700 block mb-1">
+                  <label className="font-semibold text-slate-700 dark:text-slate-300 block mb-1">
                     Berlaku Sampai (Opsional)
                   </label>
                   <input
                     type="date"
                     value={validUntil}
                     onChange={(e) => setValidUntil(e.target.value)}
-                    className="w-full min-h-[40px] rounded-xl border border-slate-200 px-3 font-mono"
+                    className="w-full min-h-[40px] rounded-xl border border-slate-200 dark:border-slate-700 glass:border-white/75 px-3 font-mono"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="font-semibold text-slate-700 block mb-1">
+                <label className="font-semibold text-slate-700 dark:text-slate-300 block mb-1">
                   Catatan / Ringkasan Isi SK
                 </label>
                 <textarea
@@ -974,13 +974,13 @@ export const SupervisionArchivePage: React.FC<SupervisionArchivePageProps> = ({
                   value={notes}
                   onChange={(e) => setNotes(e.target.value)}
                   placeholder="Contoh: Beban kerja 24 JP per minggu + Pembina Ekstrakurikuler KIR"
-                  className="w-full rounded-xl border border-slate-200 p-3"
+                  className="w-full rounded-xl border border-slate-200 dark:border-slate-700 glass:border-white/75 p-3"
                 />
               </div>
 
-              <div className="rounded-xl bg-emerald-50/70 border border-emerald-200 p-3 space-y-2">
+              <div className="rounded-xl bg-emerald-50/70 dark:bg-emerald-950/45 glass:bg-emerald-50/55 border border-emerald-200 dark:border-emerald-800/70 glass:border-emerald-200/80 p-3 space-y-2">
                 <div className="flex items-center justify-between">
-                  <span className="font-bold text-emerald-950">
+                  <span className="font-bold text-emerald-950 dark:text-emerald-100">
                     Lampiran Scan Gambar / PDF Dokumen (Opsional)
                   </span>
                   <label className="px-3 py-1.5 rounded-xl bg-emerald-800 text-white font-bold cursor-pointer inline-flex items-center gap-1.5">
@@ -995,18 +995,18 @@ export const SupervisionArchivePage: React.FC<SupervisionArchivePageProps> = ({
                   </label>
                 </div>
                 {fileDataUrl && (
-                  <p className="text-[11px] text-emerald-800 font-semibold">
+                  <p className="text-[11px] text-emerald-800 dark:text-emerald-300 font-semibold">
                     Berkas terlampir: {fileName || 'Dokumen tersimpan'}
                   </p>
                 )}
               </div>
             </div>
 
-            <div className="pt-3 border-t border-slate-200 flex items-center justify-end gap-2">
+            <div className="pt-3 border-t border-slate-200 dark:border-slate-700 glass:border-white/75 flex items-center justify-end gap-2">
               <button
                 type="button"
                 onClick={() => setModalOpen(false)}
-                className="min-h-[40px] px-4 rounded-xl border border-slate-200 text-xs font-semibold text-slate-700"
+                className="min-h-[40px] px-4 rounded-xl border border-slate-200 dark:border-slate-700 glass:border-white/75 text-xs font-semibold text-slate-700 dark:text-slate-300"
               >
                 Batal
               </button>
@@ -1024,18 +1024,18 @@ export const SupervisionArchivePage: React.FC<SupervisionArchivePageProps> = ({
       {/* Preview Lampiran SK / Sertifikat */}
       {previewDoc && previewDoc.fileDataUrl && (
         <div className="fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white rounded-2xl max-w-2xl w-full p-4 sm:p-5 space-y-3 shadow-2xl">
+          <div className="bg-white dark:bg-slate-900 glass:bg-white/62 glass:backdrop-blur-xl rounded-2xl max-w-2xl w-full p-4 sm:p-5 space-y-3 shadow-2xl">
             <div className="flex items-center justify-between">
               <div>
-                <span className="text-[11px] font-bold uppercase text-emerald-800 block">
+                <span className="text-[11px] font-bold uppercase text-emerald-800 dark:text-emerald-300 block">
                   {previewDoc.category} • {previewDoc.documentNumber}
                 </span>
-                <h3 className="text-sm font-bold text-slate-900">{previewDoc.title}</h3>
+                <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100">{previewDoc.title}</h3>
               </div>
               <button
                 type="button"
                 onClick={() => setPreviewDoc(null)}
-                className="w-8 h-8 rounded-lg flex items-center justify-center text-slate-500 hover:bg-slate-100"
+                className="w-8 h-8 rounded-lg flex items-center justify-center text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-700 glass:hover:bg-white/70"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -1050,7 +1050,7 @@ export const SupervisionArchivePage: React.FC<SupervisionArchivePageProps> = ({
               <iframe
                 src={previewDoc.fileDataUrl}
                 title={previewDoc.title}
-                className="w-full h-[70vh] rounded-xl border border-slate-200"
+                className="w-full h-[70vh] rounded-xl border border-slate-200 dark:border-slate-700 glass:border-white/75"
               />
             )}
           </div>

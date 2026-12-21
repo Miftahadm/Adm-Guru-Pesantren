@@ -237,7 +237,7 @@ export const ReportFormatSettingsModal: React.FC<ReportFormatSettingsModalProps>
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 backdrop-blur-xs p-3 sm:p-4 overflow-y-auto">
-      <div className="w-full max-w-5xl rounded-3xl bg-white border border-slate-200 shadow-2xl overflow-hidden my-auto">
+      <div className="w-full max-w-5xl rounded-3xl bg-white dark:bg-slate-900 glass:bg-white/62 glass:backdrop-blur-xl border border-slate-200 dark:border-slate-700 glass:border-white/75 shadow-2xl overflow-hidden my-auto">
         {/* Header */}
         <div className="px-5 sm:px-6 py-4 bg-emerald-950 text-white flex items-center justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">
@@ -265,7 +265,7 @@ export const ReportFormatSettingsModal: React.FC<ReportFormatSettingsModalProps>
         </div>
 
         {/* Sub-tabs */}
-        <div className="px-5 sm:px-6 py-2.5 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+        <div className="px-5 sm:px-6 py-2.5 bg-slate-50 dark:bg-slate-800/80 glass:bg-white/45 border-b border-slate-200 dark:border-slate-700 glass:border-white/75 flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
             <button
               type="button"
@@ -273,7 +273,7 @@ export const ReportFormatSettingsModal: React.FC<ReportFormatSettingsModalProps>
               className={`min-h-[38px] px-4 rounded-xl text-xs font-semibold inline-flex items-center gap-1.5 transition-colors ${
                 tab === 'settings'
                   ? 'bg-emerald-800 text-white shadow-xs'
-                  : 'bg-white border border-slate-200 text-slate-700 hover:bg-slate-100'
+                  : 'bg-white dark:bg-slate-900 glass:bg-white/70 border border-slate-200 dark:border-slate-700 glass:border-white/75 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 glass:hover:bg-white/70'
               }`}
             >
               <Settings className="w-3.5 h-3.5" />
@@ -285,7 +285,7 @@ export const ReportFormatSettingsModal: React.FC<ReportFormatSettingsModalProps>
               className={`min-h-[38px] px-4 rounded-xl text-xs font-semibold inline-flex items-center gap-1.5 transition-colors ${
                 tab === 'preview'
                   ? 'bg-emerald-800 text-white shadow-xs'
-                  : 'bg-white border border-slate-200 text-slate-700 hover:bg-slate-100'
+                  : 'bg-white dark:bg-slate-900 glass:bg-white/70 border border-slate-200 dark:border-slate-700 glass:border-white/75 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 glass:hover:bg-white/70'
               }`}
             >
               <Eye className="w-3.5 h-3.5" />
@@ -293,11 +293,11 @@ export const ReportFormatSettingsModal: React.FC<ReportFormatSettingsModalProps>
             </button>
           </div>
 
-          <div className="flex items-center gap-1.5 text-[11px] font-mono text-slate-500">
-            <span className="px-2 py-1 rounded-lg bg-white border border-slate-200 uppercase">
+          <div className="flex items-center gap-1.5 text-[11px] font-mono text-slate-500 dark:text-slate-400">
+            <span className="px-2 py-1 rounded-lg bg-white dark:bg-slate-900 glass:bg-white/68 border border-slate-200 dark:border-slate-700 glass:border-white/75 uppercase">
               {form.paperSize} · {form.orientation === 'landscape' ? 'Lanskap' : 'Potret'}
             </span>
-            <span className="px-2 py-1 rounded-lg bg-white border border-slate-200">
+            <span className="px-2 py-1 rounded-lg bg-white dark:bg-slate-900 glass:bg-white/68 border border-slate-200 dark:border-slate-700 glass:border-white/75">
               {form.kopMode === 'image' && form.kopImageDataUrl ? 'Kop Gambar' : 'Kop Teks'}
             </span>
           </div>
@@ -306,8 +306,8 @@ export const ReportFormatSettingsModal: React.FC<ReportFormatSettingsModalProps>
         {/* Body */}
         <div className="p-5 sm:p-6 space-y-5 max-h-[76vh] overflow-y-auto">
           {feedback && (
-            <div className="rounded-2xl bg-emerald-50 border border-emerald-200 px-4 py-3 flex items-center gap-2 text-xs text-emerald-950 font-medium">
-              <CheckCircle2 className="w-4 h-4 text-emerald-700 shrink-0" />
+            <div className="rounded-2xl bg-emerald-50 dark:bg-emerald-950/55 glass:bg-emerald-50/65 border border-emerald-200 dark:border-emerald-800/70 glass:border-emerald-200/80 px-4 py-3 flex items-center gap-2 text-xs text-emerald-950 dark:text-emerald-100 font-medium">
+              <CheckCircle2 className="w-4 h-4 text-emerald-700 dark:text-emerald-400 shrink-0" />
               <span>{feedback}</span>
             </div>
           )}
@@ -316,22 +316,22 @@ export const ReportFormatSettingsModal: React.FC<ReportFormatSettingsModalProps>
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
               {/* Left: Kop Surat Configuration */}
               <div className="lg:col-span-7 space-y-4">
-                <div className="rounded-2xl border border-slate-200 p-4 space-y-4">
+                <div className="rounded-2xl border border-slate-200 dark:border-slate-700 glass:border-white/75 p-4 space-y-4">
                   <div>
-                    <h4 className="text-sm font-bold text-slate-900">1. Sumber Kop Surat Resmi</h4>
-                    <p className="text-xs text-slate-500 mt-0.5">
+                    <h4 className="text-sm font-bold text-slate-900 dark:text-slate-100">1. Sumber Kop Surat Resmi</h4>
+                    <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
                       Pilih menggunakan Gambar Banner Kop Surat hasil scan/desain sekolah, atau Kop Teks 5 baris + Logo Pesantren.
                     </p>
                   </div>
 
-                  <div className="grid grid-cols-2 gap-2 p-1 rounded-xl bg-slate-100">
+                  <div className="grid grid-cols-2 gap-2 p-1 rounded-xl bg-slate-100 dark:bg-slate-800 glass:bg-white/52">
                     <button
                       type="button"
                       onClick={() => setForm((prev) => ({ ...prev, kopMode: 'image' }))}
                       className={`min-h-[40px] rounded-lg text-xs font-semibold transition-colors ${
                         form.kopMode === 'image'
                           ? 'bg-emerald-800 text-white shadow-xs'
-                          : 'text-slate-600 hover:text-slate-900'
+                          : 'text-slate-600 dark:text-slate-300 hover:text-slate-900'
                       }`}
                     >
                       Gambar Kop Kustom
@@ -342,7 +342,7 @@ export const ReportFormatSettingsModal: React.FC<ReportFormatSettingsModalProps>
                       className={`min-h-[40px] rounded-lg text-xs font-semibold transition-colors ${
                         form.kopMode === 'text'
                           ? 'bg-emerald-800 text-white shadow-xs'
-                          : 'text-slate-600 hover:text-slate-900'
+                          : 'text-slate-600 dark:text-slate-300 hover:text-slate-900'
                       }`}
                     >
                       Kop Teks 5 Baris + Logo
@@ -360,11 +360,11 @@ export const ReportFormatSettingsModal: React.FC<ReportFormatSettingsModalProps>
                       />
 
                       {form.kopImageDataUrl ? (
-                        <div className="rounded-xl border border-slate-200 bg-slate-50 p-3 space-y-3">
+                        <div className="rounded-xl border border-slate-200 dark:border-slate-700 glass:border-white/75 bg-slate-50 dark:bg-slate-800/80 glass:bg-white/45 p-3 space-y-3">
                           <img
                             src={form.kopImageDataUrl}
                             alt="Preview Gambar Kop Surat"
-                            className="w-full max-h-36 object-contain rounded-lg bg-white border border-slate-200"
+                            className="w-full max-h-36 object-contain rounded-lg bg-white dark:bg-slate-900 glass:bg-white/68 border border-slate-200 dark:border-slate-700 glass:border-white/75"
                           />
                           <div className="flex flex-wrap items-center justify-between gap-2">
                             <button
@@ -384,7 +384,7 @@ export const ReportFormatSettingsModal: React.FC<ReportFormatSettingsModalProps>
                                   kopMode: 'text',
                                 }))
                               }
-                              className="min-h-[38px] px-3 rounded-xl border border-rose-200 bg-rose-50 text-rose-800 text-xs font-semibold inline-flex items-center gap-1.5"
+                              className="min-h-[38px] px-3 rounded-xl border border-rose-200 dark:border-rose-800/70 glass:border-rose-200/80 bg-rose-50 dark:bg-rose-950/50 glass:bg-rose-50/65 text-rose-800 dark:text-rose-200 text-xs font-semibold inline-flex items-center gap-1.5"
                             >
                               <Trash2 className="w-3.5 h-3.5" />
                               Hapus Gambar
@@ -392,12 +392,12 @@ export const ReportFormatSettingsModal: React.FC<ReportFormatSettingsModalProps>
                           </div>
                         </div>
                       ) : (
-                        <div className="rounded-2xl border-2 border-dashed border-emerald-300 bg-emerald-50/40 p-5 text-center space-y-2.5">
-                          <ImagePlus className="w-8 h-8 text-emerald-800 mx-auto" />
-                          <p className="text-xs font-semibold text-slate-800">
+                        <div className="rounded-2xl border-2 border-dashed border-emerald-300 dark:border-emerald-700/80 bg-emerald-50/40 dark:bg-emerald-950/35 glass:bg-emerald-50/45 p-5 text-center space-y-2.5">
+                          <ImagePlus className="w-8 h-8 text-emerald-800 dark:text-emerald-300 mx-auto" />
+                          <p className="text-xs font-semibold text-slate-800 dark:text-slate-200">
                             Belum ada gambar kop tersimpan
                           </p>
-                          <p className="text-[11px] text-slate-500 max-w-sm mx-auto">
+                          <p className="text-[11px] text-slate-500 dark:text-slate-400 max-w-sm mx-auto">
                             Unggah file PNG/JPG lebar penuh (disarankan rasio memanjang mis. 1400×240 px) agar langsung tercetak sebagai kop resmi PDF.
                           </p>
                           <button
@@ -410,12 +410,12 @@ export const ReportFormatSettingsModal: React.FC<ReportFormatSettingsModalProps>
                           </button>
                         </div>
                       )}
-                      {kopError && <p className="text-xs text-rose-700 font-medium">{kopError}</p>}
+                      {kopError && <p className="text-xs text-rose-700 dark:text-rose-300 font-medium">{kopError}</p>}
                     </div>
                   ) : (
                     <div className="space-y-2.5">
                       <div className="flex items-center justify-between">
-                        <span className="text-xs font-semibold text-slate-700">
+                        <span className="text-xs font-semibold text-slate-700 dark:text-slate-300">
                           Baris Teks Kop Surat (digunakan pada PDF &amp; Excel)
                         </span>
                         <button
@@ -423,7 +423,7 @@ export const ReportFormatSettingsModal: React.FC<ReportFormatSettingsModalProps>
                           onClick={() =>
                             setForm((prev) => ({ ...prev, kopLines: [...DEFAULT_KOP_LINES] }))
                           }
-                          className="text-[11px] font-semibold text-emerald-800 hover:underline inline-flex items-center gap-1"
+                          className="text-[11px] font-semibold text-emerald-800 dark:text-emerald-300 hover:underline inline-flex items-center gap-1"
                         >
                           <RotateCcw className="w-3 h-3" />
                           Reset Default
@@ -441,7 +441,7 @@ export const ReportFormatSettingsModal: React.FC<ReportFormatSettingsModalProps>
                             setForm((prev) => ({ ...prev, kopLines: nextLines }));
                           }}
                           placeholder={`Baris Kop ${idx + 1}`}
-                          className="w-full min-h-[38px] rounded-xl border border-slate-200 px-3 text-xs focus:border-emerald-700 focus:outline-none"
+                          className="w-full min-h-[38px] rounded-xl border border-slate-200 dark:border-slate-700 glass:border-white/75 px-3 text-xs focus:border-emerald-700 dark:focus:border-emerald-400 focus:outline-none"
                         />
                       ))}
                     </div>
@@ -449,12 +449,12 @@ export const ReportFormatSettingsModal: React.FC<ReportFormatSettingsModalProps>
                 </div>
 
                 {/* Section 3: Digital Signatures & Stamp */}
-                <div className="rounded-2xl border border-slate-200 p-4 space-y-3.5">
+                <div className="rounded-2xl border border-slate-200 dark:border-slate-700 glass:border-white/75 p-4 space-y-3.5">
                   <div>
-                    <h4 className="text-sm font-bold text-slate-900">
+                    <h4 className="text-sm font-bold text-slate-900 dark:text-slate-100">
                       3. Tanda Tangan Digital &amp; Stempel Transparan (PNG/JPG)
                     </h4>
-                    <p className="text-xs text-slate-500 mt-0.5">
+                    <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
                       Unggah tanda tangan transparan (.png) dan stempel madrasah agar dokumen PDF siap kirim tanpa perlu cetak fisik.
                     </p>
                   </div>
@@ -488,12 +488,12 @@ export const ReportFormatSettingsModal: React.FC<ReportFormatSettingsModalProps>
                       return (
                         <div
                           key={slot.field}
-                          className="rounded-xl border border-slate-200 bg-slate-50/70 p-3 flex flex-col justify-between gap-2"
+                          className="rounded-xl border border-slate-200 dark:border-slate-700 glass:border-white/75 bg-slate-50/70 dark:bg-slate-800/60 glass:bg-white/40 p-3 flex flex-col justify-between gap-2"
                         >
                           <div className="flex items-start justify-between gap-2">
                             <div className="min-w-0">
-                              <p className="text-xs font-bold text-slate-800">{slot.label}</p>
-                              <p className="text-[11px] text-slate-500 truncate">{slot.sub}</p>
+                              <p className="text-xs font-bold text-slate-800 dark:text-slate-200">{slot.label}</p>
+                              <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate">{slot.sub}</p>
                             </div>
                             {val && (
                               <button
@@ -503,7 +503,7 @@ export const ReportFormatSettingsModal: React.FC<ReportFormatSettingsModalProps>
                                   setForm(updated);
                                   onSaveSettings(updated);
                                 }}
-                                className="p-1.5 rounded-lg text-rose-700 hover:bg-rose-100"
+                                className="p-1.5 rounded-lg text-rose-700 dark:text-rose-300 hover:bg-rose-100 dark:hover:bg-rose-900/70"
                                 title={`Hapus ${slot.label}`}
                               >
                                 <Trash2 className="w-3.5 h-3.5" />
@@ -512,7 +512,7 @@ export const ReportFormatSettingsModal: React.FC<ReportFormatSettingsModalProps>
                           </div>
 
                           {val ? (
-                            <div className="h-14 rounded-lg bg-white border border-slate-200 flex items-center justify-center p-1">
+                            <div className="h-14 rounded-lg bg-white dark:bg-slate-900 glass:bg-white/68 border border-slate-200 dark:border-slate-700 glass:border-white/75 flex items-center justify-center p-1">
                               <img
                                 src={val}
                                 alt={slot.label}
@@ -520,13 +520,13 @@ export const ReportFormatSettingsModal: React.FC<ReportFormatSettingsModalProps>
                               />
                             </div>
                           ) : (
-                            <div className="h-14 rounded-lg border border-dashed border-slate-300 bg-white/60 flex items-center justify-center text-[11px] text-slate-400">
+                            <div className="h-14 rounded-lg border border-dashed border-slate-300 dark:border-slate-600 glass:border-white/80 bg-white/60 flex items-center justify-center text-[11px] text-slate-400 dark:text-slate-500">
                               Belum ada gambar
                             </div>
                           )}
 
-                          <label className="min-h-[34px] px-3 rounded-lg bg-white border border-slate-200 hover:bg-emerald-50 hover:border-emerald-300 text-slate-700 text-[11px] font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer transition-colors">
-                            <ImagePlus className="w-3.5 h-3.5 text-emerald-800" />
+                          <label className="min-h-[34px] px-3 rounded-lg bg-white dark:bg-slate-900 glass:bg-white/68 border border-slate-200 dark:border-slate-700 glass:border-white/75 hover:bg-emerald-50 dark:hover:bg-emerald-950/60 glass:hover:bg-emerald-50/80 hover:border-emerald-300 dark:hover:border-emerald-600 text-slate-700 dark:text-slate-300 text-[11px] font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer transition-colors">
+                            <ImagePlus className="w-3.5 h-3.5 text-emerald-800 dark:text-emerald-300" />
                             <span>{val ? 'Ganti Gambar' : 'Unggah PNG/JPG'}</span>
                             <input
                               type="file"
@@ -544,11 +544,11 @@ export const ReportFormatSettingsModal: React.FC<ReportFormatSettingsModalProps>
 
               {/* Right: Page Format Settings */}
               <div className="lg:col-span-5 space-y-4">
-                <div className="rounded-2xl border border-slate-200 p-4 space-y-4">
-                  <h4 className="text-sm font-bold text-slate-900">2. Format Kertas &amp; Tata Letak</h4>
+                <div className="rounded-2xl border border-slate-200 dark:border-slate-700 glass:border-white/75 p-4 space-y-4">
+                  <h4 className="text-sm font-bold text-slate-900 dark:text-slate-100">2. Format Kertas &amp; Tata Letak</h4>
 
                   <div>
-                    <label className="block text-xs font-semibold text-slate-600 mb-1.5">
+                    <label className="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">
                       Ukuran Kertas PDF
                     </label>
                     <div className="grid grid-cols-2 gap-2">
@@ -560,7 +560,7 @@ export const ReportFormatSettingsModal: React.FC<ReportFormatSettingsModalProps>
                           className={`min-h-[40px] rounded-xl border text-xs font-semibold ${
                             form.paperSize === sz
                               ? 'border-emerald-800 bg-emerald-50 text-emerald-950'
-                              : 'border-slate-200 text-slate-600'
+                              : 'border-slate-200 dark:border-slate-700 glass:border-white/75 text-slate-600 dark:text-slate-300'
                           }`}
                         >
                           {sz === 'f4' ? 'F4 / Folio (215×330)' : 'A4 (210×297)'}
@@ -570,7 +570,7 @@ export const ReportFormatSettingsModal: React.FC<ReportFormatSettingsModalProps>
                   </div>
 
                   <div>
-                    <label className="block text-xs font-semibold text-slate-600 mb-1.5">
+                    <label className="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">
                       Orientasi Halaman
                     </label>
                     <div className="grid grid-cols-2 gap-2">
@@ -585,7 +585,7 @@ export const ReportFormatSettingsModal: React.FC<ReportFormatSettingsModalProps>
                           className={`min-h-[40px] rounded-xl border text-xs font-semibold ${
                             form.orientation === o.id
                               ? 'border-emerald-800 bg-emerald-50 text-emerald-950'
-                              : 'border-slate-200 text-slate-600'
+                              : 'border-slate-200 dark:border-slate-700 glass:border-white/75 text-slate-600 dark:text-slate-300'
                           }`}
                         >
                           {o.label}
@@ -595,7 +595,7 @@ export const ReportFormatSettingsModal: React.FC<ReportFormatSettingsModalProps>
                   </div>
 
                   <div>
-                    <label className="block text-xs font-semibold text-slate-600 mb-1.5">
+                    <label className="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">
                       Ukuran Teks Tabel PDF
                     </label>
                     <div className="grid grid-cols-2 gap-2">
@@ -610,7 +610,7 @@ export const ReportFormatSettingsModal: React.FC<ReportFormatSettingsModalProps>
                           className={`min-h-[40px] rounded-xl border text-xs font-semibold px-2 ${
                             form.fontSize === f.id
                               ? 'border-emerald-800 bg-emerald-50 text-emerald-950'
-                              : 'border-slate-200 text-slate-600'
+                              : 'border-slate-200 dark:border-slate-700 glass:border-white/75 text-slate-600 dark:text-slate-300'
                           }`}
                         >
                           {f.label}
@@ -619,19 +619,19 @@ export const ReportFormatSettingsModal: React.FC<ReportFormatSettingsModalProps>
                     </div>
                   </div>
 
-                  <div className="space-y-2.5 pt-2 border-t border-slate-100">
-                    <label className="flex items-center gap-2 text-xs text-slate-700 cursor-pointer">
+                  <div className="space-y-2.5 pt-2 border-t border-slate-100 dark:border-slate-800 glass:border-white/60">
+                    <label className="flex items-center gap-2 text-xs text-slate-700 dark:text-slate-300 cursor-pointer">
                       <input
                         type="checkbox"
                         checked={form.includeSignature}
                         onChange={(e) =>
                           setForm((prev) => ({ ...prev, includeSignature: e.target.checked }))
                         }
-                        className="rounded border-slate-300 text-emerald-800"
+                        className="rounded border-slate-300 dark:border-slate-600 glass:border-white/80 text-emerald-800 dark:text-emerald-300"
                       />
                       Sertakan Blok Tanda Tangan di bagian bawah laporan
                     </label>
-                    <label className="flex items-center gap-2 text-xs text-slate-700 cursor-pointer">
+                    <label className="flex items-center gap-2 text-xs text-slate-700 dark:text-slate-300 cursor-pointer">
                       <input
                         type="checkbox"
                         checked={form.includePengawas}
@@ -639,7 +639,7 @@ export const ReportFormatSettingsModal: React.FC<ReportFormatSettingsModalProps>
                         onChange={(e) =>
                           setForm((prev) => ({ ...prev, includePengawas: e.target.checked }))
                         }
-                        className="rounded border-slate-300 text-emerald-800 disabled:opacity-40"
+                        className="rounded border-slate-300 dark:border-slate-600 glass:border-white/80 text-emerald-800 dark:text-emerald-300 disabled:opacity-40"
                       />
                       Tampilkan kolom Pengawas Madrasah pada tanda tangan
                     </label>
@@ -659,7 +659,7 @@ export const ReportFormatSettingsModal: React.FC<ReportFormatSettingsModalProps>
                         onSaveSettings(form);
                         setTab('preview');
                       }}
-                      className="min-h-[44px] rounded-xl border border-emerald-800 text-emerald-900 hover:bg-emerald-50 text-xs font-bold inline-flex items-center justify-center gap-1.5"
+                      className="min-h-[44px] rounded-xl border border-emerald-800 text-emerald-900 dark:text-emerald-200 hover:bg-emerald-50 dark:hover:bg-emerald-950/60 glass:hover:bg-emerald-50/80 text-xs font-bold inline-flex items-center justify-center gap-1.5"
                     >
                       <Eye className="w-4 h-4" />
                       Lihat Preview
@@ -673,13 +673,13 @@ export const ReportFormatSettingsModal: React.FC<ReportFormatSettingsModalProps>
           {tab === 'preview' && (
             <div className="space-y-4">
               {/* Preview Controls */}
-              <div className="rounded-2xl bg-slate-50 border border-slate-200 p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div className="rounded-2xl bg-slate-50 dark:bg-slate-800/80 glass:bg-white/45 border border-slate-200 dark:border-slate-700 glass:border-white/75 p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="text-xs font-semibold text-slate-700">Periode Pratinjau:</span>
+                  <span className="text-xs font-semibold text-slate-700 dark:text-slate-300">Periode Pratinjau:</span>
                   <select
                     value={previewMonthIndex}
                     onChange={(e) => setPreviewMonthIndex(Number(e.target.value))}
-                    className="min-h-[38px] rounded-xl border border-slate-200 bg-white px-2.5 text-xs font-semibold"
+                    className="min-h-[38px] rounded-xl border border-slate-200 dark:border-slate-700 glass:border-white/75 bg-white dark:bg-slate-900 glass:bg-white/62 glass:backdrop-blur-xl px-2.5 text-xs font-semibold"
                   >
                     {BULAN_INDONESIA.map((b, i) => (
                       <option key={b} value={i}>
@@ -693,7 +693,7 @@ export const ReportFormatSettingsModal: React.FC<ReportFormatSettingsModalProps>
                     max={2035}
                     value={previewYear}
                     onChange={(e) => setPreviewYear(Number(e.target.value) || 2026)}
-                    className="w-20 min-h-[38px] rounded-xl border border-slate-200 bg-white px-2.5 text-xs font-mono font-semibold"
+                    className="w-20 min-h-[38px] rounded-xl border border-slate-200 dark:border-slate-700 glass:border-white/75 bg-white dark:bg-slate-900 glass:bg-white/62 glass:backdrop-blur-xl px-2.5 text-xs font-mono font-semibold"
                   />
                 </div>
 
@@ -720,7 +720,7 @@ export const ReportFormatSettingsModal: React.FC<ReportFormatSettingsModalProps>
               {/* Paper Sheet Preview */}
               <div className="bg-slate-200/70 rounded-2xl p-3 sm:p-5 overflow-x-auto">
                 <div
-                  className={`mx-auto bg-white border border-slate-300 shadow-md p-5 sm:p-7 text-slate-900 space-y-4 ${
+                  className={`mx-auto bg-white dark:bg-slate-900 glass:bg-white/62 glass:backdrop-blur-xl border border-slate-300 dark:border-slate-600 glass:border-white/80 shadow-md p-5 sm:p-7 text-slate-900 dark:text-slate-100 space-y-4 ${
                     form.orientation === 'landscape' ? 'min-w-[820px] max-w-[960px]' : 'min-w-[600px] max-w-[680px]'
                   }`}
                 >
@@ -742,10 +742,10 @@ export const ReportFormatSettingsModal: React.FC<ReportFormatSettingsModalProps>
                             key={i}
                             className={
                               i === 2
-                                ? 'text-sm font-extrabold text-emerald-900 uppercase'
+                                ? 'text-sm font-extrabold text-emerald-900 dark:text-emerald-200 uppercase'
                                 : i < 2
-                                  ? 'text-xs font-bold text-slate-800 uppercase'
-                                  : 'text-[10px] text-slate-600'
+                                  ? 'text-xs font-bold text-slate-800 dark:text-slate-200 uppercase'
+                                  : 'text-[10px] text-slate-600 dark:text-slate-300'
                             }
                           >
                             {line}
@@ -770,9 +770,9 @@ export const ReportFormatSettingsModal: React.FC<ReportFormatSettingsModalProps>
                   </div>
 
                   {/* Identitas 2 Kolom */}
-                  <div className="grid grid-cols-2 gap-4 text-[10px] bg-slate-50/70 rounded-xl p-3 border border-slate-200">
+                  <div className="grid grid-cols-2 gap-4 text-[10px] bg-slate-50/70 dark:bg-slate-800/60 glass:bg-white/40 rounded-xl p-3 border border-slate-200 dark:border-slate-700 glass:border-white/75">
                     <div className="space-y-0.5">
-                      <p className="font-bold text-slate-800 mb-1">IDENTITAS GURU</p>
+                      <p className="font-bold text-slate-800 dark:text-slate-200 mb-1">IDENTITAS GURU</p>
                       <p>Nama Guru : <strong>{meta.namaGuru}</strong></p>
                       <p>NPK / PEG ID : {meta.npk} / {meta.pegIdGuru}</p>
                       <p>No. Sertifikasi : {meta.noSertifikasi}</p>
@@ -780,7 +780,7 @@ export const ReportFormatSettingsModal: React.FC<ReportFormatSettingsModalProps>
                       <p>Status Guru : {meta.statusGuru}</p>
                     </div>
                     <div className="space-y-0.5">
-                      <p className="font-bold text-slate-800 mb-1">IDENTITAS MADRASAH</p>
+                      <p className="font-bold text-slate-800 dark:text-slate-200 mb-1">IDENTITAS MADRASAH</p>
                       <p>Nama Madrasah : <strong>{meta.namaMadrasah}</strong></p>
                       <p>Alamat : {meta.alamatMadrasah}</p>
                       <p>Jumlah Ruang Kelas : {meta.jumlahRuangKelas}</p>
@@ -791,7 +791,7 @@ export const ReportFormatSettingsModal: React.FC<ReportFormatSettingsModalProps>
 
                   {/* Table Preview */}
                   {mode === 'journal' ? (
-                    <div className="overflow-x-auto border border-slate-300 rounded">
+                    <div className="overflow-x-auto border border-slate-300 dark:border-slate-600 glass:border-white/80 rounded">
                       <table className="w-full border-collapse text-[9.5px]">
                         <thead>
                           <tr className="bg-emerald-900 text-white text-center">
@@ -819,41 +819,41 @@ export const ReportFormatSettingsModal: React.FC<ReportFormatSettingsModalProps>
                         <tbody>
                           {journalPreviewRows.length === 0 ? (
                             <tr>
-                              <td colSpan={15} className="p-4 text-center text-slate-500">
+                              <td colSpan={15} className="p-4 text-center text-slate-500 dark:text-slate-400">
                                 Belum ada catatan jurnal pada {monthName} {previewYear}.
                               </td>
                             </tr>
                           ) : (
                             journalPreviewRows.slice(0, 25).map((r, i) => (
-                              <tr key={i} className={i % 2 === 1 ? 'bg-slate-50' : ''}>
-                                <td className="border border-slate-200 px-1 py-1 text-center">{r.no}</td>
-                                <td className="border border-slate-200 px-1 py-1">{r.hari}</td>
-                                <td className="border border-slate-200 px-1 py-1 text-center">{r.tgl}</td>
-                                <td className="border border-slate-200 px-1 py-1">{r.bulan}</td>
-                                <td className="border border-slate-200 px-1 py-1 text-center">{r.tahun}</td>
-                                <td className="border border-slate-200 px-1 py-1 text-center font-mono">{r.jamKe}</td>
-                                <td className="border border-slate-200 px-1 py-1 text-center">{r.kelas}</td>
-                                <td className="border border-slate-200 px-1 py-1">{r.mapel}</td>
-                                <td className="border border-slate-200 px-1.5 py-1">{r.kegiatan}</td>
-                                <td className="border border-slate-200 px-1 py-1 text-center">{r.hasil}</td>
-                                <td className="border border-slate-200 px-1 py-1 text-center">{r.vol}</td>
-                                <td className="border border-slate-200 px-1 py-1 text-center">{r.s}</td>
-                                <td className="border border-slate-200 px-1 py-1 text-center">{r.i}</td>
-                                <td className="border border-slate-200 px-1 py-1 text-center">{r.a}</td>
-                                <td className="border border-slate-200 px-1 py-1">{r.ket}</td>
+                              <tr key={i} className={i % 2 === 1 ? 'bg-slate-50 dark:bg-slate-800/80 glass:bg-white/45' : ''}>
+                                <td className="border border-slate-200 dark:border-slate-700 glass:border-white/75 px-1 py-1 text-center">{r.no}</td>
+                                <td className="border border-slate-200 dark:border-slate-700 glass:border-white/75 px-1 py-1">{r.hari}</td>
+                                <td className="border border-slate-200 dark:border-slate-700 glass:border-white/75 px-1 py-1 text-center">{r.tgl}</td>
+                                <td className="border border-slate-200 dark:border-slate-700 glass:border-white/75 px-1 py-1">{r.bulan}</td>
+                                <td className="border border-slate-200 dark:border-slate-700 glass:border-white/75 px-1 py-1 text-center">{r.tahun}</td>
+                                <td className="border border-slate-200 dark:border-slate-700 glass:border-white/75 px-1 py-1 text-center font-mono">{r.jamKe}</td>
+                                <td className="border border-slate-200 dark:border-slate-700 glass:border-white/75 px-1 py-1 text-center">{r.kelas}</td>
+                                <td className="border border-slate-200 dark:border-slate-700 glass:border-white/75 px-1 py-1">{r.mapel}</td>
+                                <td className="border border-slate-200 dark:border-slate-700 glass:border-white/75 px-1.5 py-1">{r.kegiatan}</td>
+                                <td className="border border-slate-200 dark:border-slate-700 glass:border-white/75 px-1 py-1 text-center">{r.hasil}</td>
+                                <td className="border border-slate-200 dark:border-slate-700 glass:border-white/75 px-1 py-1 text-center">{r.vol}</td>
+                                <td className="border border-slate-200 dark:border-slate-700 glass:border-white/75 px-1 py-1 text-center">{r.s}</td>
+                                <td className="border border-slate-200 dark:border-slate-700 glass:border-white/75 px-1 py-1 text-center">{r.i}</td>
+                                <td className="border border-slate-200 dark:border-slate-700 glass:border-white/75 px-1 py-1 text-center">{r.a}</td>
+                                <td className="border border-slate-200 dark:border-slate-700 glass:border-white/75 px-1 py-1">{r.ket}</td>
                               </tr>
                             ))
                           )}
                         </tbody>
                       </table>
                       {journalPreviewRows.length > 25 && (
-                        <p className="px-3 py-1.5 text-[10px] text-slate-500 bg-slate-50 border-t border-slate-200">
+                        <p className="px-3 py-1.5 text-[10px] text-slate-500 dark:text-slate-400 bg-slate-50 dark:bg-slate-800/80 glass:bg-white/45 border-t border-slate-200 dark:border-slate-700 glass:border-white/75">
                           Menampilkan 25 dari {journalPreviewRows.length} baris jurnal. Seluruh baris lengkap akan tercetak di PDF &amp; Excel.
                         </p>
                       )}
                     </div>
                   ) : (
-                    <div className="overflow-x-auto border border-slate-300 rounded">
+                    <div className="overflow-x-auto border border-slate-300 dark:border-slate-600 glass:border-white/80 rounded">
                       <table className="w-full border-collapse text-[8.5px]">
                         <thead>
                           <tr className="bg-emerald-900 text-white text-center">
@@ -896,7 +896,7 @@ export const ReportFormatSettingsModal: React.FC<ReportFormatSettingsModalProps>
                         <tbody>
                           {labuMonthEntries.length === 0 ? (
                             <tr>
-                              <td colSpan={20} className="p-4 text-center text-slate-500">
+                              <td colSpan={20} className="p-4 text-center text-slate-500 dark:text-slate-400">
                                 Belum ada data Labu untuk {monthName} {previewYear}.
                               </td>
                             </tr>
@@ -906,48 +906,48 @@ export const ReportFormatSettingsModal: React.FC<ReportFormatSettingsModalProps>
                               const guruDenom = Math.max(1, (Number(item.jumlahJam) || 1) * 4);
                               const siswaDenom = Math.max(1, item.muridTotal || item.muridL + item.muridP);
                               return (
-                                <tr key={item.id} className={idx % 2 === 1 ? 'bg-slate-50' : ''}>
-                                  <td className="border border-slate-200 px-1 py-1 font-bold">
+                                <tr key={item.id} className={idx % 2 === 1 ? 'bg-slate-50 dark:bg-slate-800/80 glass:bg-white/45' : ''}>
+                                  <td className="border border-slate-200 dark:border-slate-700 glass:border-white/75 px-1 py-1 font-bold">
                                     {item.dayOfWeek !== prevDow ? HARI_LABU[item.dayOfWeek] : ''}
                                   </td>
-                                  <td className="border border-slate-200 px-1 py-1 text-center">{item.jumlahJam}</td>
-                                  <td className="border border-slate-200 px-1 py-1 text-center">{item.jamKe}</td>
-                                  <td className="border border-slate-200 px-1 py-1 text-center">{item.className}</td>
-                                  <td className="border border-slate-200 px-1 py-1 text-center">{item.muridL}</td>
-                                  <td className="border border-slate-200 px-1 py-1 text-center">{item.muridP}</td>
-                                  <td className="border border-slate-200 px-1 py-1 text-center font-semibold">{item.muridTotal}</td>
-                                  <td className="border border-slate-200 px-1 py-1 text-center">{item.guruSakit}</td>
-                                  <td className="border border-slate-200 px-1 py-1 text-center">{formatLabuPct(item.guruSakit, guruDenom)}</td>
-                                  <td className="border border-slate-200 px-1 py-1 text-center">{item.guruIzin}</td>
-                                  <td className="border border-slate-200 px-1 py-1 text-center">{formatLabuPct(item.guruIzin, guruDenom)}</td>
-                                  <td className="border border-slate-200 px-1 py-1 text-center">{item.guruAlpa}</td>
-                                  <td className="border border-slate-200 px-1 py-1 text-center">{formatLabuPct(item.guruAlpa, guruDenom)}</td>
-                                  <td className="border border-slate-200 px-1 py-1 text-center">{item.siswaSakit}</td>
-                                  <td className="border border-slate-200 px-1 py-1 text-center">{formatLabuPct(item.siswaSakit, siswaDenom)}</td>
-                                  <td className="border border-slate-200 px-1 py-1 text-center">{item.siswaIzin}</td>
-                                  <td className="border border-slate-200 px-1 py-1 text-center">{formatLabuPct(item.siswaIzin, siswaDenom)}</td>
-                                  <td className="border border-slate-200 px-1 py-1 text-center">{item.siswaAlpa}</td>
-                                  <td className="border border-slate-200 px-1 py-1 text-center">{formatLabuPct(item.siswaAlpa, siswaDenom)}</td>
-                                  <td className="border border-slate-200 px-1 py-1">{item.subject}</td>
+                                  <td className="border border-slate-200 dark:border-slate-700 glass:border-white/75 px-1 py-1 text-center">{item.jumlahJam}</td>
+                                  <td className="border border-slate-200 dark:border-slate-700 glass:border-white/75 px-1 py-1 text-center">{item.jamKe}</td>
+                                  <td className="border border-slate-200 dark:border-slate-700 glass:border-white/75 px-1 py-1 text-center">{item.className}</td>
+                                  <td className="border border-slate-200 dark:border-slate-700 glass:border-white/75 px-1 py-1 text-center">{item.muridL}</td>
+                                  <td className="border border-slate-200 dark:border-slate-700 glass:border-white/75 px-1 py-1 text-center">{item.muridP}</td>
+                                  <td className="border border-slate-200 dark:border-slate-700 glass:border-white/75 px-1 py-1 text-center font-semibold">{item.muridTotal}</td>
+                                  <td className="border border-slate-200 dark:border-slate-700 glass:border-white/75 px-1 py-1 text-center">{item.guruSakit}</td>
+                                  <td className="border border-slate-200 dark:border-slate-700 glass:border-white/75 px-1 py-1 text-center">{formatLabuPct(item.guruSakit, guruDenom)}</td>
+                                  <td className="border border-slate-200 dark:border-slate-700 glass:border-white/75 px-1 py-1 text-center">{item.guruIzin}</td>
+                                  <td className="border border-slate-200 dark:border-slate-700 glass:border-white/75 px-1 py-1 text-center">{formatLabuPct(item.guruIzin, guruDenom)}</td>
+                                  <td className="border border-slate-200 dark:border-slate-700 glass:border-white/75 px-1 py-1 text-center">{item.guruAlpa}</td>
+                                  <td className="border border-slate-200 dark:border-slate-700 glass:border-white/75 px-1 py-1 text-center">{formatLabuPct(item.guruAlpa, guruDenom)}</td>
+                                  <td className="border border-slate-200 dark:border-slate-700 glass:border-white/75 px-1 py-1 text-center">{item.siswaSakit}</td>
+                                  <td className="border border-slate-200 dark:border-slate-700 glass:border-white/75 px-1 py-1 text-center">{formatLabuPct(item.siswaSakit, siswaDenom)}</td>
+                                  <td className="border border-slate-200 dark:border-slate-700 glass:border-white/75 px-1 py-1 text-center">{item.siswaIzin}</td>
+                                  <td className="border border-slate-200 dark:border-slate-700 glass:border-white/75 px-1 py-1 text-center">{formatLabuPct(item.siswaIzin, siswaDenom)}</td>
+                                  <td className="border border-slate-200 dark:border-slate-700 glass:border-white/75 px-1 py-1 text-center">{item.siswaAlpa}</td>
+                                  <td className="border border-slate-200 dark:border-slate-700 glass:border-white/75 px-1 py-1 text-center">{formatLabuPct(item.siswaAlpa, siswaDenom)}</td>
+                                  <td className="border border-slate-200 dark:border-slate-700 glass:border-white/75 px-1 py-1">{item.subject}</td>
                                 </tr>
                               );
                             })
                           )}
-                          <tr className="bg-slate-50 font-semibold">
-                            <td className="border border-slate-200 px-1 py-1">Tugas Tambahan</td>
-                            <td className="border border-slate-200 px-1 py-1 text-center">
+                          <tr className="bg-slate-50 dark:bg-slate-800/80 glass:bg-white/45 font-semibold">
+                            <td className="border border-slate-200 dark:border-slate-700 glass:border-white/75 px-1 py-1">Tugas Tambahan</td>
+                            <td className="border border-slate-200 dark:border-slate-700 glass:border-white/75 px-1 py-1 text-center">
                               {labuExtra.tugasTambahanJam || labuExtra.tugasTambahanLabel || '-'}
                             </td>
-                            <td colSpan={18} className="border border-slate-200 px-1 py-1">
+                            <td colSpan={18} className="border border-slate-200 dark:border-slate-700 glass:border-white/75 px-1 py-1">
                               {labuExtra.tugasTambahanJam && labuExtra.tugasTambahanLabel !== '-'
                                 ? labuExtra.tugasTambahanLabel
                                 : ''}
                             </td>
                           </tr>
-                          <tr className="bg-emerald-50 font-bold">
-                            <td className="border border-slate-200 px-1 py-1">Jumlah</td>
-                            <td className="border border-slate-200 px-1 py-1 text-center">{totalLabuJam}</td>
-                            <td colSpan={18} className="border border-slate-200 px-1 py-1" />
+                          <tr className="bg-emerald-50 dark:bg-emerald-950/55 glass:bg-emerald-50/65 font-bold">
+                            <td className="border border-slate-200 dark:border-slate-700 glass:border-white/75 px-1 py-1">Jumlah</td>
+                            <td className="border border-slate-200 dark:border-slate-700 glass:border-white/75 px-1 py-1 text-center">{totalLabuJam}</td>
+                            <td colSpan={18} className="border border-slate-200 dark:border-slate-700 glass:border-white/75 px-1 py-1" />
                           </tr>
                         </tbody>
                       </table>
@@ -957,7 +957,7 @@ export const ReportFormatSettingsModal: React.FC<ReportFormatSettingsModalProps>
                   {/* Signature Preview */}
                   {form.includeSignature && (
                     <div
-                      className={`pt-4 grid gap-4 text-[10px] text-slate-800 ${
+                      className={`pt-4 grid gap-4 text-[10px] text-slate-800 dark:text-slate-200 ${
                         form.includePengawas && meta.pengawasMadrasah ? 'grid-cols-3' : 'grid-cols-2'
                       }`}
                     >
@@ -991,7 +991,7 @@ export const ReportFormatSettingsModal: React.FC<ReportFormatSettingsModalProps>
                             ? meta.pengawasMadrasah
                             : meta.kepalaMadrasah}
                         </p>
-                        <p className="text-[9px] text-slate-500">
+                        <p className="text-[9px] text-slate-500 dark:text-slate-400">
                           {form.includePengawas && meta.pengawasMadrasah
                             ? meta.nipPengawas
                             : meta.pegIdKepala}
@@ -1019,7 +1019,7 @@ export const ReportFormatSettingsModal: React.FC<ReportFormatSettingsModalProps>
                             )}
                           </div>
                           <p className="font-bold">{meta.kepalaMadrasah}</p>
-                          <p className="text-[9px] text-slate-500">{meta.pegIdKepala}</p>
+                          <p className="text-[9px] text-slate-500 dark:text-slate-400">{meta.pegIdKepala}</p>
                         </div>
                       )}
 
@@ -1038,7 +1038,7 @@ export const ReportFormatSettingsModal: React.FC<ReportFormatSettingsModalProps>
                           )}
                         </div>
                         <p className="font-bold">{meta.namaGuru}</p>
-                        <p className="text-[9px] text-slate-500">{meta.pegIdGuru}</p>
+                        <p className="text-[9px] text-slate-500 dark:text-slate-400">{meta.pegIdGuru}</p>
                       </div>
                     </div>
                   )}

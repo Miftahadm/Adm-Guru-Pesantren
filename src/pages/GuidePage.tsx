@@ -54,8 +54,8 @@ export type GuideChapter = DynamicGuideChapter;
 
 function buildLiveGuideChapters(db: AppDatabase): DynamicGuideChapter[] {
   const appVersion = db.installedAppVersion || '2.0.0';
-  const teacherFullName = db.profile.fullName?.trim() || 'Miftahur Rosyidin, S.Sy, S.H.I';
-  const teacherNick = db.profile.nickName?.trim() || 'Ustadz Miftah';
+  const teacherFullName = db.profile.fullName?.trim() || 'Bapak/Ibu Guru';
+  const teacherNick = db.profile.nickName?.trim() || db.profile.fullName?.trim() || 'Guru';
   const hasPhoto = Boolean(db.profile.photoDataUrl);
   const classesCount = db.classes.length;
   const studentsCount = db.students.length;
@@ -1133,7 +1133,7 @@ export const GuidePage: React.FC<GuidePageProps> = ({
               }}
               className={`flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition ${
                 playMode === 'selective'
-                  ? 'bg-white text-emerald-900 shadow-md ring-2 ring-emerald-200'
+                  ? 'bg-white dark:bg-slate-900 glass:bg-white/68 glass:backdrop-blur-xl text-emerald-900 dark:text-emerald-200 shadow-md ring-2 ring-emerald-200'
                   : 'bg-emerald-950/60 text-emerald-100 hover:bg-emerald-950 border border-emerald-600/50'
               }`}
             >
@@ -1218,7 +1218,7 @@ export const GuidePage: React.FC<GuidePageProps> = ({
       </div>
 
       {/* Main Audio-Visual Animated Stage */}
-      <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+      <div className="bg-white dark:bg-slate-900 glass:bg-white/62 glass:backdrop-blur-xl rounded-2xl border border-slate-200 dark:border-slate-700 glass:border-white/75 shadow-sm overflow-hidden">
         {/* Stage Header & Audio Controller Bar */}
         <div className="bg-slate-900 text-white px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3">
@@ -1316,7 +1316,7 @@ export const GuidePage: React.FC<GuidePageProps> = ({
               className={`flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold transition ${
                 voiceEnabled
                   ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40'
-                  : 'bg-slate-800 text-slate-400 border border-slate-700'
+                  : 'bg-slate-800 text-slate-400 dark:text-slate-500 border border-slate-700'
               }`}
               title={voiceEnabled ? 'Suara Narator Aktif' : 'Suara Narator Dimatikan'}
             >
@@ -1348,7 +1348,7 @@ export const GuidePage: React.FC<GuidePageProps> = ({
         </div>
 
         {/* Chapter Progress Bar */}
-        <div className="h-2 bg-slate-200 w-full overflow-hidden">
+        <div className="h-2 bg-slate-200 dark:bg-slate-700 glass:bg-white/60 w-full overflow-hidden">
           <div
             className="h-full bg-gradient-to-r from-emerald-500 via-teal-500 to-amber-400 transition-all duration-150"
             style={{ width: `${progressPct}%` }}
@@ -1418,7 +1418,7 @@ export const GuidePage: React.FC<GuidePageProps> = ({
                   {currentChapter.steps[activeStepIdx]?.stepNumber || activeStepIdx + 1}:{' '}
                   {currentChapter.steps[activeStepIdx]?.badge}
                 </span>
-                <span className="text-xs text-slate-400 font-mono">
+                <span className="text-xs text-slate-400 dark:text-slate-500 font-mono">
                   {Math.round(progressPct)}%
                 </span>
               </div>
@@ -1488,17 +1488,17 @@ export const GuidePage: React.FC<GuidePageProps> = ({
           </div>
 
           {/* Right 5 Cols: Step-by-Step Interactive Breakdown for Current Chapter */}
-          <div className="lg:col-span-5 flex flex-col justify-between bg-slate-50 rounded-2xl p-4 sm:p-5 border border-slate-200">
+          <div className="lg:col-span-5 flex flex-col justify-between bg-slate-50 dark:bg-slate-800/80 glass:bg-white/45 rounded-2xl p-4 sm:p-5 border border-slate-200 dark:border-slate-700 glass:border-white/75">
             <div>
               <div className="flex items-center justify-between gap-2 mb-2">
-                <span className="text-xs font-bold uppercase tracking-wider text-emerald-700">
+                <span className="text-xs font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">
                   Alur Penggunaan ({currentChapter.steps.length} Langkah Mudah)
                 </span>
-                <span className="text-xs text-slate-500">
+                <span className="text-xs text-slate-500 dark:text-slate-400">
                   Klik langkah untuk melihat detail
                 </span>
               </div>
-              <p className="text-xs sm:text-sm text-slate-600 mb-4 leading-relaxed">
+              <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 mb-4 leading-relaxed">
                 {currentChapter.summary}
               </p>
 
@@ -1518,35 +1518,35 @@ export const GuidePage: React.FC<GuidePageProps> = ({
                       }}
                       className={`w-full text-left p-3.5 rounded-xl border transition-all duration-200 flex items-start gap-3 ${
                         isStepActive
-                          ? 'bg-white border-emerald-600 shadow-md ring-2 ring-emerald-500/20'
-                          : 'bg-white/70 border-slate-200 hover:border-emerald-300'
+                          ? 'bg-white dark:bg-slate-900 glass:bg-white/68 glass:backdrop-blur-xl border-emerald-600 shadow-md ring-2 ring-emerald-500/20'
+                          : 'bg-white/70 dark:bg-slate-800/70 glass:bg-white/50 border-slate-200 dark:border-slate-700 glass:border-white/75 hover:border-emerald-300 dark:hover:border-emerald-600'
                       }`}
                     >
                       <div
                         className={`w-8 h-8 rounded-xl flex items-center justify-center font-black text-xs shrink-0 transition ${
                           isStepActive
                             ? 'bg-emerald-600 text-white shadow'
-                            : 'bg-slate-200 text-slate-700'
+                            : 'bg-slate-200 dark:bg-slate-700 glass:bg-white/60 text-slate-700 dark:text-slate-300'
                         }`}
                       >
                         {st.stepNumber}
                       </div>
                       <div className="min-w-0 flex-1">
                         <div className="flex items-center justify-between gap-2">
-                          <span className="text-xs sm:text-sm font-bold text-slate-900">
+                          <span className="text-xs sm:text-sm font-bold text-slate-900 dark:text-slate-100">
                             {st.title}
                           </span>
                           <span
                             className={`text-[10px] font-bold px-2 py-0.5 rounded-md shrink-0 ${
                               isStepActive
-                                ? 'bg-emerald-100 text-emerald-800'
-                                : 'bg-slate-100 text-slate-600'
+                                ? 'bg-emerald-100 text-emerald-800 dark:text-emerald-300'
+                                : 'bg-slate-100 dark:bg-slate-800 glass:bg-white/52 text-slate-600 dark:text-slate-300'
                             }`}
                           >
                             {st.badge}
                           </span>
                         </div>
-                        <p className="text-xs text-slate-600 mt-1 leading-relaxed">
+                        <p className="text-xs text-slate-600 dark:text-slate-300 mt-1 leading-relaxed">
                           {st.detail}
                         </p>
                       </div>
@@ -1557,11 +1557,11 @@ export const GuidePage: React.FC<GuidePageProps> = ({
             </div>
 
             {/* Quick Navigation Footer inside Right Panel */}
-            <div className="mt-5 pt-4 border-t border-slate-200 flex items-center justify-between gap-2">
+            <div className="mt-5 pt-4 border-t border-slate-200 dark:border-slate-700 glass:border-white/75 flex items-center justify-between gap-2">
               <button
                 type="button"
                 onClick={handlePrevChapter}
-                className="px-3 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-100 text-xs font-bold text-slate-700 transition"
+                className="px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-600 glass:border-white/80 bg-white dark:bg-slate-900 glass:bg-white/62 glass:backdrop-blur-xl hover:bg-slate-100 dark:hover:bg-slate-700 glass:hover:bg-white/70 text-xs font-bold text-slate-700 dark:text-slate-300 transition"
               >
                 ← Bab Sebelumnya
               </button>
@@ -1583,16 +1583,16 @@ export const GuidePage: React.FC<GuidePageProps> = ({
       </div>
 
       {/* Interactive Topic Picker Grid (Pilihan Penjelasan Fitur yang Dipilih) */}
-      <div className="bg-white rounded-2xl border border-slate-200 p-4 sm:p-6 shadow-sm space-y-4">
+      <div className="bg-white dark:bg-slate-900 glass:bg-white/62 glass:backdrop-blur-xl rounded-2xl border border-slate-200 dark:border-slate-700 glass:border-white/75 p-4 sm:p-6 shadow-sm space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
           <div>
             <div className="flex items-center gap-2">
-              <Layers className="w-5 h-5 text-emerald-700" />
-              <h3 className="text-base sm:text-lg font-bold text-slate-900">
+              <Layers className="w-5 h-5 text-emerald-700 dark:text-emerald-400" />
+              <h3 className="text-base sm:text-lg font-bold text-slate-900 dark:text-slate-100">
                 Daftar Pilihan Penjelasan Fitur ({chapters.length} Bab Terupdate)
               </h3>
             </div>
-            <p className="text-xs text-slate-500 mt-0.5">
+            <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
               Pilih salah satu kartu fitur di bawah ini untuk langsung mendengarkan
               penjelasan suara dan melihat animasi penggunaannya.
             </p>
@@ -1618,7 +1618,7 @@ export const GuidePage: React.FC<GuidePageProps> = ({
                       : 'bg-emerald-700 text-white shadow-sm'
                     : cat === 'Pembaruan Terbaru'
                       ? 'bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100'
-                      : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                      : 'bg-slate-100 dark:bg-slate-800 glass:bg-white/52 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-600 glass:hover:bg-white/80'
                 }`}
               >
                 {cat}
@@ -1643,7 +1643,7 @@ export const GuidePage: React.FC<GuidePageProps> = ({
                     ? 'border-emerald-600 bg-emerald-50/60 shadow-md ring-2 ring-emerald-500/20'
                     : isLatestUpdate
                       ? 'border-amber-300 bg-amber-50/40 hover:border-amber-400 hover:shadow-sm'
-                      : 'border-slate-200 bg-white hover:border-emerald-300 hover:shadow-sm'
+                      : 'border-slate-200 dark:border-slate-700 glass:border-white/75 bg-white dark:bg-slate-900 glass:bg-white/70 hover:border-emerald-300 dark:hover:border-emerald-600 hover:shadow-sm'
                 }`}
               >
                 <div>
@@ -1662,7 +1662,7 @@ export const GuidePage: React.FC<GuidePageProps> = ({
                         >
                           Bab {chapter.order} • {chapter.category}
                         </span>
-                        <h4 className="text-sm font-bold text-slate-900 leading-snug">
+                        <h4 className="text-sm font-bold text-slate-900 dark:text-slate-100 leading-snug">
                           {chapter.title}
                         </h4>
                       </div>
@@ -1670,25 +1670,25 @@ export const GuidePage: React.FC<GuidePageProps> = ({
 
                     {isCompleted ? (
                       <span
-                        className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-bold shrink-0"
+                        className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-900/60 glass:bg-emerald-100/72 text-emerald-800 dark:text-emerald-300 text-[10px] font-bold shrink-0"
                         title="Sudah dipelajari"
                       >
                         <CheckCircle2 className="w-3 h-3" />
                         Selesai
                       </span>
                     ) : chapter.updatedInVersion ? (
-                      <span className="inline-flex items-center px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-bold shrink-0">
+                      <span className="inline-flex items-center px-2 py-0.5 rounded-full bg-amber-100 dark:bg-amber-900/55 glass:bg-amber-100/72 text-amber-800 dark:text-amber-300 text-[10px] font-bold shrink-0">
                         v{chapter.updatedInVersion}
                       </span>
                     ) : null}
                   </div>
 
-                  <p className="text-xs text-slate-600 leading-relaxed line-clamp-2">
+                  <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed line-clamp-2">
                     {chapter.summary}
                   </p>
                 </div>
 
-                <div className="pt-2 border-t border-slate-200/80 flex items-center justify-between gap-2">
+                <div className="pt-2 border-t border-slate-200/80 dark:border-slate-800 glass:border-white/70 flex items-center justify-between gap-2">
                   <button
                     type="button"
                     onClick={() => {
@@ -1710,7 +1710,7 @@ export const GuidePage: React.FC<GuidePageProps> = ({
                   <button
                     type="button"
                     onClick={() => handleOpenTargetFeature(chapter)}
-                    className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-100 text-slate-700 text-xs font-semibold transition"
+                    className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl border border-slate-300 dark:border-slate-600 glass:border-white/80 bg-white dark:bg-slate-900 glass:bg-white/62 glass:backdrop-blur-xl hover:bg-slate-100 dark:hover:bg-slate-700 glass:hover:bg-white/70 text-slate-700 dark:text-slate-300 text-xs font-semibold transition"
                   >
                     <span>Buka Fitur</span>
                     <ArrowRight className="w-3.5 h-3.5" />

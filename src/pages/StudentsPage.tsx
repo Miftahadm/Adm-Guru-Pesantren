@@ -359,10 +359,10 @@ export const StudentsPage: React.FC<StudentsPageProps> = ({
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-xl sm:text-2xl font-bold text-slate-900">
+          <h1 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-slate-100">
             Data Santri / Siswa {activeClass ? activeClass.name : ''}
           </h1>
-          <p className="text-xs sm:text-sm text-slate-500 mt-0.5 tabular-nums">
+          <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-0.5 tabular-nums">
             {activeClass
               ? `${classStudents.length} santri · ${maleCount} laki-laki · ${femaleCount} perempuan`
               : `${db.students.length} santri · ${db.classes.length} kelas`}
@@ -397,15 +397,15 @@ export const StudentsPage: React.FC<StudentsPageProps> = ({
 
       {/* Feedback Banner */}
       {feedbackMessage && (
-        <div className="rounded-2xl bg-emerald-50 border border-emerald-200 px-4 py-3 flex items-start justify-between gap-3 text-xs text-emerald-950">
+        <div className="rounded-2xl bg-emerald-50 dark:bg-emerald-950/55 glass:bg-emerald-50/65 border border-emerald-200 dark:border-emerald-800/70 glass:border-emerald-200/80 px-4 py-3 flex items-start justify-between gap-3 text-xs text-emerald-950 dark:text-emerald-100">
           <div className="flex items-start gap-2">
-            <CheckCircle2 className="w-4 h-4 text-emerald-700 shrink-0 mt-0.5" />
+            <CheckCircle2 className="w-4 h-4 text-emerald-700 dark:text-emerald-400 shrink-0 mt-0.5" />
             <span className="font-medium leading-relaxed">{feedbackMessage}</span>
           </div>
           <button
             type="button"
             onClick={() => setFeedbackMessage(null)}
-            className="text-emerald-800 hover:text-emerald-950 font-semibold shrink-0"
+            className="text-emerald-800 dark:text-emerald-300 hover:text-emerald-950 dark:hover:text-emerald-100 font-semibold shrink-0"
           >
             Tutup
           </button>
@@ -414,16 +414,16 @@ export const StudentsPage: React.FC<StudentsPageProps> = ({
 
       {/* BSI Summary Strip */}
       {hasBsiSummary && (
-        <div className="rounded-2xl bg-teal-50/70 border border-teal-200 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+        <div className="rounded-2xl bg-teal-50/70 border border-teal-200 dark:border-teal-800/70 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
           <div className="flex items-start gap-2.5 min-w-0">
             <div className="w-8 h-8 rounded-xl bg-teal-700 text-white flex items-center justify-center shrink-0">
               <Landmark className="w-4 h-4" />
             </div>
             <div className="min-w-0">
-              <p className="text-xs font-bold text-teal-950">
+              <p className="text-xs font-bold text-teal-950 dark:text-teal-100">
                 Data BSI Terhubung ({db.bsiInfo?.bankName || 'Bank Syariah Indonesia'})
               </p>
-              <p className="text-[11px] text-teal-800 mt-0.5 break-words">
+              <p className="text-[11px] text-teal-800 dark:text-teal-300 mt-0.5 break-words">
                 {db.bsiInfo?.accountNumber
                   ? `Rekening/VA: ${db.bsiInfo.accountNumber}${db.bsiInfo.accountName ? ` · a.n. ${db.bsiInfo.accountName}` : ''}`
                   : `${totalBsiStudents} santri memiliki nomor rekening/VA BSI`}
@@ -434,7 +434,7 @@ export const StudentsPage: React.FC<StudentsPageProps> = ({
             </div>
           </div>
           {cloudSyncEnabled && (
-            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white border border-teal-200 text-[11px] font-semibold text-teal-900 shrink-0 self-start sm:self-auto">
+            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white dark:bg-slate-900 glass:bg-white/68 border border-teal-200 dark:border-teal-800/70 text-[11px] font-semibold text-teal-900 dark:text-teal-200 shrink-0 self-start sm:self-auto">
               <Cloud className="w-3.5 h-3.5" />
               {cloudSyncStatus === 'syncing' ? 'Menyinkronkan...' : 'Berlaku di semua perangkat'}
             </span>
@@ -453,7 +453,7 @@ export const StudentsPage: React.FC<StudentsPageProps> = ({
               className={`min-h-[42px] px-4 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap shrink-0 transition-colors ${
                 activeClass?.id === cls.id
                   ? 'bg-emerald-800 text-white'
-                  : 'bg-white border border-slate-200 text-slate-700 hover:bg-slate-50'
+                  : 'bg-white dark:bg-slate-900 glass:bg-white/70 border border-slate-200 dark:border-slate-700 glass:border-white/75 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 glass:hover:bg-white/65'
               }`}
             >
               {cls.name}
@@ -466,7 +466,7 @@ export const StudentsPage: React.FC<StudentsPageProps> = ({
             type="button"
             disabled={!activeClass}
             onClick={openAddModal}
-            className="min-h-[42px] px-3.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 disabled:opacity-50 text-xs sm:text-sm font-semibold text-slate-800 inline-flex items-center gap-1.5 whitespace-nowrap"
+            className="min-h-[42px] px-3.5 rounded-xl border border-slate-200 dark:border-slate-700 glass:border-white/75 bg-white dark:bg-slate-900 glass:bg-white/62 glass:backdrop-blur-xl hover:bg-slate-50 dark:hover:bg-slate-800 glass:hover:bg-white/65 disabled:opacity-50 text-xs sm:text-sm font-semibold text-slate-800 dark:text-slate-200 inline-flex items-center gap-1.5 whitespace-nowrap"
           >
             <Plus className="w-4 h-4" />
             Tambah Manual
@@ -497,7 +497,7 @@ export const StudentsPage: React.FC<StudentsPageProps> = ({
             type="button"
             onClick={handleExportJsonRoster}
             disabled={db.students.length === 0 && db.classes.length === 0 && !db.bsiInfo}
-            className="min-h-[42px] px-3.5 rounded-xl border border-teal-200 bg-teal-50 hover:bg-teal-100 disabled:opacity-40 text-teal-900 text-xs sm:text-sm font-semibold inline-flex items-center gap-1.5 whitespace-nowrap"
+            className="min-h-[42px] px-3.5 rounded-xl border border-teal-200 dark:border-teal-800/70 bg-teal-50 dark:bg-teal-950/50 glass:bg-teal-50/65 hover:bg-teal-100 dark:hover:bg-teal-900/70 disabled:opacity-40 text-teal-900 dark:text-teal-200 text-xs sm:text-sm font-semibold inline-flex items-center gap-1.5 whitespace-nowrap"
             title="Ekspor JSON Data Siswa, Kelas & BSI"
           >
             <Download className="w-4 h-4" />
@@ -510,7 +510,7 @@ export const StudentsPage: React.FC<StudentsPageProps> = ({
               setResetModalOpen(true);
             }}
             disabled={db.students.length === 0 && db.classes.length === 0 && !db.bsiInfo}
-            className="min-h-[42px] px-3.5 rounded-xl border border-rose-200 bg-white hover:bg-rose-50 disabled:opacity-40 text-rose-700 text-xs sm:text-sm font-semibold inline-flex items-center gap-1.5 whitespace-nowrap"
+            className="min-h-[42px] px-3.5 rounded-xl border border-rose-200 dark:border-rose-800/70 glass:border-rose-200/80 bg-white dark:bg-slate-900 glass:bg-white/62 glass:backdrop-blur-xl hover:bg-rose-50 dark:hover:bg-rose-950/60 glass:hover:bg-rose-50/80 disabled:opacity-40 text-rose-700 dark:text-rose-300 text-xs sm:text-sm font-semibold inline-flex items-center gap-1.5 whitespace-nowrap"
           >
             <RotateCcw className="w-4 h-4" />
             Reset
@@ -522,19 +522,19 @@ export const StudentsPage: React.FC<StudentsPageProps> = ({
       {activeClass && classStudents.length > 0 && (
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
           <div className="relative flex-1 max-w-md">
-            <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+            <Search className="w-4 h-4 text-slate-400 dark:text-slate-500 absolute left-3.5 top-1/2 -translate-y-1/2" />
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Cari nama, NIS, atau no. BSI..."
-              className="w-full min-h-[40px] pl-10 pr-9 rounded-xl border border-slate-200 bg-white text-xs sm:text-sm focus:border-emerald-700 focus:outline-none"
+              className="w-full min-h-[40px] pl-10 pr-9 rounded-xl border border-slate-200 dark:border-slate-700 glass:border-white/75 bg-white dark:bg-slate-900 glass:bg-white/62 glass:backdrop-blur-xl text-xs sm:text-sm focus:border-emerald-700 dark:focus:border-emerald-400 focus:outline-none"
             />
             {searchQuery && (
               <button
                 type="button"
                 onClick={() => setSearchQuery('')}
-                className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-slate-400 hover:text-slate-700"
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-slate-400 dark:text-slate-500 hover:text-slate-700"
                 aria-label="Hapus pencarian"
               >
                 <X className="w-3.5 h-3.5" />
@@ -557,7 +557,7 @@ export const StudentsPage: React.FC<StudentsPageProps> = ({
                 className={`min-h-[36px] px-3 rounded-xl text-xs font-semibold transition-colors tabular-nums ${
                   genderFilter === opt.id
                     ? 'bg-emerald-800 text-white'
-                    : 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-50'
+                    : 'bg-white dark:bg-slate-900 glass:bg-white/70 border border-slate-200 dark:border-slate-700 glass:border-white/75 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 glass:hover:bg-white/65'
                 }`}
               >
                 {opt.label}
@@ -568,30 +568,30 @@ export const StudentsPage: React.FC<StudentsPageProps> = ({
       )}
 
       {/* Student List */}
-      <div className="rounded-2xl bg-white border border-slate-200/90 overflow-hidden">
+      <div className="rounded-2xl bg-white dark:bg-slate-900 glass:bg-white/62 glass:backdrop-blur-xl border border-slate-200/90 dark:border-slate-800 glass:border-white/75 overflow-hidden">
         {!activeClass ? (
           <div className="p-10 text-center space-y-2">
-            <p className="text-sm font-semibold text-slate-700">
+            <p className="text-sm font-semibold text-slate-700 dark:text-slate-300">
               Belum ada data Kelas maupun Santri
             </p>
-            <p className="text-xs text-slate-500">
+            <p className="text-xs text-slate-500 dark:text-slate-400">
               Klik tombol <strong>Impor JSON Siswa</strong> untuk memuat daftar Siswa, Kelas, dan
               BSI sekaligus (otomatis berlaku di semua perangkat).
             </p>
           </div>
         ) : classStudents.length === 0 ? (
           <div className="p-10 text-center">
-            <p className="text-sm font-semibold text-slate-700">
+            <p className="text-sm font-semibold text-slate-700 dark:text-slate-300">
               Belum ada data santri di {activeClass.name}
             </p>
-            <p className="text-xs text-slate-500 mt-1">
+            <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
               Tambahkan manual, impor dari file Excel (.xlsx), atau gunakan{' '}
               <strong>Impor JSON Siswa</strong>.
             </p>
           </div>
         ) : filteredStudents.length === 0 ? (
           <div className="p-10 text-center space-y-2">
-            <p className="text-sm font-semibold text-slate-700">
+            <p className="text-sm font-semibold text-slate-700 dark:text-slate-300">
               Tidak ada santri yang cocok dengan pencarian
             </p>
             <button
@@ -600,29 +600,29 @@ export const StudentsPage: React.FC<StudentsPageProps> = ({
                 setSearchQuery('');
                 setGenderFilter('all');
               }}
-              className="text-xs font-semibold text-emerald-800 hover:underline"
+              className="text-xs font-semibold text-emerald-800 dark:text-emerald-300 hover:underline"
             >
               Reset filter &amp; pencarian
             </button>
           </div>
         ) : (
-          <div className="divide-y divide-slate-100">
+          <div className="divide-y divide-slate-100 dark:divide-slate-800 glass:divide-white/55">
             {filteredStudents.map((stu, idx) => (
               <div
                 key={stu.id}
-                className="px-4 sm:px-5 py-3.5 flex items-center justify-between gap-3 hover:bg-slate-50/70"
+                className="px-4 sm:px-5 py-3.5 flex items-center justify-between gap-3 hover:bg-slate-50/70 dark:hover:bg-slate-800/70 glass:hover:bg-white/60"
               >
                 <div className="flex items-center gap-3.5 min-w-0">
-                  <span className="font-mono text-xs font-semibold text-slate-400 w-6 text-right tabular-nums shrink-0">
+                  <span className="font-mono text-xs font-semibold text-slate-400 dark:text-slate-500 w-6 text-right tabular-nums shrink-0">
                     {idx + 1}
                   </span>
                   <div className="min-w-0">
-                    <p className="text-sm font-semibold text-slate-900 truncate">{stu.name}</p>
-                    <p className="text-xs text-slate-500 mt-0.5 tabular-nums flex flex-wrap items-center gap-x-1.5">
+                    <p className="text-sm font-semibold text-slate-900 dark:text-slate-100 truncate">{stu.name}</p>
+                    <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 tabular-nums flex flex-wrap items-center gap-x-1.5">
                       <span>{stu.gender === 'L' ? 'Laki-laki' : 'Perempuan'}</span>
                       {stu.nis && <span>· NIS {stu.nis}</span>}
                       {stu.bsiAccount && (
-                        <span className="text-teal-800 font-medium">
+                        <span className="text-teal-800 dark:text-teal-300 font-medium">
                           · BSI {stu.bsiAccount}
                           {stu.bsiAccountName ? ` (${stu.bsiAccountName})` : ''}
                         </span>
@@ -635,7 +635,7 @@ export const StudentsPage: React.FC<StudentsPageProps> = ({
                   <button
                     type="button"
                     onClick={() => openEditModal(stu)}
-                    className="w-10 h-10 rounded-xl hover:bg-slate-100 flex items-center justify-center text-slate-500"
+                    className="w-10 h-10 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-700 glass:hover:bg-white/70 flex items-center justify-center text-slate-500 dark:text-slate-400"
                     aria-label={`Edit ${stu.name}`}
                   >
                     <Edit3 className="w-4 h-4" />
@@ -643,7 +643,7 @@ export const StudentsPage: React.FC<StudentsPageProps> = ({
                   <button
                     type="button"
                     onClick={() => handleDelete(stu.id)}
-                    className="w-10 h-10 rounded-xl hover:bg-rose-50 hover:text-rose-700 flex items-center justify-center text-slate-400"
+                    className="w-10 h-10 rounded-xl hover:bg-rose-50 dark:hover:bg-rose-950/60 glass:hover:bg-rose-50/80 hover:text-rose-700 dark:hover:text-rose-300 flex items-center justify-center text-slate-400 dark:text-slate-500"
                     aria-label={`Hapus ${stu.name}`}
                   >
                     <Trash2 className="w-4 h-4" />
@@ -660,23 +660,23 @@ export const StudentsPage: React.FC<StudentsPageProps> = ({
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/50 backdrop-blur-xs p-4">
           <form
             onSubmit={handleSaveStudent}
-            className="w-full max-w-md rounded-3xl bg-white border border-slate-200 p-6 shadow-2xl space-y-4"
+            className="w-full max-w-md rounded-3xl bg-white dark:bg-slate-900 glass:bg-white/62 glass:backdrop-blur-xl border border-slate-200 dark:border-slate-700 glass:border-white/75 p-6 shadow-2xl space-y-4"
           >
             <div className="flex items-center justify-between">
-              <h3 className="text-base font-bold text-slate-900">
+              <h3 className="text-base font-bold text-slate-900 dark:text-slate-100">
                 {editingId ? 'Edit Data Santri' : `Tambah Santri · ${activeClass?.name}`}
               </h3>
               <button
                 type="button"
                 onClick={() => setModalOpen(false)}
-                className="w-9 h-9 rounded-lg flex items-center justify-center text-slate-500 hover:bg-slate-100"
+                className="w-9 h-9 rounded-lg flex items-center justify-center text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-700 glass:hover:bg-white/70"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-slate-600 mb-1.5">
+              <label className="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1.5">
                 Nama Lengkap Santri
               </label>
               <input
@@ -685,12 +685,12 @@ export const StudentsPage: React.FC<StudentsPageProps> = ({
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 placeholder="Contoh: Alif Ramadhan"
-                className="w-full min-h-[44px] rounded-xl border border-slate-200 px-3.5 text-sm focus:border-emerald-700 focus:outline-none"
+                className="w-full min-h-[44px] rounded-xl border border-slate-200 dark:border-slate-700 glass:border-white/75 px-3.5 text-sm focus:border-emerald-700 dark:focus:border-emerald-400 focus:outline-none"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-slate-600 mb-1.5">
+              <label className="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1.5">
                 NIS / Nomor Induk (opsional)
               </label>
               <input
@@ -698,12 +698,12 @@ export const StudentsPage: React.FC<StudentsPageProps> = ({
                 value={nis}
                 onChange={(e) => setNis(e.target.value)}
                 placeholder="Contoh: 20260715"
-                className="w-full min-h-[44px] rounded-xl border border-slate-200 px-3.5 text-sm font-mono focus:border-emerald-700 focus:outline-none"
+                className="w-full min-h-[44px] rounded-xl border border-slate-200 dark:border-slate-700 glass:border-white/75 px-3.5 text-sm font-mono focus:border-emerald-700 dark:focus:border-emerald-400 focus:outline-none"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-slate-600 mb-1.5">
+              <label className="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1.5">
                 Jenis Kelamin
               </label>
               <div className="grid grid-cols-2 gap-2.5">
@@ -712,8 +712,8 @@ export const StudentsPage: React.FC<StudentsPageProps> = ({
                   onClick={() => setGender('L')}
                   className={`min-h-[44px] rounded-xl border text-sm font-medium ${
                     gender === 'L'
-                      ? 'border-emerald-700 bg-emerald-50 text-emerald-900'
-                      : 'border-slate-200 text-slate-600'
+                      ? 'border-emerald-700 bg-emerald-50 text-emerald-900 dark:text-emerald-200'
+                      : 'border-slate-200 dark:border-slate-700 glass:border-white/75 text-slate-600 dark:text-slate-300'
                   }`}
                 >
                   Laki-laki (L)
@@ -723,8 +723,8 @@ export const StudentsPage: React.FC<StudentsPageProps> = ({
                   onClick={() => setGender('P')}
                   className={`min-h-[44px] rounded-xl border text-sm font-medium ${
                     gender === 'P'
-                      ? 'border-emerald-700 bg-emerald-50 text-emerald-900'
-                      : 'border-slate-200 text-slate-600'
+                      ? 'border-emerald-700 bg-emerald-50 text-emerald-900 dark:text-emerald-200'
+                      : 'border-slate-200 dark:border-slate-700 glass:border-white/75 text-slate-600 dark:text-slate-300'
                   }`}
                 >
                   Perempuan (P)
@@ -734,7 +734,7 @@ export const StudentsPage: React.FC<StudentsPageProps> = ({
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label className="block text-xs font-medium text-slate-600 mb-1.5">
+                <label className="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1.5">
                   No. VA / Rekening BSI (opsional)
                 </label>
                 <input
@@ -742,11 +742,11 @@ export const StudentsPage: React.FC<StudentsPageProps> = ({
                   value={bsiAccount}
                   onChange={(e) => setBsiAccount(e.target.value)}
                   placeholder="Contoh: 7123456789"
-                  className="w-full min-h-[44px] rounded-xl border border-slate-200 px-3.5 text-sm font-mono focus:border-emerald-700 focus:outline-none"
+                  className="w-full min-h-[44px] rounded-xl border border-slate-200 dark:border-slate-700 glass:border-white/75 px-3.5 text-sm font-mono focus:border-emerald-700 dark:focus:border-emerald-400 focus:outline-none"
                 />
               </div>
               <div>
-                <label className="block text-xs font-medium text-slate-600 mb-1.5">
+                <label className="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1.5">
                   Atas Nama BSI (opsional)
                 </label>
                 <input
@@ -754,7 +754,7 @@ export const StudentsPage: React.FC<StudentsPageProps> = ({
                   value={bsiAccountName}
                   onChange={(e) => setBsiAccountName(e.target.value)}
                   placeholder="Nama pemilik rekening"
-                  className="w-full min-h-[44px] rounded-xl border border-slate-200 px-3.5 text-sm focus:border-emerald-700 focus:outline-none"
+                  className="w-full min-h-[44px] rounded-xl border border-slate-200 dark:border-slate-700 glass:border-white/75 px-3.5 text-sm focus:border-emerald-700 dark:focus:border-emerald-400 focus:outline-none"
                 />
               </div>
             </div>
@@ -763,7 +763,7 @@ export const StudentsPage: React.FC<StudentsPageProps> = ({
               <button
                 type="button"
                 onClick={() => setModalOpen(false)}
-                className="min-h-[44px] px-4 rounded-xl border border-slate-200 text-sm font-medium text-slate-700"
+                className="min-h-[44px] px-4 rounded-xl border border-slate-200 dark:border-slate-700 glass:border-white/75 text-sm font-medium text-slate-700 dark:text-slate-300"
               >
                 Batal
               </button>
@@ -781,32 +781,32 @@ export const StudentsPage: React.FC<StudentsPageProps> = ({
       {/* Import from Excel 3-Step Modal */}
       {importModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/50 backdrop-blur-xs p-4 overflow-y-auto">
-          <div className="w-full max-w-xl rounded-3xl bg-white border border-slate-200 shadow-2xl overflow-hidden my-auto">
-            <div className="px-6 py-4 border-b border-slate-200 flex items-center justify-between">
+          <div className="w-full max-w-xl rounded-3xl bg-white dark:bg-slate-900 glass:bg-white/62 glass:backdrop-blur-xl border border-slate-200 dark:border-slate-700 glass:border-white/75 shadow-2xl overflow-hidden my-auto">
+            <div className="px-6 py-4 border-b border-slate-200 dark:border-slate-700 glass:border-white/75 flex items-center justify-between">
               <div>
-                <h3 className="text-base font-bold text-slate-900">
+                <h3 className="text-base font-bold text-slate-900 dark:text-slate-100">
                   Impor Santri dari Excel
                 </h3>
-                <p className="text-xs text-slate-500">Tujuan: {activeClass?.name}</p>
+                <p className="text-xs text-slate-500 dark:text-slate-400">Tujuan: {activeClass?.name}</p>
               </div>
               <button
                 type="button"
                 onClick={() => setImportModalOpen(false)}
-                className="w-9 h-9 rounded-lg flex items-center justify-center text-slate-500 hover:bg-slate-100"
+                className="w-9 h-9 rounded-lg flex items-center justify-center text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-700 glass:hover:bg-white/70"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
             <div className="p-6 space-y-4 max-h-[75vh] overflow-y-auto">
-              <div className="rounded-2xl border border-slate-200 p-4 space-y-2.5">
+              <div className="rounded-2xl border border-slate-200 dark:border-slate-700 glass:border-white/75 p-4 space-y-2.5">
                 <div className="flex items-center gap-2.5">
                   <span className="w-6 h-6 rounded-full bg-emerald-800 text-white text-xs font-bold flex items-center justify-center shrink-0">
                     1
                   </span>
                   <div>
-                    <p className="text-sm font-semibold text-slate-900">Unduh template</p>
-                    <p className="text-xs text-slate-500">
+                    <p className="text-sm font-semibold text-slate-900 dark:text-slate-100">Unduh template</p>
+                    <p className="text-xs text-slate-500 dark:text-slate-400">
                       Kolom: No, NIS, Nama, Jenis Kelamin (L/P)
                     </p>
                   </div>
@@ -814,23 +814,23 @@ export const StudentsPage: React.FC<StudentsPageProps> = ({
                 <button
                   type="button"
                   onClick={downloadStudentExcelTemplate}
-                  className="w-full min-h-[42px] rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-900 text-xs font-semibold inline-flex items-center justify-center gap-2"
+                  className="w-full min-h-[42px] rounded-xl bg-emerald-50 dark:bg-emerald-950/55 glass:bg-emerald-50/65 hover:bg-emerald-100 dark:hover:bg-emerald-900/70 glass:hover:bg-emerald-100/85 border border-emerald-200 dark:border-emerald-800/70 glass:border-emerald-200/80 text-emerald-900 dark:text-emerald-200 text-xs font-semibold inline-flex items-center justify-center gap-2"
                 >
                   <Download className="w-4 h-4" />
                   Unduh template_siswa_trubus_iman.xlsx
                 </button>
               </div>
 
-              <div className="rounded-2xl border border-slate-200 p-4 space-y-2.5">
+              <div className="rounded-2xl border border-slate-200 dark:border-slate-700 glass:border-white/75 p-4 space-y-2.5">
                 <div className="flex items-center gap-2.5">
                   <span className="w-6 h-6 rounded-full bg-emerald-800 text-white text-xs font-bold flex items-center justify-center shrink-0">
                     2
                   </span>
                   <div>
-                    <p className="text-sm font-semibold text-slate-900">
+                    <p className="text-sm font-semibold text-slate-900 dark:text-slate-100">
                       Pilih file yang sudah diisi
                     </p>
-                    <p className="text-xs text-slate-500">
+                    <p className="text-xs text-slate-500 dark:text-slate-400">
                       Isi di Excel/WPS/Google Sheets, lalu pilih file .xlsx atau .csv
                     </p>
                   </div>
@@ -845,31 +845,31 @@ export const StudentsPage: React.FC<StudentsPageProps> = ({
                 <button
                   type="button"
                   onClick={() => fileInputRef.current?.click()}
-                  className="w-full min-h-[42px] rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-800 text-xs font-semibold inline-flex items-center justify-center gap-2"
+                  className="w-full min-h-[42px] rounded-xl border border-slate-300 dark:border-slate-600 glass:border-white/80 bg-white dark:bg-slate-900 glass:bg-white/62 glass:backdrop-blur-xl hover:bg-slate-50 dark:hover:bg-slate-800 glass:hover:bg-white/65 text-slate-800 dark:text-slate-200 text-xs font-semibold inline-flex items-center justify-center gap-2"
                 >
                   <Upload className="w-4 h-4" />
                   {importFilename
                     ? `File dipilih: ${importFilename}`
                     : 'Pilih file .xlsx atau .csv'}
                 </button>
-                {importError && <p className="text-xs text-rose-700 font-medium">{importError}</p>}
+                {importError && <p className="text-xs text-rose-700 dark:text-rose-300 font-medium">{importError}</p>}
               </div>
 
               {parsedRows.length > 0 && (
-                <div className="rounded-2xl border border-emerald-200 bg-emerald-50/40 p-4 space-y-3">
+                <div className="rounded-2xl border border-emerald-200 dark:border-emerald-800/70 glass:border-emerald-200/80 bg-emerald-50/40 dark:bg-emerald-950/35 glass:bg-emerald-50/45 p-4 space-y-3">
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-2.5">
                       <span className="w-6 h-6 rounded-full bg-emerald-800 text-white text-xs font-bold flex items-center justify-center shrink-0">
                         3
                       </span>
-                      <p className="text-sm font-semibold text-slate-900">
+                      <p className="text-sm font-semibold text-slate-900 dark:text-slate-100">
                         Periksa sebelum dimasukkan
                       </p>
                     </div>
                     <p className="text-xs font-semibold tabular-nums">
-                      <span className="text-emerald-800">{validRows.length} siap</span>
+                      <span className="text-emerald-800 dark:text-emerald-300">{validRows.length} siap</span>
                       {invalidRows.length > 0 && (
-                        <span className="text-amber-700">
+                        <span className="text-amber-700 dark:text-amber-400">
                           {' '}
                           · {invalidRows.length} perlu diperbaiki
                         </span>
@@ -886,26 +886,26 @@ export const StudentsPage: React.FC<StudentsPageProps> = ({
                     Masukkan {validRows.length} santri ke {activeClass?.name}
                   </button>
 
-                  <div className="max-h-48 overflow-y-auto rounded-xl bg-white border border-slate-200 divide-y divide-slate-100">
+                  <div className="max-h-48 overflow-y-auto rounded-xl bg-white dark:bg-slate-900 glass:bg-white/62 glass:backdrop-blur-xl border border-slate-200 dark:border-slate-700 glass:border-white/75 divide-y divide-slate-100 dark:divide-slate-800 glass:divide-white/55">
                     {parsedRows.map((row) => (
                       <div
                         key={row.rowNumber}
                         className="px-3 py-2 flex items-center justify-between gap-2 text-xs"
                       >
                         <div className="min-w-0">
-                          <p className="font-semibold text-slate-900 truncate">{row.name}</p>
-                          <p className="text-slate-500">
+                          <p className="font-semibold text-slate-900 dark:text-slate-100 truncate">{row.name}</p>
+                          <p className="text-slate-500 dark:text-slate-400">
                             Baris {row.rowNumber} · {row.gender || '?'}{' '}
                             {row.nis ? `· ${row.nis}` : ''}
                           </p>
                         </div>
                         {row.valid ? (
-                          <span className="inline-flex items-center gap-1 text-emerald-700 font-semibold shrink-0">
+                          <span className="inline-flex items-center gap-1 text-emerald-700 dark:text-emerald-400 font-semibold shrink-0">
                             <CheckCircle2 className="w-3.5 h-3.5" />
                             OK
                           </span>
                         ) : (
-                          <span className="inline-flex items-center gap-1 text-amber-700 font-medium shrink-0">
+                          <span className="inline-flex items-center gap-1 text-amber-700 dark:text-amber-400 font-medium shrink-0">
                             <AlertTriangle className="w-3.5 h-3.5" />
                             {row.error}
                           </span>
@@ -928,7 +928,7 @@ export const StudentsPage: React.FC<StudentsPageProps> = ({
           aria-modal="true"
           aria-label="Impor JSON Siswa, Kelas, dan BSI"
         >
-          <div className="w-full max-w-xl rounded-3xl bg-white border border-slate-200 shadow-2xl overflow-hidden my-auto">
+          <div className="w-full max-w-xl rounded-3xl bg-white dark:bg-slate-900 glass:bg-white/62 glass:backdrop-blur-xl border border-slate-200 dark:border-slate-700 glass:border-white/75 shadow-2xl overflow-hidden my-auto">
             <div className="px-6 py-4 bg-gradient-to-r from-[#064E3B] to-[#0F766E] text-white flex items-center justify-between gap-3">
               <div className="flex items-center gap-2.5 min-w-0">
                 <div className="w-9 h-9 rounded-xl bg-white/15 flex items-center justify-center shrink-0">
@@ -969,7 +969,7 @@ export const StudentsPage: React.FC<StudentsPageProps> = ({
                 <button
                   type="button"
                   onClick={() => jsonFileInputRef.current?.click()}
-                  className="w-full min-h-[44px] px-4 rounded-xl border border-dashed border-teal-400 bg-teal-50/70 hover:bg-teal-50 text-teal-900 text-xs sm:text-sm font-semibold inline-flex items-center justify-center gap-2 transition-colors"
+                  className="w-full min-h-[44px] px-4 rounded-xl border border-dashed border-teal-400 bg-teal-50/70 hover:bg-teal-50 text-teal-900 dark:text-teal-200 text-xs sm:text-sm font-semibold inline-flex items-center justify-center gap-2 transition-colors"
                 >
                   <Upload className="w-4 h-4" />
                   {jsonFilename ? `File dipilih: ${jsonFilename}` : 'Pilih File JSON (.json)'}
@@ -978,7 +978,7 @@ export const StudentsPage: React.FC<StudentsPageProps> = ({
 
               {/* Paste JSON */}
               <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
                   Atau Tempel Isi JSON Data Siswa, Kelas &amp; BSI
                 </label>
                 <textarea
@@ -989,12 +989,12 @@ export const StudentsPage: React.FC<StudentsPageProps> = ({
                     parseJsonPreview(e.target.value);
                   }}
                   placeholder={`Contoh format JSON:\n{\n  "classes": ["Kelas 7A", "Kelas 7B"],\n  "students": [\n    {"nis":"202601","name":"Ahmad Fauzi","className":"Kelas 7A","gender":"L","bsi":"7123456789"}\n  ],\n  "bsi": {"bankName":"BSI","accountNumber":"7000123456"}\n}`}
-                  className="w-full rounded-xl border border-slate-200 p-3 text-xs font-mono focus:border-teal-700 focus:outline-none"
+                  className="w-full rounded-xl border border-slate-200 dark:border-slate-700 glass:border-white/75 p-3 text-xs font-mono focus:border-teal-700 focus:outline-none"
                 />
               </div>
 
               {jsonError && (
-                <div className="rounded-xl bg-rose-50 border border-rose-200 px-3.5 py-2.5 text-xs text-rose-800 flex items-start gap-2">
+                <div className="rounded-xl bg-rose-50 dark:bg-rose-950/50 glass:bg-rose-50/65 border border-rose-200 dark:border-rose-800/70 glass:border-rose-200/80 px-3.5 py-2.5 text-xs text-rose-800 dark:text-rose-200 flex items-start gap-2">
                   <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
                   <span>{jsonError}</span>
                 </div>
@@ -1002,7 +1002,7 @@ export const StudentsPage: React.FC<StudentsPageProps> = ({
 
               {/* Import Mode */}
               <div className="space-y-1.5">
-                <p className="text-xs font-semibold text-slate-700">Mode Penerapan</p>
+                <p className="text-xs font-semibold text-slate-700 dark:text-slate-300">Mode Penerapan</p>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                   <button
                     type="button"
@@ -1010,7 +1010,7 @@ export const StudentsPage: React.FC<StudentsPageProps> = ({
                     className={`p-3 rounded-xl border text-left transition-colors ${
                       jsonMode === 'merge'
                         ? 'border-emerald-700 bg-emerald-50 text-emerald-950'
-                        : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
+                        : 'border-slate-200 dark:border-slate-700 glass:border-white/75 bg-white dark:bg-slate-900 glass:bg-white/70 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 glass:hover:bg-white/65'
                     }`}
                   >
                     <p className="text-xs font-bold">Gabung / Perbarui</p>
@@ -1024,7 +1024,7 @@ export const StudentsPage: React.FC<StudentsPageProps> = ({
                     className={`p-3 rounded-xl border text-left transition-colors ${
                       jsonMode === 'replace'
                         ? 'border-teal-700 bg-teal-50 text-teal-950'
-                        : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
+                        : 'border-slate-200 dark:border-slate-700 glass:border-white/75 bg-white dark:bg-slate-900 glass:bg-white/70 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 glass:hover:bg-white/65'
                     }`}
                   >
                     <p className="text-xs font-bold">Ganti Semua</p>
@@ -1037,49 +1037,49 @@ export const StudentsPage: React.FC<StudentsPageProps> = ({
 
               {/* Preview Card */}
               {jsonPreview && (
-                <div className="rounded-2xl border border-emerald-200 bg-emerald-50/50 p-4 space-y-2.5">
-                  <div className="flex items-center gap-2 text-emerald-900">
-                    <CheckCircle2 className="w-4 h-4 text-emerald-700 shrink-0" />
+                <div className="rounded-2xl border border-emerald-200 dark:border-emerald-800/70 glass:border-emerald-200/80 bg-emerald-50/50 p-4 space-y-2.5">
+                  <div className="flex items-center gap-2 text-emerald-900 dark:text-emerald-200">
+                    <CheckCircle2 className="w-4 h-4 text-emerald-700 dark:text-emerald-400 shrink-0" />
                     <p className="text-xs font-bold">Data JSON Siap Diimpor</p>
                   </div>
                   <div className="grid grid-cols-3 gap-2 text-center">
-                    <div className="rounded-xl bg-white border border-emerald-200/80 p-2.5">
-                      <p className="text-lg font-bold text-slate-900 tabular-nums">
+                    <div className="rounded-xl bg-white dark:bg-slate-900 glass:bg-white/62 glass:backdrop-blur-xl border border-emerald-200/80 dark:border-emerald-800/65 glass:border-emerald-200/75 p-2.5">
+                      <p className="text-lg font-bold text-slate-900 dark:text-slate-100 tabular-nums">
                         {jsonPreview.students.length}
                       </p>
-                      <p className="text-[11px] text-slate-500">Siswa</p>
+                      <p className="text-[11px] text-slate-500 dark:text-slate-400">Siswa</p>
                     </div>
-                    <div className="rounded-xl bg-white border border-emerald-200/80 p-2.5">
-                      <p className="text-lg font-bold text-slate-900 tabular-nums">
+                    <div className="rounded-xl bg-white dark:bg-slate-900 glass:bg-white/62 glass:backdrop-blur-xl border border-emerald-200/80 dark:border-emerald-800/65 glass:border-emerald-200/75 p-2.5">
+                      <p className="text-lg font-bold text-slate-900 dark:text-slate-100 tabular-nums">
                         {jsonPreview.classes.length}
                       </p>
-                      <p className="text-[11px] text-slate-500">Kelas</p>
+                      <p className="text-[11px] text-slate-500 dark:text-slate-400">Kelas</p>
                     </div>
-                    <div className="rounded-xl bg-white border border-emerald-200/80 p-2.5">
-                      <p className="text-lg font-bold text-teal-800 tabular-nums">
+                    <div className="rounded-xl bg-white dark:bg-slate-900 glass:bg-white/62 glass:backdrop-blur-xl border border-emerald-200/80 dark:border-emerald-800/65 glass:border-emerald-200/75 p-2.5">
+                      <p className="text-lg font-bold text-teal-800 dark:text-teal-300 tabular-nums">
                         {jsonPreview.bsiCount}
                       </p>
-                      <p className="text-[11px] text-slate-500">Data BSI</p>
+                      <p className="text-[11px] text-slate-500 dark:text-slate-400">Data BSI</p>
                     </div>
                   </div>
                   {jsonPreview.students.length > 0 && (
-                    <div className="max-h-36 overflow-y-auto rounded-xl bg-white border border-slate-200 divide-y divide-slate-100">
+                    <div className="max-h-36 overflow-y-auto rounded-xl bg-white dark:bg-slate-900 glass:bg-white/62 glass:backdrop-blur-xl border border-slate-200 dark:border-slate-700 glass:border-white/75 divide-y divide-slate-100 dark:divide-slate-800 glass:divide-white/55">
                       {jsonPreview.students.slice(0, 8).map((s, i) => (
                         <div
                           key={`${s.nis || s.name}_${i}`}
                           className="px-3 py-1.5 flex items-center justify-between gap-2 text-[11px]"
                         >
-                          <span className="font-semibold text-slate-900 truncate">
+                          <span className="font-semibold text-slate-900 dark:text-slate-100 truncate">
                             {s.name} ({s.gender})
                           </span>
-                          <span className="text-slate-500 shrink-0 truncate">
+                          <span className="text-slate-500 dark:text-slate-400 shrink-0 truncate">
                             {s.className}
                             {s.bsiAccount ? ` · BSI ${s.bsiAccount}` : ''}
                           </span>
                         </div>
                       ))}
                       {jsonPreview.students.length > 8 && (
-                        <p className="px-3 py-1.5 text-[11px] text-slate-400 text-center">
+                        <p className="px-3 py-1.5 text-[11px] text-slate-400 dark:text-slate-500 text-center">
                           ...dan {jsonPreview.students.length - 8} siswa lainnya
                         </p>
                       )}
@@ -1092,7 +1092,7 @@ export const StudentsPage: React.FC<StudentsPageProps> = ({
                 <button
                   type="button"
                   onClick={() => setJsonModalOpen(false)}
-                  className="min-h-[42px] px-4 rounded-xl border border-slate-200 text-xs sm:text-sm font-medium text-slate-700"
+                  className="min-h-[42px] px-4 rounded-xl border border-slate-200 dark:border-slate-700 glass:border-white/75 text-xs sm:text-sm font-medium text-slate-700 dark:text-slate-300"
                 >
                   Batal
                 </button>
@@ -1119,15 +1119,15 @@ export const StudentsPage: React.FC<StudentsPageProps> = ({
           aria-modal="true"
           aria-label="Reset Data Siswa"
         >
-          <div className="w-full max-w-md rounded-3xl bg-white border border-slate-200 shadow-2xl p-6 space-y-4">
+          <div className="w-full max-w-md rounded-3xl bg-white dark:bg-slate-900 glass:bg-white/62 glass:backdrop-blur-xl border border-slate-200 dark:border-slate-700 glass:border-white/75 shadow-2xl p-6 space-y-4">
             <div className="flex items-start justify-between gap-3">
               <div className="flex items-center gap-2.5">
-                <div className="w-10 h-10 rounded-xl bg-rose-100 text-rose-700 flex items-center justify-center shrink-0">
+                <div className="w-10 h-10 rounded-xl bg-rose-100 dark:bg-rose-900/55 glass:bg-rose-100/72 text-rose-700 dark:text-rose-300 flex items-center justify-center shrink-0">
                   <RotateCcw className="w-5 h-5" />
                 </div>
                 <div>
-                  <h3 className="text-base font-bold text-slate-900">Reset Data Siswa</h3>
-                  <p className="text-xs text-slate-500">
+                  <h3 className="text-base font-bold text-slate-900 dark:text-slate-100">Reset Data Siswa</h3>
+                  <p className="text-xs text-slate-500 dark:text-slate-400">
                     {cloudSyncEnabled
                       ? 'Perubahan akan otomatis disinkronkan ke semua perangkat.'
                       : 'Tindakan ini akan mengosongkan data siswa di perangkat ini.'}
@@ -1137,7 +1137,7 @@ export const StudentsPage: React.FC<StudentsPageProps> = ({
               <button
                 type="button"
                 onClick={() => setResetModalOpen(false)}
-                className="w-9 h-9 rounded-lg flex items-center justify-center text-slate-500 hover:bg-slate-100"
+                className="w-9 h-9 rounded-lg flex items-center justify-center text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-700 glass:hover:bg-white/70"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -1148,7 +1148,7 @@ export const StudentsPage: React.FC<StudentsPageProps> = ({
                 <button
                   type="button"
                   onClick={handleResetCurrentClass}
-                  className="w-full min-h-[44px] px-4 rounded-xl border border-amber-300 bg-amber-50 hover:bg-amber-100 text-amber-950 text-xs sm:text-sm font-semibold text-left flex items-center justify-between gap-2"
+                  className="w-full min-h-[44px] px-4 rounded-xl border border-amber-300 dark:border-amber-700/80 bg-amber-50 dark:bg-amber-950/45 glass:bg-amber-50/65 hover:bg-amber-100 dark:hover:bg-amber-900/70 text-amber-950 dark:text-amber-100 text-xs sm:text-sm font-semibold text-left flex items-center justify-between gap-2"
                 >
                   <span>Reset kelas {activeClass.name} saja</span>
                   <span className="text-xs tabular-nums opacity-80">
@@ -1157,14 +1157,14 @@ export const StudentsPage: React.FC<StudentsPageProps> = ({
                 </button>
               )}
 
-              <label className="flex items-center gap-2.5 px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200 cursor-pointer">
+              <label className="flex items-center gap-2.5 px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/80 glass:bg-white/45 border border-slate-200 dark:border-slate-700 glass:border-white/75 cursor-pointer">
                 <input
                   type="checkbox"
                   checked={alsoClearClasses}
                   onChange={(e) => setAlsoClearClasses(e.target.checked)}
                   className="w-4 h-4 rounded accent-rose-600"
                 />
-                <span className="text-xs text-slate-700 font-medium">
+                <span className="text-xs text-slate-700 dark:text-slate-300 font-medium">
                   Hapus juga seluruh daftar Kelas ({db.classes.length} kelas)
                 </span>
               </label>
@@ -1185,7 +1185,7 @@ export const StudentsPage: React.FC<StudentsPageProps> = ({
               <button
                 type="button"
                 onClick={() => setResetModalOpen(false)}
-                className="min-h-[40px] px-4 rounded-xl border border-slate-200 text-xs sm:text-sm font-medium text-slate-700"
+                className="min-h-[40px] px-4 rounded-xl border border-slate-200 dark:border-slate-700 glass:border-white/75 text-xs sm:text-sm font-medium text-slate-700 dark:text-slate-300"
               >
                 Batal
               </button>

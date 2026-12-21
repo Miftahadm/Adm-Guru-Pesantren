@@ -13,6 +13,13 @@ import { useTeacherAuth } from './hooks/useTeacherAuth';
 import { buildAlarmSpeechText, sendBrowserNotification } from './utils/audioAlarm';
 import { runGitHubSync } from './utils/githubSync';
 import {
+  applyUiThemeToDocument,
+  isValidUiTheme,
+  readStoredUiTheme,
+  saveUiTheme,
+  UiThemeMode,
+} from './utils/uiTheme';
+import {
   reconcileJournalsWithLabu,
   reconcileLabuWithJournals,
   refreshLabuCountsFromStudentsAndAttendance,
@@ -129,9 +136,56 @@ export default function App() {
   const [activeAlarm, setActiveAlarm] = useState<ScheduleItem | null>(null);
   const [isSyncing, setIsSyncing] = useState(false);
   const [swUpdateReady, setSwUpdateReady] = useState(false);
+  const [uiTheme, setUiTheme] = useState<UiThemeMode>(() => readStoredUiTheme());
 
   const triggeredKeyRef = useRef<Set<string>>(new Set());
   const snoozeTimerRef = useRef<number | null>(null);
+  const autoPromptedProfileKeyRef = useRef<string | null>(null);
+
+  useEffect(() => {
+    if (!loaded || (!user && !offlineGuestMode)) return;
+    const sessionKey = user?.uid || 'offline_guest';
+    if (
+      !db.profile.onboardingCompleted &&
+      !db.profile.fullName.trim() &&
+      autoPromptedProfileKeyRef.current !== sessionKey
+    ) {
+      autoPromptedProfileKeyRef.current = sessionKey;
+      setProfileModalOpen(true);
+    }
+  }, [loaded, user, offlineGuestMode, db.profile.onboardingCompleted, db.profile.fullName]);
+
+  // Apply persisted UI theme and adopt profile theme when database finishes loading
+  useEffect(() => {
+    applyUiThemeToDocument(uiTheme);
+  }, [uiTheme]);
+
+  useEffect(() => {
+    if (!loaded) return;
+    if (isValidUiTheme(db.profile.uiTheme) && db.profile.uiTheme !== uiTheme) {
+      setUiTheme(db.profile.uiTheme);
+      saveUiTheme(db.profile.uiTheme);
+    }
+    // Only sync from loaded profile when loaded state transitions
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [loaded]);
+
+  const handleChangeUiTheme = useCallback(
+    (mode: UiThemeMode) => {
+      setUiTheme(mode);
+      saveUiTheme(mode);
+      if (loaded) {
+        updateDb((prev) => ({
+          ...prev,
+          profile: {
+            ...prev.profile,
+            uiTheme: mode,
+          },
+        }));
+      }
+    },
+    [loaded, updateDb]
+  );
 
   const handleSyncNow = useCallback(async () => {
     setIsSyncing(true);
@@ -213,7 +267,7 @@ export default function App() {
           triggeredKeyRef.current.add(triggerKey);
           setActiveAlarm(item);
           sendBrowserNotification(
-            'Pengingat Jadwal · Adm Guru Pesantren Trubus Iman',
+            `Pengingat Jadwal · ${db.branding.appName || 'Administrasi Ngajar'}`,
             buildAlarmSpeechText(item, db.profile)
           );
           break;
@@ -273,11 +327,11 @@ export default function App() {
 
   if (!authReady) {
     return (
-      <div className="min-h-screen bg-[#F6F8F7] flex items-center justify-center p-6">
+      <div className="min-h-screen bg-[#F6F8F7] dark:bg-[#0B1120] glass:bg-transparent flex items-center justify-center p-6">
         <div className="text-center space-y-2">
-          <div className="w-10 h-10 rounded-xl bg-emerald-800 mx-auto animate-pulse" />
-          <p className="text-sm font-semibold text-slate-700">
-            Memeriksa akun guru Pesantren Trubus Iman...
+          <div className="w-10 h-10 rounded-xl bg-emerald-800 dark:bg-emerald-600 mx-auto animate-pulse" />
+          <p className="text-sm font-semibold text-slate-700 dark:text-slate-200">
+            Memeriksa akun {db.branding.appName || 'Administrasi Ngajar'}...
           </p>
         </div>
       </div>
@@ -287,17 +341,17 @@ export default function App() {
   if (!user && !offlineGuestMode) {
     if (preLoginAdminOpen) {
       return (
-        <div className="min-h-screen bg-[#F6F8F7] text-slate-900">
-          <header className="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-slate-200/80 px-4 sm:px-6 h-14 flex items-center justify-between gap-3">
+        <div className="min-h-screen bg-[#F6F8F7] dark:bg-[#0B1120] glass:bg-transparent text-slate-900 dark:text-slate-100">
+          <header className="sticky top-0 z-30 bg-white/95 dark:bg-slate-900/95 glass:bg-white/60 glass:border-white/75 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800 px-4 sm:px-6 h-14 flex items-center justify-between gap-3">
             <button
               type="button"
               onClick={() => setPreLoginAdminOpen(false)}
-              className="min-h-[38px] px-3 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700 inline-flex items-center gap-1.5"
+              className="min-h-[38px] px-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 glass:bg-white/60 glass:border-white/80 hover:bg-slate-50 dark:hover:bg-slate-700 text-xs font-semibold text-slate-700 dark:text-slate-200 inline-flex items-center gap-1.5"
             >
               <ArrowLeft className="w-4 h-4" />
               Kembali ke Halaman Masuk
             </button>
-            <span className="text-xs font-semibold text-slate-500 truncate">
+            <span className="text-xs font-semibold text-slate-500 dark:text-slate-400 truncate">
               {db.branding.appName}
             </span>
           </header>
@@ -342,16 +396,18 @@ export default function App() {
           enterOfflineMode();
         }}
         onOpenAdmin={() => setPreLoginAdminOpen(true)}
+        uiTheme={uiTheme}
+        onChangeUiTheme={handleChangeUiTheme}
       />
     );
   }
 
   if (!loaded) {
     return (
-      <div className="min-h-screen bg-[#F6F8F7] flex items-center justify-center p-6">
+      <div className="min-h-screen bg-[#F6F8F7] dark:bg-[#0B1120] glass:bg-transparent flex items-center justify-center p-6">
         <div className="text-center space-y-2">
-          <div className="w-10 h-10 rounded-xl bg-emerald-800 mx-auto animate-pulse" />
-          <p className="text-sm font-semibold text-slate-700">
+          <div className="w-10 h-10 rounded-xl bg-emerald-800 dark:bg-emerald-600 mx-auto animate-pulse" />
+          <p className="text-sm font-semibold text-slate-700 dark:text-slate-200">
             {user
               ? `Menyinkronkan data akun ${user.email || 'Google'}...`
               : 'Memuat data dari perangkat...'}
@@ -384,6 +440,8 @@ export default function App() {
         onLoginGoogle={() => {
           void loginWithGoogle();
         }}
+        uiTheme={uiTheme}
+        onChangeUiTheme={handleChangeUiTheme}
       >
         {activeTab === 'dashboard' && (
           <DashboardPage
@@ -734,6 +792,8 @@ export default function App() {
             onLoginGoogle={() => {
               void loginWithGoogle();
             }}
+            uiTheme={uiTheme}
+            onChangeUiTheme={handleChangeUiTheme}
           />
         )}
         </Suspense>

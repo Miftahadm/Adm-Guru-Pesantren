@@ -82,8 +82,8 @@ export const RemindersPage: React.FC<RemindersPageProps> = ({ db, onUpdateRemind
     <div className="space-y-5 max-w-4xl">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-          <h1 className="text-xl sm:text-2xl font-bold text-slate-900">Catatan &amp; Pengingat</h1>
-          <p className="text-xs sm:text-sm text-slate-500 mt-0.5 tabular-nums">
+          <h1 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-slate-100">Catatan &amp; Pengingat</h1>
+          <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-0.5 tabular-nums">
             {activeCount} aktif dari {db.reminders.length} pengingat
           </p>
         </div>
@@ -120,7 +120,7 @@ export const RemindersPage: React.FC<RemindersPageProps> = ({ db, onUpdateRemind
       </div>
 
       {db.reminders.length > 0 && (
-        <div className="inline-flex items-center gap-1 p-1 rounded-xl bg-slate-100">
+        <div className="inline-flex items-center gap-1 p-1 rounded-xl bg-slate-100 dark:bg-slate-800 glass:bg-white/52">
           {(
             [
               { id: 'all', label: `Semua (${db.reminders.length})` },
@@ -134,8 +134,8 @@ export const RemindersPage: React.FC<RemindersPageProps> = ({ db, onUpdateRemind
               onClick={() => setFilter(tab.id)}
               className={`px-3 py-1.5 rounded-lg text-xs font-semibold tabular-nums transition-colors ${
                 filter === tab.id
-                  ? 'bg-white text-slate-900 shadow-xs'
-                  : 'text-slate-600 hover:text-slate-900'
+                  ? 'bg-white dark:bg-slate-900 glass:bg-white/68 glass:backdrop-blur-xl text-slate-900 dark:text-slate-100 shadow-xs'
+                  : 'text-slate-600 dark:text-slate-300 hover:text-slate-900'
               }`}
             >
               {tab.label}
@@ -145,8 +145,8 @@ export const RemindersPage: React.FC<RemindersPageProps> = ({ db, onUpdateRemind
       )}
 
       {visibleReminders.length === 0 ? (
-        <div className="rounded-2xl bg-white border border-slate-200 p-10 text-center space-y-3">
-          <p className="text-sm font-semibold text-slate-700">
+        <div className="rounded-2xl bg-white dark:bg-slate-900 glass:bg-white/62 glass:backdrop-blur-xl border border-slate-200 dark:border-slate-700 glass:border-white/75 p-10 text-center space-y-3">
+          <p className="text-sm font-semibold text-slate-700 dark:text-slate-300">
             {db.reminders.length === 0
               ? 'Belum ada catatan pengingat'
               : 'Tidak ada pengingat pada filter ini'}
@@ -163,7 +163,7 @@ export const RemindersPage: React.FC<RemindersPageProps> = ({ db, onUpdateRemind
           )}
         </div>
       ) : (
-        <div className="rounded-2xl bg-white border border-slate-200/90 divide-y divide-slate-100 overflow-hidden">
+        <div className="rounded-2xl bg-white dark:bg-slate-900 glass:bg-white/62 glass:backdrop-blur-xl border border-slate-200/90 dark:border-slate-800 glass:border-white/75 divide-y divide-slate-100 dark:divide-slate-800 glass:divide-white/55 overflow-hidden">
           {visibleReminders.map((note) => {
             const scheduleLabel =
               note.frequency === 'once'
@@ -175,24 +175,24 @@ export const RemindersPage: React.FC<RemindersPageProps> = ({ db, onUpdateRemind
             return (
               <div
                 key={note.id}
-                className={`px-4 sm:px-5 py-4 flex items-start justify-between gap-4 transition-colors hover:bg-slate-50/70 ${
+                className={`px-4 sm:px-5 py-4 flex items-start justify-between gap-4 transition-colors hover:bg-slate-50/70 dark:hover:bg-slate-800/70 glass:hover:bg-white/60 ${
                   note.active ? '' : 'opacity-60'
                 }`}
               >
                 <div className="flex items-start gap-3.5 min-w-0">
-                  <div className="w-9 h-9 rounded-lg bg-amber-50 text-amber-800 flex items-center justify-center shrink-0 mt-0.5">
+                  <div className="w-9 h-9 rounded-lg bg-amber-50 dark:bg-amber-950/45 glass:bg-amber-50/65 text-amber-800 dark:text-amber-300 flex items-center justify-center shrink-0 mt-0.5">
                     <Bell className="w-4 h-4" />
                   </div>
                   <div className="min-w-0">
-                    <h3 className="text-sm sm:text-base font-semibold text-slate-900">
+                    <h3 className="text-sm sm:text-base font-semibold text-slate-900 dark:text-slate-100">
                       {note.title}
                     </h3>
                     {note.description && (
-                      <p className="text-xs text-slate-600 mt-0.5 leading-relaxed">
+                      <p className="text-xs text-slate-600 dark:text-slate-300 mt-0.5 leading-relaxed">
                         {note.description}
                       </p>
                     )}
-                    <p className="text-xs font-medium text-emerald-800 mt-1 tabular-nums">
+                    <p className="text-xs font-medium text-emerald-800 dark:text-emerald-300 mt-1 tabular-nums">
                       {scheduleLabel}
                     </p>
                   </div>
@@ -202,7 +202,7 @@ export const RemindersPage: React.FC<RemindersPageProps> = ({ db, onUpdateRemind
                   <button
                     type="button"
                     onClick={() => openEdit(note)}
-                    className="w-9 h-9 rounded-lg hover:bg-slate-100 flex items-center justify-center text-slate-500"
+                    className="w-9 h-9 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-700 glass:hover:bg-white/70 flex items-center justify-center text-slate-500 dark:text-slate-400"
                     aria-label="Edit catatan"
                   >
                     <Edit3 className="w-4 h-4" />
@@ -210,7 +210,7 @@ export const RemindersPage: React.FC<RemindersPageProps> = ({ db, onUpdateRemind
                   <button
                     type="button"
                     onClick={() => onUpdateReminders(db.reminders.filter((r) => r.id !== note.id))}
-                    className="w-9 h-9 rounded-lg hover:bg-rose-50 hover:text-rose-700 flex items-center justify-center text-slate-400"
+                    className="w-9 h-9 rounded-lg hover:bg-rose-50 dark:hover:bg-rose-950/60 glass:hover:bg-rose-50/80 hover:text-rose-700 dark:hover:text-rose-300 flex items-center justify-center text-slate-400 dark:text-slate-500"
                     aria-label="Hapus catatan"
                   >
                     <Trash2 className="w-4 h-4" />
@@ -229,7 +229,7 @@ export const RemindersPage: React.FC<RemindersPageProps> = ({ db, onUpdateRemind
                     }`}
                   >
                     <span
-                      className={`block w-5 h-5 rounded-full bg-white transition-transform ${
+                      className={`block w-5 h-5 rounded-full bg-white dark:bg-slate-900 glass:bg-white/68 transition-transform ${
                         note.active ? 'translate-x-5' : 'translate-x-0'
                       }`}
                     />
@@ -245,46 +245,46 @@ export const RemindersPage: React.FC<RemindersPageProps> = ({ db, onUpdateRemind
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/50 backdrop-blur-xs p-4">
           <form
             onSubmit={handleSave}
-            className="w-full max-w-md rounded-2xl bg-white border border-slate-200 p-6 shadow-2xl space-y-4"
+            className="w-full max-w-md rounded-2xl bg-white dark:bg-slate-900 glass:bg-white/62 glass:backdrop-blur-xl border border-slate-200 dark:border-slate-700 glass:border-white/75 p-6 shadow-2xl space-y-4"
           >
             <div className="flex items-center justify-between">
-              <h3 className="text-base font-bold text-slate-900">
+              <h3 className="text-base font-bold text-slate-900 dark:text-slate-100">
                 {editingId ? 'Edit Catatan' : 'Tambah Catatan & Pengingat'}
               </h3>
               <button
                 type="button"
                 onClick={() => setModalOpen(false)}
-                className="w-9 h-9 rounded-lg flex items-center justify-center text-slate-500 hover:bg-slate-100"
+                className="w-9 h-9 rounded-lg flex items-center justify-center text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-700 glass:hover:bg-white/70"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-slate-600 mb-1.5">Judul</label>
+              <label className="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1.5">Judul</label>
               <input
                 type="text"
                 required
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
                 placeholder="Contoh: Kumpulkan Modul Ajar"
-                className="w-full min-h-[42px] rounded-xl border border-slate-200 px-3.5 text-sm focus:border-emerald-700 focus:outline-none"
+                className="w-full min-h-[42px] rounded-xl border border-slate-200 dark:border-slate-700 glass:border-white/75 px-3.5 text-sm focus:border-emerald-700 dark:focus:border-emerald-400 focus:outline-none"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-slate-600 mb-1.5">Keterangan</label>
+              <label className="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1.5">Keterangan</label>
               <textarea
                 rows={2}
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
                 placeholder="Rincian tugas atau agenda"
-                className="w-full rounded-xl border border-slate-200 p-3 text-sm focus:border-emerald-700 focus:outline-none"
+                className="w-full rounded-xl border border-slate-200 dark:border-slate-700 glass:border-white/75 p-3 text-sm focus:border-emerald-700 dark:focus:border-emerald-400 focus:outline-none"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-slate-600 mb-1.5">Frekuensi</label>
+              <label className="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1.5">Frekuensi</label>
               <div className="grid grid-cols-3 gap-2">
                 {[
                   { id: 'once' as const, label: 'Sekali' },
@@ -297,8 +297,8 @@ export const RemindersPage: React.FC<RemindersPageProps> = ({ db, onUpdateRemind
                     onClick={() => setFrequency(f.id)}
                     className={`min-h-[38px] rounded-xl border text-xs font-semibold transition-colors ${
                       frequency === f.id
-                        ? 'border-emerald-700 bg-emerald-50 text-emerald-900'
-                        : 'border-slate-200 text-slate-600 hover:bg-slate-50'
+                        ? 'border-emerald-700 bg-emerald-50 text-emerald-900 dark:text-emerald-200'
+                        : 'border-slate-200 dark:border-slate-700 glass:border-white/75 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 glass:hover:bg-white/65'
                     }`}
                   >
                     {f.label}
@@ -310,22 +310,22 @@ export const RemindersPage: React.FC<RemindersPageProps> = ({ db, onUpdateRemind
             <div className="grid grid-cols-2 gap-3">
               {frequency === 'once' && (
                 <div>
-                  <label className="block text-xs font-medium text-slate-600 mb-1.5">Tanggal</label>
+                  <label className="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1.5">Tanggal</label>
                   <input
                     type="date"
                     value={date}
                     onChange={(e) => setDate(e.target.value)}
-                    className="w-full min-h-[40px] rounded-xl border border-slate-200 px-3 text-xs focus:border-emerald-700 focus:outline-none"
+                    className="w-full min-h-[40px] rounded-xl border border-slate-200 dark:border-slate-700 glass:border-white/75 px-3 text-xs focus:border-emerald-700 dark:focus:border-emerald-400 focus:outline-none"
                   />
                 </div>
               )}
               {frequency === 'weekly' && (
                 <div>
-                  <label className="block text-xs font-medium text-slate-600 mb-1.5">Hari</label>
+                  <label className="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1.5">Hari</label>
                   <select
                     value={dayOfWeek}
                     onChange={(e) => setDayOfWeek(Number(e.target.value) as DayOfWeek)}
-                    className="w-full min-h-[40px] rounded-xl border border-slate-200 px-3 text-xs bg-white focus:border-emerald-700 focus:outline-none"
+                    className="w-full min-h-[40px] rounded-xl border border-slate-200 dark:border-slate-700 glass:border-white/75 px-3 text-xs bg-white dark:bg-slate-900 glass:bg-white/62 glass:backdrop-blur-xl focus:border-emerald-700 dark:focus:border-emerald-400 focus:outline-none"
                   >
                     {([1, 2, 3, 4, 5, 6, 7] as DayOfWeek[]).map((d) => (
                       <option key={d} value={d}>
@@ -336,12 +336,12 @@ export const RemindersPage: React.FC<RemindersPageProps> = ({ db, onUpdateRemind
                 </div>
               )}
               <div className={frequency === 'daily' ? 'col-span-2' : ''}>
-                <label className="block text-xs font-medium text-slate-600 mb-1.5">Jam</label>
+                <label className="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1.5">Jam</label>
                 <input
                   type="time"
                   value={time}
                   onChange={(e) => setTime(e.target.value)}
-                  className="w-full min-h-[40px] rounded-xl border border-slate-200 px-3 text-sm font-mono focus:border-emerald-700 focus:outline-none"
+                  className="w-full min-h-[40px] rounded-xl border border-slate-200 dark:border-slate-700 glass:border-white/75 px-3 text-sm font-mono focus:border-emerald-700 dark:focus:border-emerald-400 focus:outline-none"
                 />
               </div>
             </div>
@@ -350,7 +350,7 @@ export const RemindersPage: React.FC<RemindersPageProps> = ({ db, onUpdateRemind
               <button
                 type="button"
                 onClick={() => setModalOpen(false)}
-                className="min-h-[40px] px-4 rounded-xl border border-slate-200 text-xs font-medium hover:bg-slate-50"
+                className="min-h-[40px] px-4 rounded-xl border border-slate-200 dark:border-slate-700 glass:border-white/75 text-xs font-medium hover:bg-slate-50 dark:hover:bg-slate-800 glass:hover:bg-white/65"
               >
                 Batal
               </button>

@@ -35,17 +35,17 @@ const TYPE_META: Record<PerangkatAjarType, { label: string; short: string; badge
   prota: {
     label: 'Program Tahunan (Prota)',
     short: 'PROTA',
-    badge: 'bg-indigo-50 text-indigo-800 border-indigo-200',
+    badge: 'bg-indigo-50 dark:bg-indigo-950/50 glass:bg-indigo-50/65 text-indigo-800 dark:text-indigo-300 border-indigo-200 dark:border-indigo-800/70',
   },
   promes: {
     label: 'Program Semester (Promes)',
     short: 'PROMES',
-    badge: 'bg-amber-50 text-amber-900 border-amber-200',
+    badge: 'bg-amber-50 dark:bg-amber-950/45 glass:bg-amber-50/65 text-amber-900 dark:text-amber-200 border-amber-200 dark:border-amber-800/70 glass:border-amber-200/80',
   },
   modul: {
     label: 'Modul Ajar / RPP 1 Halaman',
     short: 'MODUL / RPP',
-    badge: 'bg-emerald-50 text-emerald-900 border-emerald-200',
+    badge: 'bg-emerald-50 dark:bg-emerald-950/55 glass:bg-emerald-50/65 text-emerald-900 dark:text-emerald-200 border-emerald-200 dark:border-emerald-800/70 glass:border-emerald-200/80',
   },
 };
 
@@ -486,7 +486,7 @@ export const PerangkatAjarPage: React.FC<PerangkatAjarPageProps> = ({ db, onUpda
   return (
     <div className="space-y-5">
       {/* Header Banner */}
-      <div className="rounded-3xl bg-white border border-slate-200/80 p-5 sm:p-6 shadow-xs">
+      <div className="rounded-3xl bg-white dark:bg-slate-900 glass:bg-white/62 glass:backdrop-blur-xl border border-slate-200/80 dark:border-slate-800 glass:border-white/70 p-5 sm:p-6 shadow-xs">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           <div className="flex items-start gap-3.5">
             <div className="w-12 h-12 rounded-2xl bg-emerald-900 text-amber-300 flex items-center justify-center shrink-0 shadow-xs">
@@ -494,14 +494,14 @@ export const PerangkatAjarPage: React.FC<PerangkatAjarPageProps> = ({ db, onUpda
             </div>
             <div>
               <div className="flex flex-wrap items-center gap-2">
-                <h2 className="text-lg sm:text-xl font-extrabold text-slate-900">
+                <h2 className="text-lg sm:text-xl font-extrabold text-slate-900 dark:text-slate-100">
                   Perangkat Ajar (Prota, Promes &amp; Modul Ajar / RPP)
                 </h2>
-                <span className="px-2.5 py-0.5 rounded-md bg-emerald-50 border border-emerald-200 text-[11px] font-bold text-emerald-900">
+                <span className="px-2.5 py-0.5 rounded-md bg-emerald-50 dark:bg-emerald-950/55 glass:bg-emerald-50/65 border border-emerald-200 dark:border-emerald-800/70 glass:border-emerald-200/80 text-[11px] font-bold text-emerald-900 dark:text-emerald-200">
                   Tersinkron ke Materi Jurnal Mengajar
                 </span>
               </div>
-              <p className="text-xs sm:text-sm text-slate-600 mt-1">
+              <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 mt-1">
                 Susun Program Tahunan, Program Semester, dan RPP/Modul Ajar 1 Halaman. Topik yang disimpan otomatis menjadi pilihan cepat saat mengisi Jurnal Mengajar harian.
               </p>
             </div>
@@ -511,25 +511,25 @@ export const PerangkatAjarPage: React.FC<PerangkatAjarPageProps> = ({ db, onUpda
             <button
               type="button"
               onClick={handleGenerateSmartBundle}
-              className="min-h-[42px] px-3.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-950 border border-amber-200 text-xs font-bold inline-flex items-center gap-1.5"
+              className="min-h-[42px] px-3.5 rounded-xl bg-amber-50 dark:bg-amber-950/45 glass:bg-amber-50/65 hover:bg-amber-100 dark:hover:bg-amber-900/70 text-amber-950 dark:text-amber-100 border border-amber-200 dark:border-amber-800/70 glass:border-amber-200/80 text-xs font-bold inline-flex items-center gap-1.5"
             >
-              <Sparkles className="w-4 h-4 text-amber-700" />
+              <Sparkles className="w-4 h-4 text-amber-700 dark:text-amber-400" />
               Generator Template Cepat
             </button>
             <button
               type="button"
               onClick={handleExportTablePDF}
-              className="min-h-[42px] px-3.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-900 border border-rose-200 text-xs font-bold inline-flex items-center gap-1.5"
+              className="min-h-[42px] px-3.5 rounded-xl bg-rose-50 dark:bg-rose-950/50 glass:bg-rose-50/65 hover:bg-rose-100 dark:hover:bg-rose-900/70 text-rose-900 dark:text-rose-200 border border-rose-200 dark:border-rose-800/70 glass:border-rose-200/80 text-xs font-bold inline-flex items-center gap-1.5"
             >
-              <FileText className="w-4 h-4 text-rose-700" />
+              <FileText className="w-4 h-4 text-rose-700 dark:text-rose-300" />
               Rekap PDF
             </button>
             <button
               type="button"
               onClick={handleExportExcel}
-              className="min-h-[42px] px-3.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-900 border border-emerald-200 text-xs font-bold inline-flex items-center gap-1.5"
+              className="min-h-[42px] px-3.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/55 glass:bg-emerald-50/65 hover:bg-emerald-100 dark:hover:bg-emerald-900/70 glass:hover:bg-emerald-100/85 text-emerald-900 dark:text-emerald-200 border border-emerald-200 dark:border-emerald-800/70 glass:border-emerald-200/80 text-xs font-bold inline-flex items-center gap-1.5"
             >
-              <FileSpreadsheet className="w-4 h-4 text-emerald-800" />
+              <FileSpreadsheet className="w-4 h-4 text-emerald-800 dark:text-emerald-300" />
               Excel
             </button>
             <button
@@ -544,40 +544,40 @@ export const PerangkatAjarPage: React.FC<PerangkatAjarPageProps> = ({ db, onUpda
         </div>
 
         {/* KPI Summary Strip */}
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-5 pt-4 border-t border-slate-100">
-          <div className="rounded-2xl bg-slate-50 border border-slate-200/70 p-3">
-            <p className="text-[11px] text-slate-500 font-medium">Total Dokumen Perangkat</p>
-            <p className="text-xl font-extrabold text-slate-900 font-mono mt-0.5">{items.length}</p>
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-5 pt-4 border-t border-slate-100 dark:border-slate-800 glass:border-white/60">
+          <div className="rounded-2xl bg-slate-50 dark:bg-slate-800/80 glass:bg-white/45 border border-slate-200/70 dark:border-slate-800/80 glass:border-white/65 p-3">
+            <p className="text-[11px] text-slate-500 dark:text-slate-400 font-medium">Total Dokumen Perangkat</p>
+            <p className="text-xl font-extrabold text-slate-900 dark:text-slate-100 font-mono mt-0.5">{items.length}</p>
           </div>
-          <div className="rounded-2xl bg-emerald-50/70 border border-emerald-200/70 p-3">
-            <p className="text-[11px] text-emerald-800 font-medium">Modul Ajar / RPP 1 Halaman</p>
-            <p className="text-xl font-extrabold text-emerald-900 font-mono mt-0.5">
+          <div className="rounded-2xl bg-emerald-50/70 dark:bg-emerald-950/45 glass:bg-emerald-50/55 border border-emerald-200/70 dark:border-emerald-800/60 glass:border-emerald-200/70 p-3">
+            <p className="text-[11px] text-emerald-800 dark:text-emerald-300 font-medium">Modul Ajar / RPP 1 Halaman</p>
+            <p className="text-xl font-extrabold text-emerald-900 dark:text-emerald-200 font-mono mt-0.5">
               {items.filter((i) => i.type === 'modul').length}
             </p>
           </div>
-          <div className="rounded-2xl bg-amber-50/70 border border-amber-200/70 p-3">
-            <p className="text-[11px] text-amber-800 font-medium">Prota &amp; Promes</p>
-            <p className="text-xl font-extrabold text-amber-900 font-mono mt-0.5">
+          <div className="rounded-2xl bg-amber-50/70 dark:bg-amber-950/40 glass:bg-amber-50/55 border border-amber-200/70 p-3">
+            <p className="text-[11px] text-amber-800 dark:text-amber-300 font-medium">Prota &amp; Promes</p>
+            <p className="text-xl font-extrabold text-amber-900 dark:text-amber-200 font-mono mt-0.5">
               {items.filter((i) => i.type !== 'modul').length}
             </p>
           </div>
-          <div className="rounded-2xl bg-indigo-50/70 border border-indigo-200/70 p-3">
-            <p className="text-[11px] text-indigo-800 font-medium">Total Alokasi JP Terfilter</p>
-            <p className="text-xl font-extrabold text-indigo-900 font-mono mt-0.5">{totalJp} JP</p>
+          <div className="rounded-2xl bg-indigo-50/70 dark:bg-indigo-950/40 glass:bg-indigo-50/55 border border-indigo-200/70 dark:border-indigo-800/60 p-3">
+            <p className="text-[11px] text-indigo-800 dark:text-indigo-300 font-medium">Total Alokasi JP Terfilter</p>
+            <p className="text-xl font-extrabold text-indigo-900 dark:text-indigo-200 font-mono mt-0.5">{totalJp} JP</p>
           </div>
         </div>
       </div>
 
       {feedback && (
-        <div className="rounded-2xl bg-emerald-50 border border-emerald-200 px-4 py-3 flex items-center justify-between gap-2 text-xs text-emerald-950 font-medium">
+        <div className="rounded-2xl bg-emerald-50 dark:bg-emerald-950/55 glass:bg-emerald-50/65 border border-emerald-200 dark:border-emerald-800/70 glass:border-emerald-200/80 px-4 py-3 flex items-center justify-between gap-2 text-xs text-emerald-950 dark:text-emerald-100 font-medium">
           <div className="flex items-center gap-2">
-            <CheckCircle2 className="w-4 h-4 text-emerald-700 shrink-0" />
+            <CheckCircle2 className="w-4 h-4 text-emerald-700 dark:text-emerald-400 shrink-0" />
             <span>{feedback}</span>
           </div>
           <button
             type="button"
             onClick={() => setFeedback(null)}
-            className="text-emerald-800 hover:underline text-[11px] font-bold"
+            className="text-emerald-800 dark:text-emerald-300 hover:underline text-[11px] font-bold"
           >
             Tutup
           </button>
@@ -602,7 +602,7 @@ export const PerangkatAjarPage: React.FC<PerangkatAjarPageProps> = ({ db, onUpda
               className={`min-h-[38px] px-3.5 rounded-xl text-xs font-semibold transition-colors ${
                 filterType === t.id
                   ? 'bg-emerald-800 text-white shadow-xs'
-                  : 'bg-white border border-slate-200 text-slate-700 hover:bg-slate-100'
+                  : 'bg-white dark:bg-slate-900 glass:bg-white/70 border border-slate-200 dark:border-slate-700 glass:border-white/75 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 glass:hover:bg-white/70'
               }`}
             >
               {t.label}
@@ -611,11 +611,11 @@ export const PerangkatAjarPage: React.FC<PerangkatAjarPageProps> = ({ db, onUpda
         </div>
 
         <div className="flex items-center gap-2">
-          <span className="text-xs font-semibold text-slate-600">Filter Kelas:</span>
+          <span className="text-xs font-semibold text-slate-600 dark:text-slate-300">Filter Kelas:</span>
           <select
             value={filterClass}
             onChange={(e) => setFilterClass(e.target.value)}
-            className="min-h-[38px] rounded-xl border border-slate-200 bg-white px-3 text-xs font-semibold"
+            className="min-h-[38px] rounded-xl border border-slate-200 dark:border-slate-700 glass:border-white/75 bg-white dark:bg-slate-900 glass:bg-white/62 glass:backdrop-blur-xl px-3 text-xs font-semibold"
           >
             <option value="all">Semua Kelas</option>
             {classOptions.map((c) => (
@@ -630,10 +630,10 @@ export const PerangkatAjarPage: React.FC<PerangkatAjarPageProps> = ({ db, onUpda
       {/* Cards Grid */}
       <div className="grid grid-cols-1 gap-4">
         {filteredItems.length === 0 ? (
-          <div className="rounded-3xl bg-white border border-slate-200/80 p-10 text-center space-y-2">
+          <div className="rounded-3xl bg-white dark:bg-slate-900 glass:bg-white/62 glass:backdrop-blur-xl border border-slate-200/80 dark:border-slate-800 glass:border-white/70 p-10 text-center space-y-2">
             <BookMarked className="w-10 h-10 text-slate-300 mx-auto" />
-            <p className="text-sm font-bold text-slate-700">Belum ada dokumen Perangkat Ajar</p>
-            <p className="text-xs text-slate-500">
+            <p className="text-sm font-bold text-slate-700 dark:text-slate-300">Belum ada dokumen Perangkat Ajar</p>
+            <p className="text-xs text-slate-500 dark:text-slate-400">
               Klik &ldquo;Buat Perangkat Ajar&rdquo; atau &ldquo;Generator Template Cepat&rdquo; untuk menyusun Prota, Promes, dan RPP 1 Halaman.
             </p>
           </div>
@@ -643,7 +643,7 @@ export const PerangkatAjarPage: React.FC<PerangkatAjarPageProps> = ({ db, onUpda
             return (
               <div
                 key={item.id}
-                className="rounded-3xl bg-white border border-slate-200/80 p-5 shadow-xs space-y-3.5"
+                className="rounded-3xl bg-white dark:bg-slate-900 glass:bg-white/62 glass:backdrop-blur-xl border border-slate-200/80 dark:border-slate-800 glass:border-white/70 p-5 shadow-xs space-y-3.5"
               >
                 <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
                   <div className="space-y-1">
@@ -653,17 +653,17 @@ export const PerangkatAjarPage: React.FC<PerangkatAjarPageProps> = ({ db, onUpda
                       >
                         {metaBadge.short}
                       </span>
-                      <span className="px-2.5 py-0.5 rounded-md bg-slate-100 text-slate-800 text-[11px] font-bold">
+                      <span className="px-2.5 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 glass:bg-white/52 text-slate-800 dark:text-slate-200 text-[11px] font-bold">
                         Kelas {item.className} · {item.subject}
                       </span>
-                      <span className="px-2.5 py-0.5 rounded-md bg-emerald-50 text-emerald-900 text-[11px] font-mono font-bold">
+                      <span className="px-2.5 py-0.5 rounded-md bg-emerald-50 dark:bg-emerald-950/55 glass:bg-emerald-50/65 text-emerald-900 dark:text-emerald-200 text-[11px] font-mono font-bold">
                         {item.alokasiJp} JP ({item.pekanKe})
                       </span>
                     </div>
-                    <h3 className="text-sm sm:text-base font-extrabold text-slate-900 pt-1">
+                    <h3 className="text-sm sm:text-base font-extrabold text-slate-900 dark:text-slate-100 pt-1">
                       {item.babOrKompetensi}
                     </h3>
-                    <p className="text-xs font-semibold text-emerald-900">
+                    <p className="text-xs font-semibold text-emerald-900 dark:text-emerald-200">
                       Topik / Materi: {item.topic}
                     </p>
                   </div>
@@ -672,7 +672,7 @@ export const PerangkatAjarPage: React.FC<PerangkatAjarPageProps> = ({ db, onUpda
                     <button
                       type="button"
                       onClick={() => handlePrintSingleModulPDF(item)}
-                      className="min-h-[36px] px-3 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-900 border border-emerald-200 text-xs font-bold inline-flex items-center gap-1.5"
+                      className="min-h-[36px] px-3 rounded-xl bg-emerald-50 dark:bg-emerald-950/55 glass:bg-emerald-50/65 hover:bg-emerald-100 dark:hover:bg-emerald-900/70 glass:hover:bg-emerald-100/85 text-emerald-900 dark:text-emerald-200 border border-emerald-200 dark:border-emerald-800/70 glass:border-emerald-200/80 text-xs font-bold inline-flex items-center gap-1.5"
                       title="Cetak Dokumen RPP / Modul 1 Halaman PDF"
                     >
                       <Printer className="w-3.5 h-3.5" />
@@ -681,7 +681,7 @@ export const PerangkatAjarPage: React.FC<PerangkatAjarPageProps> = ({ db, onUpda
                     <button
                       type="button"
                       onClick={() => openEdit(item)}
-                      className="p-2 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-100"
+                      className="p-2 rounded-xl border border-slate-200 dark:border-slate-700 glass:border-white/75 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 glass:hover:bg-white/70"
                       title="Edit Perangkat Ajar"
                     >
                       <Edit3 className="w-4 h-4" />
@@ -689,7 +689,7 @@ export const PerangkatAjarPage: React.FC<PerangkatAjarPageProps> = ({ db, onUpda
                     <button
                       type="button"
                       onClick={() => handleDelete(item.id)}
-                      className="p-2 rounded-xl border border-rose-200 text-rose-600 hover:bg-rose-50"
+                      className="p-2 rounded-xl border border-rose-200 dark:border-rose-800/70 glass:border-rose-200/80 text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/60 glass:hover:bg-rose-50/80"
                       title="Hapus Perangkat Ajar"
                     >
                       <Trash2 className="w-4 h-4" />
@@ -697,27 +697,27 @@ export const PerangkatAjarPage: React.FC<PerangkatAjarPageProps> = ({ db, onUpda
                   </div>
                 </div>
 
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-3 pt-2 border-t border-slate-100 text-xs">
-                  <div className="rounded-2xl bg-slate-50 p-3 space-y-1">
-                    <p className="text-[11px] font-bold text-slate-500 uppercase">
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-3 pt-2 border-t border-slate-100 dark:border-slate-800 glass:border-white/60 text-xs">
+                  <div className="rounded-2xl bg-slate-50 dark:bg-slate-800/80 glass:bg-white/45 p-3 space-y-1">
+                    <p className="text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase">
                       Tujuan Pembelajaran
                     </p>
-                    <p className="text-slate-800 leading-relaxed">{item.tujuanPembelajaran}</p>
+                    <p className="text-slate-800 dark:text-slate-200 leading-relaxed">{item.tujuanPembelajaran}</p>
                   </div>
-                  <div className="rounded-2xl bg-slate-50 p-3 space-y-1">
-                    <p className="text-[11px] font-bold text-slate-500 uppercase">
+                  <div className="rounded-2xl bg-slate-50 dark:bg-slate-800/80 glass:bg-white/45 p-3 space-y-1">
+                    <p className="text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase">
                       Langkah Kegiatan Inti
                     </p>
-                    <p className="text-slate-800 leading-relaxed whitespace-pre-line">
+                    <p className="text-slate-800 dark:text-slate-200 leading-relaxed whitespace-pre-line">
                       {item.langkahKegiatan}
                     </p>
                   </div>
-                  <div className="rounded-2xl bg-slate-50 p-3 space-y-1">
-                    <p className="text-[11px] font-bold text-slate-500 uppercase">
+                  <div className="rounded-2xl bg-slate-50 dark:bg-slate-800/80 glass:bg-white/45 p-3 space-y-1">
+                    <p className="text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase">
                       Asesmen &amp; Karakter Santri
                     </p>
-                    <p className="text-slate-800 font-semibold">{item.asesmen}</p>
-                    <p className="text-[11px] text-slate-500 mt-1">
+                    <p className="text-slate-800 dark:text-slate-200 font-semibold">{item.asesmen}</p>
+                    <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-1">
                       Profil: {item.profilPelajar}
                     </p>
                   </div>
@@ -731,7 +731,7 @@ export const PerangkatAjarPage: React.FC<PerangkatAjarPageProps> = ({ db, onUpda
       {/* Add / Edit Modal */}
       {modalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 backdrop-blur-xs p-4 overflow-y-auto">
-          <div className="w-full max-w-2xl rounded-3xl bg-white border border-slate-200 shadow-2xl overflow-hidden my-auto">
+          <div className="w-full max-w-2xl rounded-3xl bg-white dark:bg-slate-900 glass:bg-white/62 glass:backdrop-blur-xl border border-slate-200 dark:border-slate-700 glass:border-white/75 shadow-2xl overflow-hidden my-auto">
             <div className="px-6 py-4 bg-emerald-950 text-white flex items-center justify-between">
               <h3 className="text-base font-bold">
                 {editing ? 'Edit Perangkat Ajar' : 'Susun Perangkat Ajar Baru (Prota / Promes / RPP)'}
@@ -748,13 +748,13 @@ export const PerangkatAjarPage: React.FC<PerangkatAjarPageProps> = ({ db, onUpda
             <form onSubmit={handleSave} className="p-6 space-y-4 max-h-[78vh] overflow-y-auto">
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div>
-                  <label className="block text-xs font-bold text-slate-700 mb-1">
+                  <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
                     Jenis Dokumen
                   </label>
                   <select
                     value={type}
                     onChange={(e) => setType(e.target.value as PerangkatAjarType)}
-                    className="w-full min-h-[40px] rounded-xl border border-slate-200 px-3 text-xs font-semibold"
+                    className="w-full min-h-[40px] rounded-xl border border-slate-200 dark:border-slate-700 glass:border-white/75 px-3 text-xs font-semibold"
                   >
                     <option value="modul">Modul Ajar / RPP 1 Hal</option>
                     <option value="promes">Program Semester (Promes)</option>
@@ -762,14 +762,14 @@ export const PerangkatAjarPage: React.FC<PerangkatAjarPageProps> = ({ db, onUpda
                   </select>
                 </div>
                 <div>
-                  <label className="block text-xs font-bold text-slate-700 mb-1">Kelas</label>
+                  <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Kelas</label>
                   <input
                     type="text"
                     required
                     list="perangkat-class-list"
                     value={className}
                     onChange={(e) => setClassName(e.target.value)}
-                    className="w-full min-h-[40px] rounded-xl border border-slate-200 px-3 text-xs font-semibold"
+                    className="w-full min-h-[40px] rounded-xl border border-slate-200 dark:border-slate-700 glass:border-white/75 px-3 text-xs font-semibold"
                   />
                   <datalist id="perangkat-class-list">
                     {classOptions.map((c) => (
@@ -778,7 +778,7 @@ export const PerangkatAjarPage: React.FC<PerangkatAjarPageProps> = ({ db, onUpda
                   </datalist>
                 </div>
                 <div>
-                  <label className="block text-xs font-bold text-slate-700 mb-1">
+                  <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
                     Mata Pelajaran
                   </label>
                   <input
@@ -786,36 +786,36 @@ export const PerangkatAjarPage: React.FC<PerangkatAjarPageProps> = ({ db, onUpda
                     required
                     value={subject}
                     onChange={(e) => setSubject(e.target.value)}
-                    className="w-full min-h-[40px] rounded-xl border border-slate-200 px-3 text-xs font-semibold"
+                    className="w-full min-h-[40px] rounded-xl border border-slate-200 dark:border-slate-700 glass:border-white/75 px-3 text-xs font-semibold"
                   />
                 </div>
               </div>
 
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                 <div>
-                  <label className="block text-xs font-bold text-slate-700 mb-1">
+                  <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
                     Tahun Ajaran
                   </label>
                   <input
                     type="text"
                     value={academicYear}
                     onChange={(e) => setAcademicYear(e.target.value)}
-                    className="w-full min-h-[40px] rounded-xl border border-slate-200 px-3 text-xs"
+                    className="w-full min-h-[40px] rounded-xl border border-slate-200 dark:border-slate-700 glass:border-white/75 px-3 text-xs"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-bold text-slate-700 mb-1">Semester</label>
+                  <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Semester</label>
                   <select
                     value={semester}
                     onChange={(e) => setSemester(e.target.value as 'Ganjil' | 'Genap')}
-                    className="w-full min-h-[40px] rounded-xl border border-slate-200 px-3 text-xs"
+                    className="w-full min-h-[40px] rounded-xl border border-slate-200 dark:border-slate-700 glass:border-white/75 px-3 text-xs"
                   >
                     <option value="Ganjil">Ganjil</option>
                     <option value="Genap">Genap</option>
                   </select>
                 </div>
                 <div>
-                  <label className="block text-xs font-bold text-slate-700 mb-1">
+                  <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
                     Alokasi Waktu (JP)
                   </label>
                   <input
@@ -824,11 +824,11 @@ export const PerangkatAjarPage: React.FC<PerangkatAjarPageProps> = ({ db, onUpda
                     max={200}
                     value={alokasiJp}
                     onChange={(e) => setAlokasiJp(Number(e.target.value) || 2)}
-                    className="w-full min-h-[40px] rounded-xl border border-slate-200 px-3 text-xs font-mono"
+                    className="w-full min-h-[40px] rounded-xl border border-slate-200 dark:border-slate-700 glass:border-white/75 px-3 text-xs font-mono"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-bold text-slate-700 mb-1">
+                  <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
                     Pekan / Bulan
                   </label>
                   <input
@@ -836,13 +836,13 @@ export const PerangkatAjarPage: React.FC<PerangkatAjarPageProps> = ({ db, onUpda
                     value={pekanKe}
                     onChange={(e) => setPekanKe(e.target.value)}
                     placeholder="Mis: Pekan 1-2 Oktober"
-                    className="w-full min-h-[40px] rounded-xl border border-slate-200 px-3 text-xs"
+                    className="w-full min-h-[40px] rounded-xl border border-slate-200 dark:border-slate-700 glass:border-white/75 px-3 text-xs"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1">
+                <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
                   Bab / Capaian Pembelajaran (CP) / Kompetensi Dasar
                 </label>
                 <input
@@ -851,12 +851,12 @@ export const PerangkatAjarPage: React.FC<PerangkatAjarPageProps> = ({ db, onUpda
                   value={babOrKompetensi}
                   onChange={(e) => setBabOrKompetensi(e.target.value)}
                   placeholder="Contoh: Bab 1 — Kemurnian Al-Qur'an dan Adab Membacanya"
-                  className="w-full min-h-[40px] rounded-xl border border-slate-200 px-3.5 text-xs"
+                  className="w-full min-h-[40px] rounded-xl border border-slate-200 dark:border-slate-700 glass:border-white/75 px-3.5 text-xs"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1">
+                <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
                   Materi Pokok / Topik KBM (Tersinkron ke saran materi Jurnal Mengajar)
                 </label>
                 <input
@@ -865,12 +865,12 @@ export const PerangkatAjarPage: React.FC<PerangkatAjarPageProps> = ({ db, onUpda
                   value={topic}
                   onChange={(e) => setTopic(e.target.value)}
                   placeholder="Contoh: Makhorijul Huruf, Tajwid, dan Tilawah Tartil"
-                  className="w-full min-h-[40px] rounded-xl border border-slate-200 px-3.5 text-xs"
+                  className="w-full min-h-[40px] rounded-xl border border-slate-200 dark:border-slate-700 glass:border-white/75 px-3.5 text-xs"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1">
+                <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
                   Tujuan Pembelajaran (TP)
                 </label>
                 <textarea
@@ -878,12 +878,12 @@ export const PerangkatAjarPage: React.FC<PerangkatAjarPageProps> = ({ db, onUpda
                   required
                   value={tujuanPembelajaran}
                   onChange={(e) => setTujuanPembelajaran(e.target.value)}
-                  className="w-full rounded-xl border border-slate-200 p-3 text-xs"
+                  className="w-full rounded-xl border border-slate-200 dark:border-slate-700 glass:border-white/75 p-3 text-xs"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1">
+                <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
                   Langkah-Langkah Kegiatan Pembelajaran (Pendahuluan, Inti, Penutup)
                 </label>
                 <textarea
@@ -891,31 +891,31 @@ export const PerangkatAjarPage: React.FC<PerangkatAjarPageProps> = ({ db, onUpda
                   required
                   value={langkahKegiatan}
                   onChange={(e) => setLangkahKegiatan(e.target.value)}
-                  className="w-full rounded-xl border border-slate-200 p-3 text-xs"
+                  className="w-full rounded-xl border border-slate-200 dark:border-slate-700 glass:border-white/75 p-3 text-xs"
                 />
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-bold text-slate-700 mb-1">
+                  <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
                     Asesmen / Penilaian
                   </label>
                   <input
                     type="text"
                     value={asesmen}
                     onChange={(e) => setAsesmen(e.target.value)}
-                    className="w-full min-h-[40px] rounded-xl border border-slate-200 px-3 text-xs"
+                    className="w-full min-h-[40px] rounded-xl border border-slate-200 dark:border-slate-700 glass:border-white/75 px-3 text-xs"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-bold text-slate-700 mb-1">
+                  <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
                     Profil Pelajar Pancasila &amp; Rahmatan lil Alamin
                   </label>
                   <input
                     type="text"
                     value={profilPelajar}
                     onChange={(e) => setProfilPelajar(e.target.value)}
-                    className="w-full min-h-[40px] rounded-xl border border-slate-200 px-3 text-xs"
+                    className="w-full min-h-[40px] rounded-xl border border-slate-200 dark:border-slate-700 glass:border-white/75 px-3 text-xs"
                   />
                 </div>
               </div>
@@ -924,7 +924,7 @@ export const PerangkatAjarPage: React.FC<PerangkatAjarPageProps> = ({ db, onUpda
                 <button
                   type="button"
                   onClick={() => setModalOpen(false)}
-                  className="min-h-[42px] px-4 rounded-xl border border-slate-200 text-xs font-semibold text-slate-600"
+                  className="min-h-[42px] px-4 rounded-xl border border-slate-200 dark:border-slate-700 glass:border-white/75 text-xs font-semibold text-slate-600 dark:text-slate-300"
                 >
                   Batal
                 </button>

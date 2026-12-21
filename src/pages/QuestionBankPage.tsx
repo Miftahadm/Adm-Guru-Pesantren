@@ -476,14 +476,14 @@ export const QuestionBankPage: React.FC<QuestionBankPageProps> = ({ db, onUpdate
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-900 text-xs font-bold mb-1">
+          <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-900/60 glass:bg-emerald-100/72 text-emerald-900 dark:text-emerald-200 text-xs font-bold mb-1">
             <Sparkles className="w-3.5 h-3.5" />
             <span>Standar Supervisi Kemenag &amp; HOTS (C1–C6)</span>
           </div>
-          <h1 className="text-xl sm:text-2xl font-bold text-slate-900">
+          <h1 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-slate-100">
             Bank Soal, Kisi-Kisi &amp; Kartu Soal Ujian
           </h1>
-          <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
+          <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-0.5">
             Terhubung langsung dengan kompetensi di Perangkat Ajar (Prota, Promes &amp; RPP 1 Halaman)
           </p>
         </div>
@@ -492,25 +492,25 @@ export const QuestionBankPage: React.FC<QuestionBankPageProps> = ({ db, onUpdate
           <button
             type="button"
             onClick={handleExportKisiAndKartuPDF}
-            className="min-h-[40px] px-3.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-950 text-xs font-bold inline-flex items-center gap-1.5"
+            className="min-h-[40px] px-3.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/55 glass:bg-emerald-50/65 hover:bg-emerald-100 dark:hover:bg-emerald-900/70 glass:hover:bg-emerald-100/85 border border-emerald-200 dark:border-emerald-800/70 glass:border-emerald-200/80 text-emerald-950 dark:text-emerald-100 text-xs font-bold inline-flex items-center gap-1.5"
           >
-            <Printer className="w-4 h-4 text-emerald-800" />
+            <Printer className="w-4 h-4 text-emerald-800 dark:text-emerald-300" />
             PDF Kisi-Kisi &amp; Kartu
           </button>
           <button
             type="button"
             onClick={handleExportExamSheetPDF}
-            className="min-h-[40px] px-3.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 text-indigo-950 text-xs font-bold inline-flex items-center gap-1.5"
+            className="min-h-[40px] px-3.5 rounded-xl bg-indigo-50 dark:bg-indigo-950/50 glass:bg-indigo-50/65 hover:bg-indigo-100 border border-indigo-200 dark:border-indigo-800/70 text-indigo-950 text-xs font-bold inline-flex items-center gap-1.5"
           >
-            <FileText className="w-4 h-4 text-indigo-800" />
+            <FileText className="w-4 h-4 text-indigo-800 dark:text-indigo-300" />
             PDF Naskah Soal
           </button>
           <button
             type="button"
             onClick={handleExportExcel}
-            className="min-h-[40px] px-3.5 rounded-xl bg-teal-50 hover:bg-teal-100 border border-teal-200 text-teal-950 text-xs font-bold inline-flex items-center gap-1.5"
+            className="min-h-[40px] px-3.5 rounded-xl bg-teal-50 dark:bg-teal-950/50 glass:bg-teal-50/65 hover:bg-teal-100 dark:hover:bg-teal-900/70 border border-teal-200 dark:border-teal-800/70 text-teal-950 dark:text-teal-100 text-xs font-bold inline-flex items-center gap-1.5"
           >
-            <FileSpreadsheet className="w-4 h-4 text-teal-800" />
+            <FileSpreadsheet className="w-4 h-4 text-teal-800 dark:text-teal-300" />
             Excel
           </button>
           <button
@@ -526,27 +526,27 @@ export const QuestionBankPage: React.FC<QuestionBankPageProps> = ({ db, onUpdate
 
       {/* Metrics Strip */}
       <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
-        <div className="rounded-2xl bg-white border border-slate-200/90 p-3.5">
-          <p className="text-[11px] font-semibold text-slate-500">Total Butir Soal</p>
-          <p className="text-xl font-extrabold text-slate-900 mt-0.5 tabular-nums">
+        <div className="rounded-2xl bg-white dark:bg-slate-900 glass:bg-white/62 glass:backdrop-blur-xl border border-slate-200/90 dark:border-slate-800 glass:border-white/75 p-3.5">
+          <p className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">Total Butir Soal</p>
+          <p className="text-xl font-extrabold text-slate-900 dark:text-slate-100 mt-0.5 tabular-nums">
             {stats.total} Soal
           </p>
         </div>
-        <div className="rounded-2xl bg-amber-50/70 border border-amber-200 p-3.5">
-          <p className="text-[11px] font-semibold text-amber-800">Soal HOTS (C4–C6)</p>
-          <p className="text-xl font-extrabold text-amber-950 mt-0.5 tabular-nums">
+        <div className="rounded-2xl bg-amber-50/70 dark:bg-amber-950/40 glass:bg-amber-50/55 border border-amber-200 dark:border-amber-800/70 glass:border-amber-200/80 p-3.5">
+          <p className="text-[11px] font-semibold text-amber-800 dark:text-amber-300">Soal HOTS (C4–C6)</p>
+          <p className="text-xl font-extrabold text-amber-950 dark:text-amber-100 mt-0.5 tabular-nums">
             {stats.hotsCount} ({stats.hotsPct}%)
           </p>
         </div>
-        <div className="rounded-2xl bg-emerald-50/70 border border-emerald-200 p-3.5">
-          <p className="text-[11px] font-semibold text-emerald-800">Pilihan Ganda</p>
-          <p className="text-xl font-extrabold text-emerald-950 mt-0.5 tabular-nums">
+        <div className="rounded-2xl bg-emerald-50/70 dark:bg-emerald-950/45 glass:bg-emerald-50/55 border border-emerald-200 dark:border-emerald-800/70 glass:border-emerald-200/80 p-3.5">
+          <p className="text-[11px] font-semibold text-emerald-800 dark:text-emerald-300">Pilihan Ganda</p>
+          <p className="text-xl font-extrabold text-emerald-950 dark:text-emerald-100 mt-0.5 tabular-nums">
             {stats.pgCount} Soal
           </p>
         </div>
-        <div className="rounded-2xl bg-sky-50/70 border border-sky-200 p-3.5">
-          <p className="text-[11px] font-semibold text-sky-800">Uraian / Isian</p>
-          <p className="text-xl font-extrabold text-sky-950 mt-0.5 tabular-nums">
+        <div className="rounded-2xl bg-sky-50/70 border border-sky-200 dark:border-sky-800/70 p-3.5">
+          <p className="text-[11px] font-semibold text-sky-800 dark:text-sky-300">Uraian / Isian</p>
+          <p className="text-xl font-extrabold text-sky-950 dark:text-sky-100 mt-0.5 tabular-nums">
             {stats.uraianCount} Soal
           </p>
         </div>
@@ -559,12 +559,12 @@ export const QuestionBankPage: React.FC<QuestionBankPageProps> = ({ db, onUpdate
       </div>
 
       {/* Filters & View Switcher */}
-      <div className="rounded-2xl bg-white border border-slate-200/90 p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+      <div className="rounded-2xl bg-white dark:bg-slate-900 glass:bg-white/62 glass:backdrop-blur-xl border border-slate-200/90 dark:border-slate-800 glass:border-white/75 p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-2">
           <select
             value={filterClass}
             onChange={(e) => setFilterClass(e.target.value)}
-            className="min-h-[38px] rounded-xl border border-slate-200 px-3 text-xs font-semibold text-slate-800 bg-white"
+            className="min-h-[38px] rounded-xl border border-slate-200 dark:border-slate-700 glass:border-white/75 px-3 text-xs font-semibold text-slate-800 dark:text-slate-200 bg-white dark:bg-slate-900 glass:bg-white/62 glass:backdrop-blur-xl"
           >
             <option value="ALL">Semua Kelas</option>
             {db.classes.map((c) => (
@@ -577,7 +577,7 @@ export const QuestionBankPage: React.FC<QuestionBankPageProps> = ({ db, onUpdate
           <select
             value={filterSubject}
             onChange={(e) => setFilterSubject(e.target.value)}
-            className="min-h-[38px] rounded-xl border border-slate-200 px-3 text-xs font-semibold text-slate-800 bg-white"
+            className="min-h-[38px] rounded-xl border border-slate-200 dark:border-slate-700 glass:border-white/75 px-3 text-xs font-semibold text-slate-800 dark:text-slate-200 bg-white dark:bg-slate-900 glass:bg-white/62 glass:backdrop-blur-xl"
           >
             <option value="ALL">Semua Mata Pelajaran</option>
             {allSubjects.map((sub) => (
@@ -590,7 +590,7 @@ export const QuestionBankPage: React.FC<QuestionBankPageProps> = ({ db, onUpdate
           <select
             value={filterExamType}
             onChange={(e) => setFilterExamType(e.target.value)}
-            className="min-h-[38px] rounded-xl border border-slate-200 px-3 text-xs font-semibold text-slate-800 bg-white"
+            className="min-h-[38px] rounded-xl border border-slate-200 dark:border-slate-700 glass:border-white/75 px-3 text-xs font-semibold text-slate-800 dark:text-slate-200 bg-white dark:bg-slate-900 glass:bg-white/62 glass:backdrop-blur-xl"
           >
             <option value="ALL">Semua Jenis Ujian (UH/PTS/PAS)</option>
             {EXAM_CATEGORIES.map((ex) => (
@@ -601,7 +601,7 @@ export const QuestionBankPage: React.FC<QuestionBankPageProps> = ({ db, onUpdate
           </select>
         </div>
 
-        <div className="inline-flex rounded-xl bg-slate-100 p-1 border border-slate-200 self-start lg:self-auto">
+        <div className="inline-flex rounded-xl bg-slate-100 dark:bg-slate-800 glass:bg-white/52 p-1 border border-slate-200 dark:border-slate-700 glass:border-white/75 self-start lg:self-auto">
           {[
             { id: 'kisi_kisi' as ViewMode, label: '1. Tabel Kisi-Kisi', icon: ListChecks },
             { id: 'kartu_soal' as ViewMode, label: '2. Kartu Soal Resmi', icon: Layers },
@@ -616,7 +616,7 @@ export const QuestionBankPage: React.FC<QuestionBankPageProps> = ({ db, onUpdate
                 className={`min-h-[34px] px-3 rounded-lg text-xs font-bold inline-flex items-center gap-1.5 transition-colors ${
                   viewMode === v.id
                     ? 'bg-emerald-800 text-white shadow-xs'
-                    : 'text-slate-600 hover:text-slate-900'
+                    : 'text-slate-600 dark:text-slate-300 hover:text-slate-900'
                 }`}
               >
                 <Icon className="w-3.5 h-3.5" />
@@ -629,12 +629,12 @@ export const QuestionBankPage: React.FC<QuestionBankPageProps> = ({ db, onUpdate
 
       {/* Main Content View */}
       {filteredItems.length === 0 ? (
-        <div className="rounded-2xl bg-white border border-slate-200/90 p-10 text-center space-y-3">
-          <BookMarked className="w-10 h-10 text-emerald-700 mx-auto" />
-          <h3 className="text-base font-bold text-slate-900">
+        <div className="rounded-2xl bg-white dark:bg-slate-900 glass:bg-white/62 glass:backdrop-blur-xl border border-slate-200/90 dark:border-slate-800 glass:border-white/75 p-10 text-center space-y-3">
+          <BookMarked className="w-10 h-10 text-emerald-700 dark:text-emerald-400 mx-auto" />
+          <h3 className="text-base font-bold text-slate-900 dark:text-slate-100">
             Belum Ada Butir Soal pada Filter Ini
           </h3>
-          <p className="text-xs text-slate-500 max-w-md mx-auto">
+          <p className="text-xs text-slate-500 dark:text-slate-400 max-w-md mx-auto">
             Tambahkan butir soal ujian (UH, PTS, atau PAS) dengan menarik kompetensi langsung dari
             Perangkat Ajar yang sudah Anda susun.
           </p>
@@ -648,10 +648,10 @@ export const QuestionBankPage: React.FC<QuestionBankPageProps> = ({ db, onUpdate
           </button>
         </div>
       ) : viewMode === 'kisi_kisi' ? (
-        <div className="rounded-2xl bg-white border border-slate-200/90 overflow-x-auto">
+        <div className="rounded-2xl bg-white dark:bg-slate-900 glass:bg-white/62 glass:backdrop-blur-xl border border-slate-200/90 dark:border-slate-800 glass:border-white/75 overflow-x-auto">
           <table className="w-full text-left border-collapse min-w-[820px]">
             <thead>
-              <tr className="border-b border-slate-200 bg-slate-50 text-xs font-bold text-slate-700">
+              <tr className="border-b border-slate-200 dark:border-slate-700 glass:border-white/75 bg-slate-50 dark:bg-slate-800/80 glass:bg-white/45 text-xs font-bold text-slate-700 dark:text-slate-300">
                 <th className="py-3 px-3.5 w-14 text-center">No</th>
                 <th className="py-3 px-3.5">Kelas &amp; Mapel</th>
                 <th className="py-3 px-3.5">Bab / Kompetensi &amp; Materi</th>
@@ -662,29 +662,29 @@ export const QuestionBankPage: React.FC<QuestionBankPageProps> = ({ db, onUpdate
                 <th className="py-3 px-3.5 text-right">Aksi</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100 text-xs">
+            <tbody className="divide-y divide-slate-100 dark:divide-slate-800 glass:divide-white/55 text-xs">
               {filteredItems.map((it) => {
                 const isHots =
                   it.cognitiveLevel.startsWith('C4') ||
                   it.cognitiveLevel.startsWith('C5') ||
                   it.cognitiveLevel.startsWith('C6');
                 return (
-                  <tr key={it.id} className="hover:bg-slate-50/70">
-                    <td className="py-3 px-3.5 text-center font-mono font-extrabold text-slate-900">
+                  <tr key={it.id} className="hover:bg-slate-50/70 dark:hover:bg-slate-800/70 glass:hover:bg-white/60">
+                    <td className="py-3 px-3.5 text-center font-mono font-extrabold text-slate-900 dark:text-slate-100">
                       {it.questionNumber}
                     </td>
                     <td className="py-3 px-3.5">
-                      <span className="inline-flex px-2 py-0.5 rounded-md bg-emerald-50 border border-emerald-200 text-emerald-900 font-bold text-[10px] mb-1">
+                      <span className="inline-flex px-2 py-0.5 rounded-md bg-emerald-50 dark:bg-emerald-950/55 glass:bg-emerald-50/65 border border-emerald-200 dark:border-emerald-800/70 glass:border-emerald-200/80 text-emerald-900 dark:text-emerald-200 font-bold text-[10px] mb-1">
                         {it.examType}
                       </span>
-                      <p className="font-bold text-slate-900">{it.className}</p>
-                      <p className="text-slate-500">{it.subject}</p>
+                      <p className="font-bold text-slate-900 dark:text-slate-100">{it.className}</p>
+                      <p className="text-slate-500 dark:text-slate-400">{it.subject}</p>
                     </td>
                     <td className="py-3 px-3.5 max-w-[210px]">
-                      <p className="font-bold text-slate-900">{it.babOrKompetensi}</p>
-                      <p className="text-emerald-800 font-medium mt-0.5">{it.topic}</p>
+                      <p className="font-bold text-slate-900 dark:text-slate-100">{it.babOrKompetensi}</p>
+                      <p className="text-emerald-800 dark:text-emerald-300 font-medium mt-0.5">{it.topic}</p>
                     </td>
-                    <td className="py-3 px-3.5 max-w-[260px] text-slate-700 leading-relaxed">
+                    <td className="py-3 px-3.5 max-w-[260px] text-slate-700 dark:text-slate-300 leading-relaxed">
                       {it.indicator}
                     </td>
                     <td className="py-3 px-3.5 text-center">
@@ -692,26 +692,26 @@ export const QuestionBankPage: React.FC<QuestionBankPageProps> = ({ db, onUpdate
                         className={`inline-flex px-2.5 py-1 rounded-lg font-bold text-[11px] ${
                           isHots
                             ? 'bg-amber-100 text-amber-900 border border-amber-300'
-                            : 'bg-slate-100 text-slate-700'
+                            : 'bg-slate-100 dark:bg-slate-800 glass:bg-white/52 text-slate-700 dark:text-slate-300'
                         }`}
                       >
                         {it.cognitiveLevel}
                       </span>
                     </td>
                     <td className="py-3 px-3.5 text-center">
-                      <p className="font-semibold text-slate-800">{it.questionForm}</p>
-                      <p className="text-[11px] text-emerald-800 font-bold mt-0.5">
+                      <p className="font-semibold text-slate-800 dark:text-slate-200">{it.questionForm}</p>
+                      <p className="text-[11px] text-emerald-800 dark:text-emerald-300 font-bold mt-0.5">
                         Kunci: {it.answerKey}
                       </p>
                     </td>
-                    <td className="py-3 px-3.5 text-center font-mono font-bold text-slate-900">
+                    <td className="py-3 px-3.5 text-center font-mono font-bold text-slate-900 dark:text-slate-100">
                       {it.scoreWeight}
                     </td>
                     <td className="py-3 px-3.5 text-right whitespace-nowrap">
                       <button
                         type="button"
                         onClick={() => openEditModal(it)}
-                        className="p-2 rounded-lg text-slate-600 hover:bg-slate-100"
+                        className="p-2 rounded-lg text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 glass:hover:bg-white/70"
                         title="Edit Soal"
                       >
                         <Edit3 className="w-4 h-4" />
@@ -719,7 +719,7 @@ export const QuestionBankPage: React.FC<QuestionBankPageProps> = ({ db, onUpdate
                       <button
                         type="button"
                         onClick={() => handleDelete(it.id)}
-                        className="p-2 rounded-lg text-rose-600 hover:bg-rose-50"
+                        className="p-2 rounded-lg text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/60 glass:hover:bg-rose-50/80"
                         title="Hapus Soal"
                       >
                         <Trash2 className="w-4 h-4" />
@@ -736,7 +736,7 @@ export const QuestionBankPage: React.FC<QuestionBankPageProps> = ({ db, onUpdate
           {filteredItems.map((it) => (
             <div
               key={it.id}
-              className="rounded-2xl bg-white border-2 border-slate-200 overflow-hidden shadow-xs"
+              className="rounded-2xl bg-white dark:bg-slate-900 glass:bg-white/62 glass:backdrop-blur-xl border-2 border-slate-200 dark:border-slate-700 glass:border-white/75 overflow-hidden shadow-xs"
             >
               <div className="bg-emerald-900 text-white px-4 py-3 flex items-center justify-between">
                 <div>
@@ -762,38 +762,38 @@ export const QuestionBankPage: React.FC<QuestionBankPageProps> = ({ db, onUpdate
               </div>
 
               <div className="p-4 space-y-3 text-xs">
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 bg-slate-50 p-3 rounded-xl border border-slate-200/80">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 bg-slate-50 dark:bg-slate-800/80 glass:bg-white/45 p-3 rounded-xl border border-slate-200/80 dark:border-slate-800 glass:border-white/70">
                   <div>
-                    <span className="text-[10px] font-bold uppercase text-slate-400 block">
+                    <span className="text-[10px] font-bold uppercase text-slate-400 dark:text-slate-500 block">
                       Bab / Kompetensi
                     </span>
-                    <p className="font-bold text-slate-900">{it.babOrKompetensi}</p>
+                    <p className="font-bold text-slate-900 dark:text-slate-100">{it.babOrKompetensi}</p>
                   </div>
                   <div>
-                    <span className="text-[10px] font-bold uppercase text-slate-400 block">
+                    <span className="text-[10px] font-bold uppercase text-slate-400 dark:text-slate-500 block">
                       Materi Pokok
                     </span>
-                    <p className="font-bold text-emerald-900">{it.topic}</p>
+                    <p className="font-bold text-emerald-900 dark:text-emerald-200">{it.topic}</p>
                   </div>
                   <div className="sm:col-span-2">
-                    <span className="text-[10px] font-bold uppercase text-slate-400 block">
+                    <span className="text-[10px] font-bold uppercase text-slate-400 dark:text-slate-500 block">
                       Indikator Soal
                     </span>
-                    <p className="text-slate-700 leading-relaxed">{it.indicator}</p>
+                    <p className="text-slate-700 dark:text-slate-300 leading-relaxed">{it.indicator}</p>
                   </div>
                 </div>
 
                 <div className="space-y-2 pt-1">
                   {it.stimulus && (
-                    <div className="p-3 rounded-xl bg-amber-50/60 border border-amber-200/80 text-slate-700 italic">
+                    <div className="p-3 rounded-xl bg-amber-50/60 border border-amber-200/80 dark:border-amber-800/65 text-slate-700 dark:text-slate-300 italic">
                       <strong>Stimulus:</strong> {it.stimulus}
                     </div>
                   )}
                   <div>
-                    <span className="text-[10px] font-bold uppercase text-slate-400 block mb-1">
+                    <span className="text-[10px] font-bold uppercase text-slate-400 dark:text-slate-500 block mb-1">
                       Rumusan Butir Soal ({it.questionForm})
                     </span>
-                    <p className="text-sm font-semibold text-slate-900 leading-relaxed">
+                    <p className="text-sm font-semibold text-slate-900 dark:text-slate-100 leading-relaxed">
                       {it.questionText}
                     </p>
                   </div>
@@ -814,7 +814,7 @@ export const QuestionBankPage: React.FC<QuestionBankPageProps> = ({ db, onUpdate
                             className={`px-3 py-2 rounded-xl border flex items-center gap-2 ${
                               isCorrect
                                 ? 'bg-emerald-50 border-emerald-400 text-emerald-950 font-bold'
-                                : 'bg-white border-slate-200 text-slate-700'
+                                : 'bg-white dark:bg-slate-900 glass:bg-white/70 border-slate-200 dark:border-slate-700 glass:border-white/75 text-slate-700 dark:text-slate-300'
                             }`}
                           >
                             <span className="w-5 h-5 rounded-md bg-slate-200/80 flex items-center justify-center font-mono text-[11px] font-bold">
@@ -822,7 +822,7 @@ export const QuestionBankPage: React.FC<QuestionBankPageProps> = ({ db, onUpdate
                             </span>
                             <span className="flex-1">{op.val || '-'}</span>
                             {isCorrect && (
-                              <CheckCircle2 className="w-4 h-4 text-emerald-700 shrink-0" />
+                              <CheckCircle2 className="w-4 h-4 text-emerald-700 dark:text-emerald-400 shrink-0" />
                             )}
                           </div>
                         );
@@ -831,10 +831,10 @@ export const QuestionBankPage: React.FC<QuestionBankPageProps> = ({ db, onUpdate
                   )}
                 </div>
 
-                <div className="pt-2.5 border-t border-slate-100 flex items-center justify-between text-xs">
+                <div className="pt-2.5 border-t border-slate-100 dark:border-slate-800 glass:border-white/60 flex items-center justify-between text-xs">
                   <span>
                     Kunci Jawaban:{' '}
-                    <strong className="text-emerald-800">{it.answerKey}</strong>
+                    <strong className="text-emerald-800 dark:text-emerald-300">{it.answerKey}</strong>
                   </span>
                   <span>
                     Bobot Skor: <strong className="font-mono">{it.scoreWeight} Poin</strong>
@@ -845,44 +845,44 @@ export const QuestionBankPage: React.FC<QuestionBankPageProps> = ({ db, onUpdate
           ))}
         </div>
       ) : (
-        <div className="rounded-2xl bg-white border border-slate-200/90 p-6 space-y-6">
+        <div className="rounded-2xl bg-white dark:bg-slate-900 glass:bg-white/62 glass:backdrop-blur-xl border border-slate-200/90 dark:border-slate-800 glass:border-white/75 p-6 space-y-6">
           <div className="border-b-2 border-slate-900 pb-4 text-center space-y-1">
-            <p className="text-xs font-bold uppercase tracking-widest text-emerald-800">
+            <p className="text-xs font-bold uppercase tracking-widest text-emerald-800 dark:text-emerald-300">
               {db.branding.foundationName}
             </p>
-            <h2 className="text-lg font-extrabold text-slate-900">
+            <h2 className="text-lg font-extrabold text-slate-900 dark:text-slate-100">
               {db.branding.institutionName}
             </h2>
-            <p className="text-xs text-slate-600">
+            <p className="text-xs text-slate-600 dark:text-slate-300">
               NASKAH SOAL PENILAIAN AKADEMIK · TAHUN AJARAN {db.profile.academicYear}
             </p>
           </div>
 
           <div className="space-y-5">
             {filteredItems.map((it, idx) => (
-              <div key={it.id} className="pb-4 border-b border-slate-100 last:border-b-0">
+              <div key={it.id} className="pb-4 border-b border-slate-100 dark:border-slate-800 glass:border-white/60 last:border-b-0">
                 <div className="flex items-start gap-3">
                   <span className="w-7 h-7 rounded-lg bg-slate-900 text-white font-mono text-xs font-bold flex items-center justify-center shrink-0">
                     {idx + 1}
                   </span>
                   <div className="flex-1 space-y-2">
                     {it.stimulus && (
-                      <p className="text-xs text-slate-600 bg-slate-50 p-3 rounded-xl border border-slate-200/70 italic">
+                      <p className="text-xs text-slate-600 dark:text-slate-300 bg-slate-50 dark:bg-slate-800/80 glass:bg-white/45 p-3 rounded-xl border border-slate-200/70 dark:border-slate-800/80 glass:border-white/65 italic">
                         {it.stimulus}
                       </p>
                     )}
-                    <p className="text-sm font-semibold text-slate-900 leading-relaxed">
+                    <p className="text-sm font-semibold text-slate-900 dark:text-slate-100 leading-relaxed">
                       {it.questionText}
                     </p>
                     {it.questionForm === 'Pilihan Ganda' && (
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1 text-xs text-slate-800">
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1 text-xs text-slate-800 dark:text-slate-200">
                         <div>A. {it.optionA}</div>
                         <div>B. {it.optionB}</div>
                         <div>C. {it.optionC}</div>
                         <div>D. {it.optionD}</div>
                       </div>
                     )}
-                    <div className="pt-1 flex items-center gap-3 text-[11px] text-emerald-800 font-semibold">
+                    <div className="pt-1 flex items-center gap-3 text-[11px] text-emerald-800 dark:text-emerald-300 font-semibold">
                       <span>Kunci: {it.answerKey}</span>
                       <span>•</span>
                       <span>Skor Maksimal: {it.scoreWeight}</span>
@@ -900,20 +900,20 @@ export const QuestionBankPage: React.FC<QuestionBankPageProps> = ({ db, onUpdate
       {/* Modal Tambah / Edit Butir Soal */}
       {modalOpen && (
         <div className="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
-          <div className="bg-white rounded-2xl max-w-2xl w-full p-5 sm:p-6 shadow-xl border border-slate-200 my-8 max-h-[92vh] overflow-y-auto">
-            <div className="flex items-center justify-between gap-3 pb-3 border-b border-slate-200">
+          <div className="bg-white dark:bg-slate-900 glass:bg-white/62 glass:backdrop-blur-xl rounded-2xl max-w-2xl w-full p-5 sm:p-6 shadow-xl border border-slate-200 dark:border-slate-700 glass:border-white/75 my-8 max-h-[92vh] overflow-y-auto">
+            <div className="flex items-center justify-between gap-3 pb-3 border-b border-slate-200 dark:border-slate-700 glass:border-white/75">
               <div>
-                <h2 className="text-base sm:text-lg font-bold text-slate-900">
+                <h2 className="text-base sm:text-lg font-bold text-slate-900 dark:text-slate-100">
                   {editingId ? 'Edit Butir & Kartu Soal' : 'Tambah Butir & Kartu Soal Baru'}
                 </h2>
-                <p className="text-xs text-slate-500">
+                <p className="text-xs text-slate-500 dark:text-slate-400">
                   Tarik kompetensi otomatis dari Perangkat Ajar atau isi manual
                 </p>
               </div>
               <button
                 type="button"
                 onClick={() => setModalOpen(false)}
-                className="w-8 h-8 rounded-lg flex items-center justify-center text-slate-500 hover:bg-slate-100"
+                className="w-8 h-8 rounded-lg flex items-center justify-center text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-700 glass:hover:bg-white/70"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -922,14 +922,14 @@ export const QuestionBankPage: React.FC<QuestionBankPageProps> = ({ db, onUpdate
             <form onSubmit={handleSave} className="mt-4 space-y-4 text-xs sm:text-sm">
               {/* Auto-pull from Perangkat Ajar */}
               {perangkatList.length > 0 && (
-                <div className="p-3 rounded-xl bg-emerald-50/80 border border-emerald-200 space-y-1.5">
-                  <label className="text-xs font-bold text-emerald-950 block">
+                <div className="p-3 rounded-xl bg-emerald-50/80 dark:bg-emerald-950/50 glass:bg-emerald-50/65 border border-emerald-200 dark:border-emerald-800/70 glass:border-emerald-200/80 space-y-1.5">
+                  <label className="text-xs font-bold text-emerald-950 dark:text-emerald-100 block">
                     Tarik Kompetensi &amp; Materi Otomatis dari Perangkat Ajar (Prota/Promes/RPP):
                   </label>
                   <select
                     onChange={(e) => handleApplyFromPerangkat(e.target.value)}
                     defaultValue=""
-                    className="w-full min-h-[38px] rounded-xl border border-emerald-300 bg-white px-3 text-xs font-semibold text-slate-800"
+                    className="w-full min-h-[38px] rounded-xl border border-emerald-300 dark:border-emerald-700/80 bg-white dark:bg-slate-900 glass:bg-white/62 glass:backdrop-blur-xl px-3 text-xs font-semibold text-slate-800 dark:text-slate-200"
                   >
                     <option value="">-- Pilih Topik dari Perangkat Ajar untuk Mengisi Otomatis --</option>
                     {perangkatList.map((p) => (
@@ -943,7 +943,7 @@ export const QuestionBankPage: React.FC<QuestionBankPageProps> = ({ db, onUpdate
 
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                 <div>
-                  <label className="text-xs font-semibold text-slate-700 block mb-1">
+                  <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">
                     No. Soal
                   </label>
                   <input
@@ -951,18 +951,18 @@ export const QuestionBankPage: React.FC<QuestionBankPageProps> = ({ db, onUpdate
                     min={1}
                     value={questionNumber}
                     onChange={(e) => setQuestionNumber(Number(e.target.value))}
-                    className="w-full min-h-[40px] rounded-xl border border-slate-200 px-3 text-sm font-mono"
+                    className="w-full min-h-[40px] rounded-xl border border-slate-200 dark:border-slate-700 glass:border-white/75 px-3 text-sm font-mono"
                     required
                   />
                 </div>
                 <div>
-                  <label className="text-xs font-semibold text-slate-700 block mb-1">
+                  <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">
                     Kelas
                   </label>
                   <select
                     value={className}
                     onChange={(e) => setClassName(e.target.value)}
-                    className="w-full min-h-[40px] rounded-xl border border-slate-200 px-3 text-xs font-semibold"
+                    className="w-full min-h-[40px] rounded-xl border border-slate-200 dark:border-slate-700 glass:border-white/75 px-3 text-xs font-semibold"
                   >
                     {db.classes.map((c) => (
                       <option key={c.id} value={c.name}>
@@ -972,25 +972,25 @@ export const QuestionBankPage: React.FC<QuestionBankPageProps> = ({ db, onUpdate
                   </select>
                 </div>
                 <div>
-                  <label className="text-xs font-semibold text-slate-700 block mb-1">
+                  <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">
                     Mata Pelajaran
                   </label>
                   <input
                     type="text"
                     value={subject}
                     onChange={(e) => setSubject(e.target.value)}
-                    className="w-full min-h-[40px] rounded-xl border border-slate-200 px-3 text-xs font-semibold"
+                    className="w-full min-h-[40px] rounded-xl border border-slate-200 dark:border-slate-700 glass:border-white/75 px-3 text-xs font-semibold"
                     required
                   />
                 </div>
                 <div>
-                  <label className="text-xs font-semibold text-slate-700 block mb-1">
+                  <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">
                     Jenis Ujian
                   </label>
                   <select
                     value={examType}
                     onChange={(e) => setExamType(e.target.value as ExamCategory)}
-                    className="w-full min-h-[40px] rounded-xl border border-slate-200 px-3 text-xs font-semibold"
+                    className="w-full min-h-[40px] rounded-xl border border-slate-200 dark:border-slate-700 glass:border-white/75 px-3 text-xs font-semibold"
                   >
                     {EXAM_CATEGORIES.map((ex) => (
                       <option key={ex} value={ex}>
@@ -1003,7 +1003,7 @@ export const QuestionBankPage: React.FC<QuestionBankPageProps> = ({ db, onUpdate
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="text-xs font-semibold text-slate-700 block mb-1">
+                  <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">
                     Bab / Kompetensi Dasar / CP
                   </label>
                   <input
@@ -1011,12 +1011,12 @@ export const QuestionBankPage: React.FC<QuestionBankPageProps> = ({ db, onUpdate
                     value={babOrKompetensi}
                     onChange={(e) => setBabOrKompetensi(e.target.value)}
                     placeholder="Contoh: Bab 1 · Hakikat Ilmu Sains"
-                    className="w-full min-h-[40px] rounded-xl border border-slate-200 px-3 text-xs"
+                    className="w-full min-h-[40px] rounded-xl border border-slate-200 dark:border-slate-700 glass:border-white/75 px-3 text-xs"
                     required
                   />
                 </div>
                 <div>
-                  <label className="text-xs font-semibold text-slate-700 block mb-1">
+                  <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">
                     Materi Pokok
                   </label>
                   <input
@@ -1024,14 +1024,14 @@ export const QuestionBankPage: React.FC<QuestionBankPageProps> = ({ db, onUpdate
                     value={topic}
                     onChange={(e) => setTopic(e.target.value)}
                     placeholder="Contoh: Pengukuran Besaran Pokok"
-                    className="w-full min-h-[40px] rounded-xl border border-slate-200 px-3 text-xs"
+                    className="w-full min-h-[40px] rounded-xl border border-slate-200 dark:border-slate-700 glass:border-white/75 px-3 text-xs"
                     required
                   />
                 </div>
               </div>
 
               <div>
-                <label className="text-xs font-semibold text-slate-700 block mb-1">
+                <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">
                   Indikator Soal (Kisi-Kisi)
                 </label>
                 <textarea
@@ -1039,20 +1039,20 @@ export const QuestionBankPage: React.FC<QuestionBankPageProps> = ({ db, onUpdate
                   value={indicator}
                   onChange={(e) => setIndicator(e.target.value)}
                   placeholder="Contoh: Disajikan data hasil pengukuran jangka sorong, santri dapat menentukan hasil pengukuran dengan tepat."
-                  className="w-full rounded-xl border border-slate-200 p-3 text-xs"
+                  className="w-full rounded-xl border border-slate-200 dark:border-slate-700 glass:border-white/75 p-3 text-xs"
                   required
                 />
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div>
-                  <label className="text-xs font-semibold text-slate-700 block mb-1">
+                  <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">
                     Level Kognitif (Taksonomi)
                   </label>
                   <select
                     value={cognitiveLevel}
                     onChange={(e) => setCognitiveLevel(e.target.value as CognitiveLevel)}
-                    className="w-full min-h-[40px] rounded-xl border border-slate-200 px-3 text-xs font-semibold"
+                    className="w-full min-h-[40px] rounded-xl border border-slate-200 dark:border-slate-700 glass:border-white/75 px-3 text-xs font-semibold"
                   >
                     {COGNITIVE_LEVELS.map((lvl) => (
                       <option key={lvl} value={lvl}>
@@ -1062,13 +1062,13 @@ export const QuestionBankPage: React.FC<QuestionBankPageProps> = ({ db, onUpdate
                   </select>
                 </div>
                 <div>
-                  <label className="text-xs font-semibold text-slate-700 block mb-1">
+                  <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">
                     Bentuk Soal
                   </label>
                   <select
                     value={questionForm}
                     onChange={(e) => setQuestionForm(e.target.value as QuestionForm)}
-                    className="w-full min-h-[40px] rounded-xl border border-slate-200 px-3 text-xs font-semibold"
+                    className="w-full min-h-[40px] rounded-xl border border-slate-200 dark:border-slate-700 glass:border-white/75 px-3 text-xs font-semibold"
                   >
                     {QUESTION_FORMS.map((qf) => (
                       <option key={qf} value={qf}>
@@ -1078,7 +1078,7 @@ export const QuestionBankPage: React.FC<QuestionBankPageProps> = ({ db, onUpdate
                   </select>
                 </div>
                 <div>
-                  <label className="text-xs font-semibold text-slate-700 block mb-1">
+                  <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">
                     Bobot Skor
                   </label>
                   <input
@@ -1087,14 +1087,14 @@ export const QuestionBankPage: React.FC<QuestionBankPageProps> = ({ db, onUpdate
                     max={100}
                     value={scoreWeight}
                     onChange={(e) => setScoreWeight(Number(e.target.value))}
-                    className="w-full min-h-[40px] rounded-xl border border-slate-200 px-3 text-xs font-mono"
+                    className="w-full min-h-[40px] rounded-xl border border-slate-200 dark:border-slate-700 glass:border-white/75 px-3 text-xs font-mono"
                     required
                   />
                 </div>
               </div>
 
               <div>
-                <label className="text-xs font-semibold text-slate-700 block mb-1">
+                <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">
                   Stimulus / Pengantar Kasus (Opsional — Direkomendasikan untuk Soal HOTS)
                 </label>
                 <textarea
@@ -1102,12 +1102,12 @@ export const QuestionBankPage: React.FC<QuestionBankPageProps> = ({ db, onUpdate
                   value={stimulus}
                   onChange={(e) => setStimulus(e.target.value)}
                   placeholder="Tuliskan bacaan singkat, studi kasus pesantren, atau data pengamatan sebagai pengantar soal..."
-                  className="w-full rounded-xl border border-slate-200 p-3 text-xs"
+                  className="w-full rounded-xl border border-slate-200 dark:border-slate-700 glass:border-white/75 p-3 text-xs"
                 />
               </div>
 
               <div>
-                <label className="text-xs font-semibold text-slate-700 block mb-1">
+                <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">
                   Rumusan Butir Pertanyaan
                 </label>
                 <textarea
@@ -1115,58 +1115,58 @@ export const QuestionBankPage: React.FC<QuestionBankPageProps> = ({ db, onUpdate
                   value={questionText}
                   onChange={(e) => setQuestionText(e.target.value)}
                   placeholder="Tuliskan pertanyaan soal secara jelas..."
-                  className="w-full rounded-xl border border-slate-200 p-3 text-xs"
+                  className="w-full rounded-xl border border-slate-200 dark:border-slate-700 glass:border-white/75 p-3 text-xs"
                   required
                 />
               </div>
 
               {questionForm === 'Pilihan Ganda' && (
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/80 glass:bg-white/45 border border-slate-200 dark:border-slate-700 glass:border-white/75">
                   <div>
-                    <label className="text-xs font-bold text-slate-700 block mb-1">
+                    <label className="text-xs font-bold text-slate-700 dark:text-slate-300 block mb-1">
                       Pilihan A
                     </label>
                     <input
                       type="text"
                       value={optionA}
                       onChange={(e) => setOptionA(e.target.value)}
-                      className="w-full min-h-[38px] rounded-xl border border-slate-200 bg-white px-3 text-xs"
+                      className="w-full min-h-[38px] rounded-xl border border-slate-200 dark:border-slate-700 glass:border-white/75 bg-white dark:bg-slate-900 glass:bg-white/62 glass:backdrop-blur-xl px-3 text-xs"
                       required
                     />
                   </div>
                   <div>
-                    <label className="text-xs font-bold text-slate-700 block mb-1">
+                    <label className="text-xs font-bold text-slate-700 dark:text-slate-300 block mb-1">
                       Pilihan B
                     </label>
                     <input
                       type="text"
                       value={optionB}
                       onChange={(e) => setOptionB(e.target.value)}
-                      className="w-full min-h-[38px] rounded-xl border border-slate-200 bg-white px-3 text-xs"
+                      className="w-full min-h-[38px] rounded-xl border border-slate-200 dark:border-slate-700 glass:border-white/75 bg-white dark:bg-slate-900 glass:bg-white/62 glass:backdrop-blur-xl px-3 text-xs"
                       required
                     />
                   </div>
                   <div>
-                    <label className="text-xs font-bold text-slate-700 block mb-1">
+                    <label className="text-xs font-bold text-slate-700 dark:text-slate-300 block mb-1">
                       Pilihan C
                     </label>
                     <input
                       type="text"
                       value={optionC}
                       onChange={(e) => setOptionC(e.target.value)}
-                      className="w-full min-h-[38px] rounded-xl border border-slate-200 bg-white px-3 text-xs"
+                      className="w-full min-h-[38px] rounded-xl border border-slate-200 dark:border-slate-700 glass:border-white/75 bg-white dark:bg-slate-900 glass:bg-white/62 glass:backdrop-blur-xl px-3 text-xs"
                       required
                     />
                   </div>
                   <div>
-                    <label className="text-xs font-bold text-slate-700 block mb-1">
+                    <label className="text-xs font-bold text-slate-700 dark:text-slate-300 block mb-1">
                       Pilihan D
                     </label>
                     <input
                       type="text"
                       value={optionD}
                       onChange={(e) => setOptionD(e.target.value)}
-                      className="w-full min-h-[38px] rounded-xl border border-slate-200 bg-white px-3 text-xs"
+                      className="w-full min-h-[38px] rounded-xl border border-slate-200 dark:border-slate-700 glass:border-white/75 bg-white dark:bg-slate-900 glass:bg-white/62 glass:backdrop-blur-xl px-3 text-xs"
                       required
                     />
                   </div>
@@ -1174,7 +1174,7 @@ export const QuestionBankPage: React.FC<QuestionBankPageProps> = ({ db, onUpdate
               )}
 
               <div>
-                <label className="text-xs font-semibold text-slate-700 block mb-1">
+                <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">
                   Kunci Jawaban / Pedoman Penskoran
                 </label>
                 <input
@@ -1186,16 +1186,16 @@ export const QuestionBankPage: React.FC<QuestionBankPageProps> = ({ db, onUpdate
                       ? 'Contoh: B'
                       : 'Tuliskan poin-poin jawaban kunci...'
                   }
-                  className="w-full min-h-[40px] rounded-xl border border-slate-200 px-3 text-xs font-semibold"
+                  className="w-full min-h-[40px] rounded-xl border border-slate-200 dark:border-slate-700 glass:border-white/75 px-3 text-xs font-semibold"
                   required
                 />
               </div>
 
-              <div className="pt-3 border-t border-slate-200 flex items-center justify-end gap-2">
+              <div className="pt-3 border-t border-slate-200 dark:border-slate-700 glass:border-white/75 flex items-center justify-end gap-2">
                 <button
                   type="button"
                   onClick={() => setModalOpen(false)}
-                  className="min-h-[42px] px-4 rounded-xl border border-slate-200 text-xs font-semibold text-slate-700"
+                  className="min-h-[42px] px-4 rounded-xl border border-slate-200 dark:border-slate-700 glass:border-white/75 text-xs font-semibold text-slate-700 dark:text-slate-300"
                 >
                   Batal
                 </button>

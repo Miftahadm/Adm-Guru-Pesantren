@@ -10,7 +10,9 @@ import {
   ShieldCheck,
   Smartphone,
 } from 'lucide-react';
+import { UiThemeMode } from '../utils/uiTheme';
 import { BrandLogo } from './BrandLogo';
+import { ThemeModeSwitcher } from './ThemeModeSwitcher';
 
 interface AuthScreenProps {
   loading: boolean;
@@ -20,6 +22,8 @@ interface AuthScreenProps {
   onGoogleLogin: () => void;
   onEnterOfflineMode: () => void;
   onOpenAdmin?: () => void;
+  uiTheme: UiThemeMode;
+  onChangeUiTheme: (mode: UiThemeMode) => void;
 }
 
 export const AuthScreen: React.FC<AuthScreenProps> = ({
@@ -30,11 +34,21 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
   onGoogleLogin,
   onEnterOfflineMode,
   onOpenAdmin,
+  uiTheme,
+  onChangeUiTheme,
 }) => {
   return (
-    <div className="min-h-screen bg-[#F6F8F7] flex flex-col justify-center px-4 py-8 sm:px-6">
-      <div className="w-full max-w-md mx-auto space-y-5">
-        <div className="rounded-3xl bg-white border border-slate-200/90 shadow-sm overflow-hidden">
+    <div className="min-h-screen bg-[#F6F8F7] dark:bg-[#0B1120] glass:bg-transparent flex flex-col justify-center px-4 py-8 sm:px-6">
+      <div className="w-full max-w-md mx-auto space-y-4">
+        <div className="flex justify-center">
+          <ThemeModeSwitcher
+            value={uiTheme}
+            onChange={onChangeUiTheme}
+            variant="auth"
+          />
+        </div>
+
+        <div className="rounded-3xl bg-white dark:bg-slate-900 glass:bg-white/62 glass:backdrop-blur-2xl border border-slate-200/90 dark:border-slate-800 glass:border-white/80 shadow-sm glass:shadow-xl overflow-hidden">
           {/* Top Emerald Banner */}
           <div className="bg-gradient-to-br from-[#064E3B] via-[#065F46] to-[#047857] text-white px-6 pt-7 pb-6 text-center">
             <div className="inline-flex p-1.5 rounded-2xl bg-white/10 ring-1 ring-white/20 mb-3">
@@ -55,28 +69,28 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
 
           <div className="p-6 space-y-5">
             <div className="space-y-2.5">
-              <div className="flex items-start gap-2.5 text-xs text-slate-600">
-                <CheckCircle2 className="w-4 h-4 text-emerald-700 shrink-0 mt-0.5" />
+              <div className="flex items-start gap-2.5 text-xs text-slate-600 dark:text-slate-300">
+                <CheckCircle2 className="w-4 h-4 text-emerald-700 dark:text-emerald-400 shrink-0 mt-0.5" />
                 <span>
-                  <strong className="text-slate-900">1 Akun = 1 Ruang Data Guru:</strong> Guru baru
+                  <strong className="text-slate-900 dark:text-slate-100">1 Akun = 1 Ruang Data Guru:</strong> Guru baru
                   otomatis terdaftar saat pertama kali masuk dengan Google.
                 </span>
               </div>
-              <div className="flex items-start gap-2.5 text-xs text-slate-600">
-                <div className="flex items-center gap-0.5 text-emerald-700 shrink-0 mt-0.5">
+              <div className="flex items-start gap-2.5 text-xs text-slate-600 dark:text-slate-300">
+                <div className="flex items-center gap-0.5 text-emerald-700 dark:text-emerald-400 shrink-0 mt-0.5">
                   <Smartphone className="w-3.5 h-3.5" />
                   <Laptop className="w-3.5 h-3.5" />
                 </div>
                 <span>
-                  <strong className="text-slate-900">Buka di Perangkat Manapun:</strong> Masuk di
+                  <strong className="text-slate-900 dark:text-slate-100">Buka di Perangkat Manapun:</strong> Masuk di
                   HP, Tablet, atau Laptop dengan email Google yang sama untuk mengakses data yang
                   sama secara otomatis.
                 </span>
               </div>
-              <div className="flex items-start gap-2.5 text-xs text-slate-600">
-                <Lock className="w-4 h-4 text-emerald-700 shrink-0 mt-0.5" />
+              <div className="flex items-start gap-2.5 text-xs text-slate-600 dark:text-slate-300">
+                <Lock className="w-4 h-4 text-emerald-700 dark:text-emerald-400 shrink-0 mt-0.5" />
                 <span>
-                  <strong className="text-slate-900">Terisolasi &amp; Tetap Jalan Offline:</strong>{' '}
+                  <strong className="text-slate-900 dark:text-slate-100">Terisolasi &amp; Tetap Jalan Offline:</strong>{' '}
                   Data guru tidak tercampur dengan guru lain dan tetap dapat diisi tanpa sinyal.
                 </span>
               </div>
@@ -85,7 +99,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
             {error && (
               <div
                 role="alert"
-                className="rounded-xl bg-rose-50 border border-rose-200 px-3.5 py-2.5 text-xs text-rose-800 leading-relaxed"
+                className="rounded-xl bg-rose-50 dark:bg-rose-950/50 border border-rose-200 dark:border-rose-800/70 px-3.5 py-2.5 text-xs text-rose-800 dark:text-rose-200 leading-relaxed"
               >
                 {error}
               </div>
@@ -95,7 +109,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
               type="button"
               onClick={onGoogleLogin}
               disabled={loading}
-              className="w-full min-h-[48px] px-4 rounded-xl bg-emerald-800 hover:bg-emerald-900 disabled:opacity-70 text-white font-semibold text-sm inline-flex items-center justify-center gap-3 shadow-xs transition-colors"
+              className="w-full min-h-[48px] px-4 rounded-xl bg-emerald-800 hover:bg-emerald-900 dark:bg-emerald-600 dark:hover:bg-emerald-500 disabled:opacity-70 text-white font-semibold text-sm inline-flex items-center justify-center gap-3 shadow-xs transition-colors"
             >
               {loading ? (
                 <>
@@ -104,7 +118,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
                 </>
               ) : (
                 <>
-                  <span className="w-6 h-6 rounded-full bg-white flex items-center justify-center shrink-0">
+                  <span className="w-6 h-6 rounded-full bg-white dark:bg-slate-900 glass:bg-white/70 flex items-center justify-center shrink-0">
                     <svg viewBox="0 0 24 24" className="w-4 h-4" aria-hidden="true">
                       <path
                         fill="#4285F4"
@@ -130,23 +144,23 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
             </button>
 
             <div className="relative flex items-center py-1">
-              <div className="flex-grow border-t border-slate-200" />
-              <span className="shrink mx-3 text-[11px] font-medium text-slate-400">atau</span>
-              <div className="flex-grow border-t border-slate-200" />
+              <div className="flex-grow border-t border-slate-200 dark:border-slate-700 glass:border-slate-400/35" />
+              <span className="shrink mx-3 text-[11px] font-medium text-slate-400 dark:text-slate-500 glass:text-slate-600">atau</span>
+              <div className="flex-grow border-t border-slate-200 dark:border-slate-700 glass:border-slate-400/35" />
             </div>
 
             <button
               type="button"
               onClick={onEnterOfflineMode}
               disabled={loading}
-              className="w-full min-h-[42px] px-4 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-semibold inline-flex items-center justify-center gap-2 transition-colors"
+              className="w-full min-h-[42px] px-4 rounded-xl border border-slate-200 dark:border-slate-700 glass:border-white/80 glass:bg-white/50 hover:bg-slate-50 dark:hover:bg-slate-800 glass:hover:bg-white/75 text-slate-700 dark:text-slate-200 text-xs font-semibold inline-flex items-center justify-center gap-2 transition-colors"
             >
-              <HardDrive className="w-4 h-4 text-slate-500" />
+              <HardDrive className="w-4 h-4 text-slate-500 dark:text-slate-400" />
               <span>Gunakan Mode Offline Perangkat (Tanpa Cloud)</span>
             </button>
 
-            <div className="rounded-xl bg-emerald-50/70 border border-emerald-200/70 px-3.5 py-2.5 flex items-start gap-2.5 text-[11px] text-emerald-900 leading-relaxed">
-              <ShieldCheck className="w-4 h-4 text-emerald-700 shrink-0 mt-0.5" />
+            <div className="rounded-xl bg-emerald-50/70 dark:bg-emerald-950/45 glass:bg-emerald-50/60 border border-emerald-200/70 dark:border-emerald-800/60 glass:border-white/75 px-3.5 py-2.5 flex items-start gap-2.5 text-[11px] text-emerald-900 dark:text-emerald-200 leading-relaxed">
+              <ShieldCheck className="w-4 h-4 text-emerald-700 dark:text-emerald-400 shrink-0 mt-0.5" />
               <span>
                 Jika sebelumnya Anda sudah memiliki data di perangkat ini, saat mendaftar Google
                 pertama kali data lokal dapat langsung tersimpan ke akun Google Anda.
@@ -155,7 +169,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
           </div>
         </div>
 
-        <div className="flex items-center justify-center gap-3 text-[11px] text-slate-400">
+        <div className="flex items-center justify-center gap-3 text-[11px] text-slate-400 dark:text-slate-500 glass:text-slate-600">
           <span className="inline-flex items-center gap-1">
             <Cloud className="w-3.5 h-3.5" /> Sinkronisasi Cloud Guru
           </span>

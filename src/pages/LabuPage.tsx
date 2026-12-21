@@ -294,10 +294,10 @@ export const LabuPage: React.FC<LabuPageProps> = ({
       {/* Page Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-xl sm:text-2xl font-bold text-slate-900">
+          <h1 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-slate-100">
             Labu (Laporan Bulanan)
           </h1>
-          <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
+          <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-0.5">
             Tersinkron otomatis dengan Jurnal Mengajar, Data Siswa &amp; Absensi · Format resmi LABU MIFTAH, impor/ekspor PDF &amp; Excel, serta Terusan otomatis
           </p>
         </div>
@@ -309,9 +309,9 @@ export const LabuPage: React.FC<LabuPageProps> = ({
               setFormatInitialTab('settings');
               setFormatModalOpen(true);
             }}
-            className="min-h-[38px] px-3 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700 inline-flex items-center gap-1.5 whitespace-nowrap"
+            className="min-h-[38px] px-3 rounded-xl border border-slate-200 dark:border-slate-700 glass:border-white/75 bg-white dark:bg-slate-900 glass:bg-white/62 glass:backdrop-blur-xl hover:bg-slate-50 dark:hover:bg-slate-800 glass:hover:bg-white/65 text-xs font-semibold text-slate-700 dark:text-slate-300 inline-flex items-center gap-1.5 whitespace-nowrap"
           >
-            <Settings className="w-3.5 h-3.5 text-emerald-800" />
+            <Settings className="w-3.5 h-3.5 text-emerald-800 dark:text-emerald-300" />
             Pengaturan
           </button>
           <button
@@ -320,7 +320,7 @@ export const LabuPage: React.FC<LabuPageProps> = ({
               setFormatInitialTab('preview');
               setFormatModalOpen(true);
             }}
-            className="min-h-[38px] px-3 rounded-xl border border-emerald-700 bg-emerald-50 hover:bg-emerald-100 text-emerald-900 text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap"
+            className="min-h-[38px] px-3 rounded-xl border border-emerald-700 bg-emerald-50 dark:bg-emerald-950/55 glass:bg-emerald-50/65 hover:bg-emerald-100 dark:hover:bg-emerald-900/70 glass:hover:bg-emerald-100/85 text-emerald-900 dark:text-emerald-200 text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap"
           >
             <Eye className="w-3.5 h-3.5" />
             Preview
@@ -371,18 +371,18 @@ export const LabuPage: React.FC<LabuPageProps> = ({
           <button
             type="button"
             onClick={() => shiftMonth(-1)}
-            className="w-10 h-10 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 flex items-center justify-center text-slate-600"
+            className="w-10 h-10 rounded-xl border border-slate-200 dark:border-slate-700 glass:border-white/75 bg-white dark:bg-slate-900 glass:bg-white/62 glass:backdrop-blur-xl hover:bg-slate-50 dark:hover:bg-slate-800 glass:hover:bg-white/65 flex items-center justify-center text-slate-600 dark:text-slate-300"
             aria-label="Bulan sebelumnya"
           >
             <ChevronLeft className="w-4 h-4" />
           </button>
-          <div className="px-4 py-2 rounded-xl bg-white border border-slate-200 text-sm font-bold text-slate-900 min-w-[165px] text-center">
+          <div className="px-4 py-2 rounded-xl bg-white dark:bg-slate-900 glass:bg-white/62 glass:backdrop-blur-xl border border-slate-200 dark:border-slate-700 glass:border-white/75 text-sm font-bold text-slate-900 dark:text-slate-100 min-w-[165px] text-center">
             {BULAN_INDONESIA[viewMonth]} {viewYear}
           </div>
           <button
             type="button"
             onClick={() => shiftMonth(1)}
-            className="w-10 h-10 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 flex items-center justify-center text-slate-600"
+            className="w-10 h-10 rounded-xl border border-slate-200 dark:border-slate-700 glass:border-white/75 bg-white dark:bg-slate-900 glass:bg-white/62 glass:backdrop-blur-xl hover:bg-slate-50 dark:hover:bg-slate-800 glass:hover:bg-white/65 flex items-center justify-center text-slate-600 dark:text-slate-300"
             aria-label="Bulan berikutnya"
           >
             <ChevronRight className="w-4 h-4" />
@@ -393,7 +393,7 @@ export const LabuPage: React.FC<LabuPageProps> = ({
           <button
             type="button"
             onClick={handleSyncFromApp}
-            className="min-h-[40px] px-3.5 rounded-xl border border-sky-200 bg-sky-50 hover:bg-sky-100 text-xs font-semibold text-sky-900 inline-flex items-center gap-1.5 whitespace-nowrap"
+            className="min-h-[40px] px-3.5 rounded-xl border border-sky-200 dark:border-sky-800/70 bg-sky-50 dark:bg-sky-950/50 glass:bg-sky-50/65 hover:bg-sky-100 text-xs font-semibold text-sky-900 dark:text-sky-200 inline-flex items-center gap-1.5 whitespace-nowrap"
           >
             <RefreshCw className="w-3.5 h-3.5" />
             Sinkron Jadwal &amp; Absensi
@@ -404,9 +404,9 @@ export const LabuPage: React.FC<LabuPageProps> = ({
               setTerusanTab('import');
               setTerusanModalOpen(true);
             }}
-            className="min-h-[40px] px-3.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700 inline-flex items-center gap-1.5 whitespace-nowrap"
+            className="min-h-[40px] px-3.5 rounded-xl border border-slate-200 dark:border-slate-700 glass:border-white/75 bg-white dark:bg-slate-900 glass:bg-white/62 glass:backdrop-blur-xl hover:bg-slate-50 dark:hover:bg-slate-800 glass:hover:bg-white/65 text-xs font-semibold text-slate-700 dark:text-slate-300 inline-flex items-center gap-1.5 whitespace-nowrap"
           >
-            <Upload className="w-3.5 h-3.5 text-emerald-800" />
+            <Upload className="w-3.5 h-3.5 text-emerald-800 dark:text-emerald-300" />
             Impor Excel/CSV
           </button>
           <button
@@ -415,17 +415,17 @@ export const LabuPage: React.FC<LabuPageProps> = ({
               setTerusanTab('terusan');
               setTerusanModalOpen(true);
             }}
-            className="min-h-[40px] px-3.5 rounded-xl border border-amber-300 bg-amber-50 hover:bg-amber-100 text-xs font-bold text-amber-950 inline-flex items-center gap-1.5 whitespace-nowrap"
+            className="min-h-[40px] px-3.5 rounded-xl border border-amber-300 dark:border-amber-700/80 bg-amber-50 dark:bg-amber-950/45 glass:bg-amber-50/65 hover:bg-amber-100 dark:hover:bg-amber-900/70 text-xs font-bold text-amber-950 dark:text-amber-100 inline-flex items-center gap-1.5 whitespace-nowrap"
           >
-            <RefreshCw className="w-3.5 h-3.5 text-amber-700" />
+            <RefreshCw className="w-3.5 h-3.5 text-amber-700 dark:text-amber-400" />
             Terusan Otomatis
           </button>
           <button
             type="button"
             onClick={() => setInfoModalOpen(true)}
-            className="min-h-[40px] px-3 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700 inline-flex items-center gap-1.5 whitespace-nowrap"
+            className="min-h-[40px] px-3 rounded-xl border border-slate-200 dark:border-slate-700 glass:border-white/75 bg-white dark:bg-slate-900 glass:bg-white/62 glass:backdrop-blur-xl hover:bg-slate-50 dark:hover:bg-slate-800 glass:hover:bg-white/65 text-xs font-semibold text-slate-700 dark:text-slate-300 inline-flex items-center gap-1.5 whitespace-nowrap"
           >
-            <Info className="w-3.5 h-3.5 text-emerald-800" />
+            <Info className="w-3.5 h-3.5 text-emerald-800 dark:text-emerald-300" />
             Info Teknis
           </button>
           <button
@@ -443,7 +443,7 @@ export const LabuPage: React.FC<LabuPageProps> = ({
         const monthKaldik = getKaldikEventsForMonth(db.academicCalendar, viewYear, viewMonth);
         if (monthKaldik.length === 0) return null;
         return (
-          <div className="rounded-2xl bg-emerald-50/70 border border-emerald-200 px-4 py-2.5 text-xs text-emerald-950 flex flex-wrap items-center justify-between gap-2">
+          <div className="rounded-2xl bg-emerald-50/70 dark:bg-emerald-950/45 glass:bg-emerald-50/55 border border-emerald-200 dark:border-emerald-800/70 glass:border-emerald-200/80 px-4 py-2.5 text-xs text-emerald-950 dark:text-emerald-100 flex flex-wrap items-center justify-between gap-2">
             <div>
               <span className="font-bold">
                 Rujukan Kaldik Pondok ({BULAN_INDONESIA[viewMonth]} {viewYear}):{' '}
@@ -453,7 +453,7 @@ export const LabuPage: React.FC<LabuPageProps> = ({
                 {monthKaldik.length > 3 ? ` (+${monthKaldik.length - 3} agenda lain)` : ''}
               </span>
             </div>
-            <span className="text-[11px] font-bold text-rose-800">
+            <span className="text-[11px] font-bold text-rose-800 dark:text-rose-200">
               {monthKaldik.filter((e) => e.skipInTerusan).length} agenda libur KBM
             </span>
           </div>
@@ -461,15 +461,15 @@ export const LabuPage: React.FC<LabuPageProps> = ({
       })()}
 
       {feedback && (
-        <div className="rounded-2xl bg-emerald-50 border border-emerald-200 px-4 py-3 flex items-center justify-between gap-2 text-xs text-emerald-950 font-medium">
+        <div className="rounded-2xl bg-emerald-50 dark:bg-emerald-950/55 glass:bg-emerald-50/65 border border-emerald-200 dark:border-emerald-800/70 glass:border-emerald-200/80 px-4 py-3 flex items-center justify-between gap-2 text-xs text-emerald-950 dark:text-emerald-100 font-medium">
           <div className="flex items-center gap-2">
-            <CheckCircle2 className="w-4 h-4 text-emerald-700 shrink-0" />
+            <CheckCircle2 className="w-4 h-4 text-emerald-700 dark:text-emerald-400 shrink-0" />
             <span>{feedback}</span>
           </div>
           <button
             type="button"
             onClick={() => setFeedback(null)}
-            className="text-emerald-800 hover:text-emerald-950 font-semibold"
+            className="text-emerald-800 dark:text-emerald-300 hover:text-emerald-950 dark:hover:text-emerald-100 font-semibold"
           >
             Tutup
           </button>
@@ -479,27 +479,27 @@ export const LabuPage: React.FC<LabuPageProps> = ({
       {/* Summary KPI + Editable Monthly Extra (TA & Tugas Tambahan) */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
         <div className="lg:col-span-7 grid grid-cols-2 sm:grid-cols-4 gap-3">
-          <div className="rounded-2xl bg-white border border-slate-200/90 p-4">
-            <p className="text-[11px] font-semibold text-slate-500">Wajib Mengajar</p>
-            <p className="text-xl font-bold text-slate-900 font-mono mt-1">{stats.jamWajib} JP</p>
+          <div className="rounded-2xl bg-white dark:bg-slate-900 glass:bg-white/62 glass:backdrop-blur-xl border border-slate-200/90 dark:border-slate-800 glass:border-white/75 p-4">
+            <p className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">Wajib Mengajar</p>
+            <p className="text-xl font-bold text-slate-900 dark:text-slate-100 font-mono mt-1">{stats.jamWajib} JP</p>
           </div>
-          <div className="rounded-2xl bg-white border border-slate-200/90 p-4">
-            <p className="text-[11px] font-semibold text-slate-500">Total (+ Tugas)</p>
-            <p className="text-xl font-bold text-emerald-800 font-mono mt-1">{stats.totalJam} JP</p>
+          <div className="rounded-2xl bg-white dark:bg-slate-900 glass:bg-white/62 glass:backdrop-blur-xl border border-slate-200/90 dark:border-slate-800 glass:border-white/75 p-4">
+            <p className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">Total (+ Tugas)</p>
+            <p className="text-xl font-bold text-emerald-800 dark:text-emerald-300 font-mono mt-1">{stats.totalJam} JP</p>
           </div>
-          <div className="rounded-2xl bg-white border border-slate-200/90 p-4">
-            <p className="text-[11px] font-semibold text-slate-500">Absen Guru (S/I/A)</p>
-            <p className="text-xl font-bold text-slate-900 font-mono mt-1">{stats.totalGuruAbsen}</p>
+          <div className="rounded-2xl bg-white dark:bg-slate-900 glass:bg-white/62 glass:backdrop-blur-xl border border-slate-200/90 dark:border-slate-800 glass:border-white/75 p-4">
+            <p className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">Absen Guru (S/I/A)</p>
+            <p className="text-xl font-bold text-slate-900 dark:text-slate-100 font-mono mt-1">{stats.totalGuruAbsen}</p>
           </div>
-          <div className="rounded-2xl bg-white border border-slate-200/90 p-4">
-            <p className="text-[11px] font-semibold text-slate-500">Absen Siswa (S/I/A)</p>
-            <p className="text-xl font-bold text-amber-700 font-mono mt-1">{stats.totalSiswaAbsen}</p>
+          <div className="rounded-2xl bg-white dark:bg-slate-900 glass:bg-white/62 glass:backdrop-blur-xl border border-slate-200/90 dark:border-slate-800 glass:border-white/75 p-4">
+            <p className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">Absen Siswa (S/I/A)</p>
+            <p className="text-xl font-bold text-amber-700 dark:text-amber-400 font-mono mt-1">{stats.totalSiswaAbsen}</p>
           </div>
         </div>
 
-        <div className="lg:col-span-5 rounded-2xl bg-white border border-slate-200/90 p-4 grid grid-cols-3 gap-2.5 items-end">
+        <div className="lg:col-span-5 rounded-2xl bg-white dark:bg-slate-900 glass:bg-white/62 glass:backdrop-blur-xl border border-slate-200/90 dark:border-slate-800 glass:border-white/75 p-4 grid grid-cols-3 gap-2.5 items-end">
           <div>
-            <label className="block text-[11px] font-semibold text-slate-500 mb-1">
+            <label className="block text-[11px] font-semibold text-slate-500 dark:text-slate-400 mb-1">
               Tahun Ajaran
             </label>
             <input
@@ -508,11 +508,11 @@ export const LabuPage: React.FC<LabuPageProps> = ({
               onChange={(e) =>
                 onUpdateLabuExtra(monthKey, { ...currentExtra, tahunAjaran: e.target.value })
               }
-              className="w-full min-h-[36px] rounded-xl border border-slate-200 px-2.5 text-xs font-mono"
+              className="w-full min-h-[36px] rounded-xl border border-slate-200 dark:border-slate-700 glass:border-white/75 px-2.5 text-xs font-mono"
             />
           </div>
           <div>
-            <label className="block text-[11px] font-semibold text-slate-500 mb-1">
+            <label className="block text-[11px] font-semibold text-slate-500 dark:text-slate-400 mb-1">
               Tugas Tambahan
             </label>
             <input
@@ -526,11 +526,11 @@ export const LabuPage: React.FC<LabuPageProps> = ({
                 })
               }
               placeholder="- / Wali Kelas"
-              className="w-full min-h-[36px] rounded-xl border border-slate-200 px-2.5 text-xs"
+              className="w-full min-h-[36px] rounded-xl border border-slate-200 dark:border-slate-700 glass:border-white/75 px-2.5 text-xs"
             />
           </div>
           <div>
-            <label className="block text-[11px] font-semibold text-slate-500 mb-1">
+            <label className="block text-[11px] font-semibold text-slate-500 dark:text-slate-400 mb-1">
               Jam Tugas
             </label>
             <input
@@ -544,7 +544,7 @@ export const LabuPage: React.FC<LabuPageProps> = ({
                   tugasTambahanAutoSynced: false,
                 })
               }
-              className="w-full min-h-[36px] rounded-xl border border-slate-200 px-2.5 text-xs font-mono"
+              className="w-full min-h-[36px] rounded-xl border border-slate-200 dark:border-slate-700 glass:border-white/75 px-2.5 text-xs font-mono"
             />
           </div>
         </div>
@@ -552,12 +552,12 @@ export const LabuPage: React.FC<LabuPageProps> = ({
 
       {/* Empty month smart prompt */}
       {monthEntries.length === 0 && (
-        <div className="rounded-2xl bg-amber-50 border border-amber-200 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="rounded-2xl bg-amber-50 dark:bg-amber-950/45 glass:bg-amber-50/65 border border-amber-200 dark:border-amber-800/70 glass:border-amber-200/80 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
-            <p className="text-xs font-bold text-amber-950">
+            <p className="text-xs font-bold text-amber-950 dark:text-amber-100">
               Data Labu {BULAN_INDONESIA[viewMonth]} {viewYear} belum terisi
             </p>
-            <p className="text-xs text-amber-800 mt-0.5 leading-relaxed">
+            <p className="text-xs text-amber-800 dark:text-amber-300 mt-0.5 leading-relaxed">
               {availableMonths.length > 0
                 ? `Lanjutkan otomatis dari ${availableMonths[0].label} menggunakan Terusan, atau sinkronkan langsung dari Jadwal & Absensi.`
                 : 'Anda dapat mengimpor file Excel LABU MIFTAH, atau klik Sinkron Jadwal & Absensi untuk mengisi otomatis.'}
@@ -567,7 +567,7 @@ export const LabuPage: React.FC<LabuPageProps> = ({
             <button
               type="button"
               onClick={handleSyncFromApp}
-              className="min-h-[38px] px-3.5 rounded-xl bg-white border border-amber-300 text-amber-950 text-xs font-semibold"
+              className="min-h-[38px] px-3.5 rounded-xl bg-white dark:bg-slate-900 glass:bg-white/62 glass:backdrop-blur-xl border border-amber-300 dark:border-amber-700/80 text-amber-950 dark:text-amber-100 text-xs font-semibold"
             >
               Sinkron Jadwal &amp; Absensi
             </button>
@@ -587,7 +587,7 @@ export const LabuPage: React.FC<LabuPageProps> = ({
       )}
 
       {/* Official 22-column Labu Table */}
-      <div className="rounded-2xl bg-white border border-slate-200/90 overflow-hidden">
+      <div className="rounded-2xl bg-white dark:bg-slate-900 glass:bg-white/62 glass:backdrop-blur-xl border border-slate-200/90 dark:border-slate-800 glass:border-white/75 overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full border-collapse text-[11px]">
             <thead>
@@ -641,10 +641,10 @@ export const LabuPage: React.FC<LabuPageProps> = ({
                 <th className="border border-emerald-700 px-1.5 py-1">%</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100">
+            <tbody className="divide-y divide-slate-100 dark:divide-slate-800 glass:divide-white/55">
               {monthEntries.length === 0 ? (
                 <tr>
-                  <td colSpan={21} className="p-8 text-center text-xs text-slate-500">
+                  <td colSpan={21} className="p-8 text-center text-xs text-slate-500 dark:text-slate-400">
                     Belum ada baris wajib mengajar pada {BULAN_INDONESIA[viewMonth]} {viewYear}.
                   </td>
                 </tr>
@@ -655,69 +655,69 @@ export const LabuPage: React.FC<LabuPageProps> = ({
                   const siswaDenom = Math.max(1, item.muridTotal || item.muridL + item.muridP);
                   return (
                     <tr key={item.id} className="hover:bg-slate-50/80">
-                      <td className="border-r border-slate-100 px-2.5 py-2 font-bold text-slate-900">
+                      <td className="border-r border-slate-100 dark:border-slate-800 glass:border-white/60 px-2.5 py-2 font-bold text-slate-900 dark:text-slate-100">
                         {item.dayOfWeek !== prevDow ? HARI_LABU[item.dayOfWeek] : ''}
                       </td>
-                      <td className="border-r border-slate-100 px-2 py-2 text-center font-mono">
+                      <td className="border-r border-slate-100 dark:border-slate-800 glass:border-white/60 px-2 py-2 text-center font-mono">
                         {item.jumlahJam}
                       </td>
-                      <td className="border-r border-slate-100 px-2 py-2 text-center font-mono">
+                      <td className="border-r border-slate-100 dark:border-slate-800 glass:border-white/60 px-2 py-2 text-center font-mono">
                         {item.jamKe}
                       </td>
-                      <td className="border-r border-slate-100 px-2 py-2 text-center font-semibold">
+                      <td className="border-r border-slate-100 dark:border-slate-800 glass:border-white/60 px-2 py-2 text-center font-semibold">
                         {item.className}
                       </td>
-                      <td className="border-r border-slate-100 px-2 py-2 text-center font-mono">
+                      <td className="border-r border-slate-100 dark:border-slate-800 glass:border-white/60 px-2 py-2 text-center font-mono">
                         {item.muridL}
                       </td>
-                      <td className="border-r border-slate-100 px-2 py-2 text-center font-mono">
+                      <td className="border-r border-slate-100 dark:border-slate-800 glass:border-white/60 px-2 py-2 text-center font-mono">
                         {item.muridP}
                       </td>
-                      <td className="border-r border-slate-100 px-2 py-2 text-center font-mono font-bold text-emerald-900">
+                      <td className="border-r border-slate-100 dark:border-slate-800 glass:border-white/60 px-2 py-2 text-center font-mono font-bold text-emerald-900 dark:text-emerald-200">
                         {item.muridTotal}
                       </td>
 
                       {/* Presentasi Guru */}
-                      <td className="border-r border-slate-100 px-1.5 py-2 text-center font-mono">
+                      <td className="border-r border-slate-100 dark:border-slate-800 glass:border-white/60 px-1.5 py-2 text-center font-mono">
                         {item.guruSakit}
                       </td>
-                      <td className="border-r border-slate-100 px-1.5 py-2 text-center font-mono text-slate-500">
+                      <td className="border-r border-slate-100 dark:border-slate-800 glass:border-white/60 px-1.5 py-2 text-center font-mono text-slate-500 dark:text-slate-400">
                         {formatLabuPct(item.guruSakit, guruDenom)}
                       </td>
-                      <td className="border-r border-slate-100 px-1.5 py-2 text-center font-mono">
+                      <td className="border-r border-slate-100 dark:border-slate-800 glass:border-white/60 px-1.5 py-2 text-center font-mono">
                         {item.guruIzin}
                       </td>
-                      <td className="border-r border-slate-100 px-1.5 py-2 text-center font-mono text-slate-500">
+                      <td className="border-r border-slate-100 dark:border-slate-800 glass:border-white/60 px-1.5 py-2 text-center font-mono text-slate-500 dark:text-slate-400">
                         {formatLabuPct(item.guruIzin, guruDenom)}
                       </td>
-                      <td className="border-r border-slate-100 px-1.5 py-2 text-center font-mono">
+                      <td className="border-r border-slate-100 dark:border-slate-800 glass:border-white/60 px-1.5 py-2 text-center font-mono">
                         {item.guruAlpa}
                       </td>
-                      <td className="border-r border-slate-100 px-1.5 py-2 text-center font-mono text-slate-500">
+                      <td className="border-r border-slate-100 dark:border-slate-800 glass:border-white/60 px-1.5 py-2 text-center font-mono text-slate-500 dark:text-slate-400">
                         {formatLabuPct(item.guruAlpa, guruDenom)}
                       </td>
 
                       {/* Presentasi Siswa */}
-                      <td className="border-r border-slate-100 px-1.5 py-2 text-center font-mono">
+                      <td className="border-r border-slate-100 dark:border-slate-800 glass:border-white/60 px-1.5 py-2 text-center font-mono">
                         {item.siswaSakit}
                       </td>
-                      <td className="border-r border-slate-100 px-1.5 py-2 text-center font-mono text-slate-500">
+                      <td className="border-r border-slate-100 dark:border-slate-800 glass:border-white/60 px-1.5 py-2 text-center font-mono text-slate-500 dark:text-slate-400">
                         {formatLabuPct(item.siswaSakit, siswaDenom)}
                       </td>
-                      <td className="border-r border-slate-100 px-1.5 py-2 text-center font-mono">
+                      <td className="border-r border-slate-100 dark:border-slate-800 glass:border-white/60 px-1.5 py-2 text-center font-mono">
                         {item.siswaIzin}
                       </td>
-                      <td className="border-r border-slate-100 px-1.5 py-2 text-center font-mono text-slate-500">
+                      <td className="border-r border-slate-100 dark:border-slate-800 glass:border-white/60 px-1.5 py-2 text-center font-mono text-slate-500 dark:text-slate-400">
                         {formatLabuPct(item.siswaIzin, siswaDenom)}
                       </td>
-                      <td className="border-r border-slate-100 px-1.5 py-2 text-center font-mono">
+                      <td className="border-r border-slate-100 dark:border-slate-800 glass:border-white/60 px-1.5 py-2 text-center font-mono">
                         {item.siswaAlpa}
                       </td>
-                      <td className="border-r border-slate-100 px-1.5 py-2 text-center font-mono text-slate-500">
+                      <td className="border-r border-slate-100 dark:border-slate-800 glass:border-white/60 px-1.5 py-2 text-center font-mono text-slate-500 dark:text-slate-400">
                         {formatLabuPct(item.siswaAlpa, siswaDenom)}
                       </td>
 
-                      <td className="border-r border-slate-100 px-2.5 py-2 font-medium text-slate-800">
+                      <td className="border-r border-slate-100 dark:border-slate-800 glass:border-white/60 px-2.5 py-2 font-medium text-slate-800 dark:text-slate-200">
                         {item.subject}
                       </td>
                       <td className="px-2 py-1.5">
@@ -725,7 +725,7 @@ export const LabuPage: React.FC<LabuPageProps> = ({
                           <button
                             type="button"
                             onClick={() => openEditRow(item)}
-                            className="w-7 h-7 rounded-lg hover:bg-slate-100 flex items-center justify-center text-slate-500"
+                            className="w-7 h-7 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-700 glass:hover:bg-white/70 flex items-center justify-center text-slate-500 dark:text-slate-400"
                             aria-label="Edit baris Labu"
                           >
                             <Edit3 className="w-3.5 h-3.5" />
@@ -733,7 +733,7 @@ export const LabuPage: React.FC<LabuPageProps> = ({
                           <button
                             type="button"
                             onClick={() => handleDeleteRow(item.id)}
-                            className="w-7 h-7 rounded-lg hover:bg-rose-50 hover:text-rose-700 flex items-center justify-center text-slate-400"
+                            className="w-7 h-7 rounded-lg hover:bg-rose-50 dark:hover:bg-rose-950/60 glass:hover:bg-rose-50/80 hover:text-rose-700 dark:hover:text-rose-300 flex items-center justify-center text-slate-400 dark:text-slate-500"
                             aria-label="Hapus baris Labu"
                           >
                             <Trash2 className="w-3.5 h-3.5" />
@@ -746,23 +746,23 @@ export const LabuPage: React.FC<LabuPageProps> = ({
               )}
 
               {/* Footer Rows */}
-              <tr className="bg-slate-50 font-semibold text-slate-700 border-t border-slate-200">
-                <td className="border-r border-slate-200 px-2.5 py-2">Tugas Tambahan</td>
-                <td className="border-r border-slate-200 px-2 py-2 text-center font-mono">
+              <tr className="bg-slate-50 dark:bg-slate-800/80 glass:bg-white/45 font-semibold text-slate-700 dark:text-slate-300 border-t border-slate-200 dark:border-slate-700 glass:border-white/75">
+                <td className="border-r border-slate-200 dark:border-slate-700 glass:border-white/75 px-2.5 py-2">Tugas Tambahan</td>
+                <td className="border-r border-slate-200 dark:border-slate-700 glass:border-white/75 px-2 py-2 text-center font-mono">
                   {currentExtra.tugasTambahanJam || currentExtra.tugasTambahanLabel || '-'}
                 </td>
-                <td colSpan={19} className="px-3 py-2 text-slate-600">
+                <td colSpan={19} className="px-3 py-2 text-slate-600 dark:text-slate-300">
                   {currentExtra.tugasTambahanJam && currentExtra.tugasTambahanLabel !== '-'
                     ? currentExtra.tugasTambahanLabel
                     : ''}
                 </td>
               </tr>
-              <tr className="bg-emerald-50 font-bold text-emerald-950 border-t border-emerald-200">
-                <td className="border-r border-emerald-200 px-2.5 py-2">Jumlah</td>
-                <td className="border-r border-emerald-200 px-2 py-2 text-center font-mono">
+              <tr className="bg-emerald-50 dark:bg-emerald-950/55 glass:bg-emerald-50/65 font-bold text-emerald-950 dark:text-emerald-100 border-t border-emerald-200 dark:border-emerald-800/70 glass:border-emerald-200/80">
+                <td className="border-r border-emerald-200 dark:border-emerald-800/70 glass:border-emerald-200/80 px-2.5 py-2">Jumlah</td>
+                <td className="border-r border-emerald-200 dark:border-emerald-800/70 glass:border-emerald-200/80 px-2 py-2 text-center font-mono">
                   {stats.totalJam}
                 </td>
-                <td colSpan={19} className="px-3 py-2 text-[11px] font-medium text-emerald-800">
+                <td colSpan={19} className="px-3 py-2 text-[11px] font-medium text-emerald-800 dark:text-emerald-300">
                   Total Wajib Mengajar + Tugas Tambahan · {BULAN_INDONESIA[viewMonth]} {viewYear}
                 </td>
               </tr>
@@ -776,21 +776,21 @@ export const LabuPage: React.FC<LabuPageProps> = ({
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/50 backdrop-blur-xs p-4 overflow-y-auto">
           <form
             onSubmit={handleSaveRow}
-            className="w-full max-w-lg rounded-3xl bg-white border border-slate-200 shadow-2xl overflow-hidden my-auto"
+            className="w-full max-w-lg rounded-3xl bg-white dark:bg-slate-900 glass:bg-white/62 glass:backdrop-blur-xl border border-slate-200 dark:border-slate-700 glass:border-white/75 shadow-2xl overflow-hidden my-auto"
           >
-            <div className="px-6 py-4 border-b border-slate-200 flex items-center justify-between">
+            <div className="px-6 py-4 border-b border-slate-200 dark:border-slate-700 glass:border-white/75 flex items-center justify-between">
               <div>
-                <h3 className="text-base font-bold text-slate-900">
+                <h3 className="text-base font-bold text-slate-900 dark:text-slate-100">
                   {editingRowId ? 'Edit Baris Labu' : 'Tambah Baris Wajib Mengajar'}
                 </h3>
-                <p className="text-xs text-slate-500">
+                <p className="text-xs text-slate-500 dark:text-slate-400">
                   {BULAN_INDONESIA[viewMonth]} {viewYear}
                 </p>
               </div>
               <button
                 type="button"
                 onClick={() => setRowModalOpen(false)}
-                className="w-9 h-9 rounded-lg flex items-center justify-center text-slate-500 hover:bg-slate-100"
+                className="w-9 h-9 rounded-lg flex items-center justify-center text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-700 glass:hover:bg-white/70"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -799,11 +799,11 @@ export const LabuPage: React.FC<LabuPageProps> = ({
             <div className="p-6 space-y-4 max-h-[72vh] overflow-y-auto text-xs">
               <div className="grid grid-cols-3 gap-3">
                 <div>
-                  <label className="block font-semibold text-slate-600 mb-1">Hari</label>
+                  <label className="block font-semibold text-slate-600 dark:text-slate-300 mb-1">Hari</label>
                   <select
                     value={dayOfWeek}
                     onChange={(e) => setDayOfWeek(Number(e.target.value) as DayOfWeek)}
-                    className="w-full min-h-[40px] rounded-xl border border-slate-200 bg-white px-2.5"
+                    className="w-full min-h-[40px] rounded-xl border border-slate-200 dark:border-slate-700 glass:border-white/75 bg-white dark:bg-slate-900 glass:bg-white/62 glass:backdrop-blur-xl px-2.5"
                   >
                     {([1, 2, 3, 4, 5, 6, 7] as DayOfWeek[]).map((d) => (
                       <option key={d} value={d}>
@@ -813,32 +813,32 @@ export const LabuPage: React.FC<LabuPageProps> = ({
                   </select>
                 </div>
                 <div>
-                  <label className="block font-semibold text-slate-600 mb-1">Jam Ke-</label>
+                  <label className="block font-semibold text-slate-600 dark:text-slate-300 mb-1">Jam Ke-</label>
                   <input
                     type="text"
                     required
                     value={jamKe}
                     onChange={(e) => setJamKe(e.target.value)}
                     placeholder="3-4"
-                    className="w-full min-h-[40px] rounded-xl border border-slate-200 px-3 font-mono"
+                    className="w-full min-h-[40px] rounded-xl border border-slate-200 dark:border-slate-700 glass:border-white/75 px-3 font-mono"
                   />
                 </div>
                 <div>
-                  <label className="block font-semibold text-slate-600 mb-1">Jumlah Jam</label>
+                  <label className="block font-semibold text-slate-600 dark:text-slate-300 mb-1">Jumlah Jam</label>
                   <input
                     type="number"
                     min={1}
                     required
                     value={jumlahJam}
                     onChange={(e) => setJumlahJam(Number(e.target.value) || 1)}
-                    className="w-full min-h-[40px] rounded-xl border border-slate-200 px-3 font-mono"
+                    className="w-full min-h-[40px] rounded-xl border border-slate-200 dark:border-slate-700 glass:border-white/75 px-3 font-mono"
                   />
                 </div>
               </div>
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block font-semibold text-slate-600 mb-1">Kelas</label>
+                  <label className="block font-semibold text-slate-600 dark:text-slate-300 mb-1">Kelas</label>
                   <select
                     value={classId}
                     onChange={(e) => {
@@ -846,7 +846,7 @@ export const LabuPage: React.FC<LabuPageProps> = ({
                       setClassId(nextId);
                       fillClassCounts(nextId, subject);
                     }}
-                    className="w-full min-h-[40px] rounded-xl border border-slate-200 bg-white px-2.5"
+                    className="w-full min-h-[40px] rounded-xl border border-slate-200 dark:border-slate-700 glass:border-white/75 bg-white dark:bg-slate-900 glass:bg-white/62 glass:backdrop-blur-xl px-2.5"
                   >
                     <option value="">-- Kustom / Ketik --</option>
                     {db.classes.map((c) => (
@@ -857,19 +857,19 @@ export const LabuPage: React.FC<LabuPageProps> = ({
                   </select>
                 </div>
                 <div>
-                  <label className="block font-semibold text-slate-600 mb-1">Nama Kelas (Tampil)</label>
+                  <label className="block font-semibold text-slate-600 dark:text-slate-300 mb-1">Nama Kelas (Tampil)</label>
                   <input
                     type="text"
                     required
                     value={className}
                     onChange={(e) => setClassName(e.target.value)}
-                    className="w-full min-h-[40px] rounded-xl border border-slate-200 px-3"
+                    className="w-full min-h-[40px] rounded-xl border border-slate-200 dark:border-slate-700 glass:border-white/75 px-3"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block font-semibold text-slate-600 mb-1">
+                <label className="block font-semibold text-slate-600 dark:text-slate-300 mb-1">
                   Mata Pelajaran (Kolom KET)
                 </label>
                 <input
@@ -878,7 +878,7 @@ export const LabuPage: React.FC<LabuPageProps> = ({
                   list="labu-subj-list"
                   value={subject}
                   onChange={(e) => setSubject(e.target.value)}
-                  className="w-full min-h-[40px] rounded-xl border border-slate-200 px-3"
+                  className="w-full min-h-[40px] rounded-xl border border-slate-200 dark:border-slate-700 glass:border-white/75 px-3"
                 />
                 <datalist id="labu-subj-list">
                   {DEFAULT_SUBJECTS.map((s) => (
@@ -887,109 +887,109 @@ export const LabuPage: React.FC<LabuPageProps> = ({
                 </datalist>
               </div>
 
-              <div className="grid grid-cols-3 gap-3 rounded-2xl bg-slate-50 p-3 border border-slate-200">
+              <div className="grid grid-cols-3 gap-3 rounded-2xl bg-slate-50 dark:bg-slate-800/80 glass:bg-white/45 p-3 border border-slate-200 dark:border-slate-700 glass:border-white/75">
                 <div>
-                  <label className="block font-semibold text-slate-600 mb-1">Murid L</label>
+                  <label className="block font-semibold text-slate-600 dark:text-slate-300 mb-1">Murid L</label>
                   <input
                     type="number"
                     min={0}
                     value={muridL}
                     onChange={(e) => setMuridL(Number(e.target.value) || 0)}
-                    className="w-full min-h-[38px] rounded-xl border border-slate-200 bg-white px-2.5 font-mono"
+                    className="w-full min-h-[38px] rounded-xl border border-slate-200 dark:border-slate-700 glass:border-white/75 bg-white dark:bg-slate-900 glass:bg-white/62 glass:backdrop-blur-xl px-2.5 font-mono"
                   />
                 </div>
                 <div>
-                  <label className="block font-semibold text-slate-600 mb-1">Murid P</label>
+                  <label className="block font-semibold text-slate-600 dark:text-slate-300 mb-1">Murid P</label>
                   <input
                     type="number"
                     min={0}
                     value={muridP}
                     onChange={(e) => setMuridP(Number(e.target.value) || 0)}
-                    className="w-full min-h-[38px] rounded-xl border border-slate-200 bg-white px-2.5 font-mono"
+                    className="w-full min-h-[38px] rounded-xl border border-slate-200 dark:border-slate-700 glass:border-white/75 bg-white dark:bg-slate-900 glass:bg-white/62 glass:backdrop-blur-xl px-2.5 font-mono"
                   />
                 </div>
                 <div>
-                  <label className="block font-semibold text-slate-600 mb-1">Jumlah Murid</label>
-                  <div className="min-h-[38px] rounded-xl bg-emerald-50 border border-emerald-200 px-2.5 flex items-center font-mono font-bold text-emerald-900">
+                  <label className="block font-semibold text-slate-600 dark:text-slate-300 mb-1">Jumlah Murid</label>
+                  <div className="min-h-[38px] rounded-xl bg-emerald-50 dark:bg-emerald-950/55 glass:bg-emerald-50/65 border border-emerald-200 dark:border-emerald-800/70 glass:border-emerald-200/80 px-2.5 flex items-center font-mono font-bold text-emerald-900 dark:text-emerald-200">
                     {muridL + muridP}
                   </div>
                 </div>
               </div>
 
-              <div className="grid grid-cols-3 gap-3 rounded-2xl bg-slate-50 p-3 border border-slate-200">
-                <p className="col-span-3 font-bold text-slate-700">Presentasi Guru (Jumlah Hari/Jam)</p>
+              <div className="grid grid-cols-3 gap-3 rounded-2xl bg-slate-50 dark:bg-slate-800/80 glass:bg-white/45 p-3 border border-slate-200 dark:border-slate-700 glass:border-white/75">
+                <p className="col-span-3 font-bold text-slate-700 dark:text-slate-300">Presentasi Guru (Jumlah Hari/Jam)</p>
                 <div>
-                  <label className="block text-slate-600 mb-1">Sakit</label>
+                  <label className="block text-slate-600 dark:text-slate-300 mb-1">Sakit</label>
                   <input
                     type="number"
                     min={0}
                     value={guruSakit}
                     onChange={(e) => setGuruSakit(Number(e.target.value) || 0)}
-                    className="w-full min-h-[36px] rounded-xl border border-slate-200 bg-white px-2.5 font-mono"
+                    className="w-full min-h-[36px] rounded-xl border border-slate-200 dark:border-slate-700 glass:border-white/75 bg-white dark:bg-slate-900 glass:bg-white/62 glass:backdrop-blur-xl px-2.5 font-mono"
                   />
                 </div>
                 <div>
-                  <label className="block text-slate-600 mb-1">Izin</label>
+                  <label className="block text-slate-600 dark:text-slate-300 mb-1">Izin</label>
                   <input
                     type="number"
                     min={0}
                     value={guruIzin}
                     onChange={(e) => setGuruIzin(Number(e.target.value) || 0)}
-                    className="w-full min-h-[36px] rounded-xl border border-slate-200 bg-white px-2.5 font-mono"
+                    className="w-full min-h-[36px] rounded-xl border border-slate-200 dark:border-slate-700 glass:border-white/75 bg-white dark:bg-slate-900 glass:bg-white/62 glass:backdrop-blur-xl px-2.5 font-mono"
                   />
                 </div>
                 <div>
-                  <label className="block text-slate-600 mb-1">Alpa</label>
+                  <label className="block text-slate-600 dark:text-slate-300 mb-1">Alpa</label>
                   <input
                     type="number"
                     min={0}
                     value={guruAlpa}
                     onChange={(e) => setGuruAlpa(Number(e.target.value) || 0)}
-                    className="w-full min-h-[36px] rounded-xl border border-slate-200 bg-white px-2.5 font-mono"
+                    className="w-full min-h-[36px] rounded-xl border border-slate-200 dark:border-slate-700 glass:border-white/75 bg-white dark:bg-slate-900 glass:bg-white/62 glass:backdrop-blur-xl px-2.5 font-mono"
                   />
                 </div>
               </div>
 
-              <div className="grid grid-cols-3 gap-3 rounded-2xl bg-slate-50 p-3 border border-slate-200">
-                <p className="col-span-3 font-bold text-slate-700">Presentasi Siswa (Jumlah Absen)</p>
+              <div className="grid grid-cols-3 gap-3 rounded-2xl bg-slate-50 dark:bg-slate-800/80 glass:bg-white/45 p-3 border border-slate-200 dark:border-slate-700 glass:border-white/75">
+                <p className="col-span-3 font-bold text-slate-700 dark:text-slate-300">Presentasi Siswa (Jumlah Absen)</p>
                 <div>
-                  <label className="block text-slate-600 mb-1">Sakit</label>
+                  <label className="block text-slate-600 dark:text-slate-300 mb-1">Sakit</label>
                   <input
                     type="number"
                     min={0}
                     value={siswaSakit}
                     onChange={(e) => setSiswaSakit(Number(e.target.value) || 0)}
-                    className="w-full min-h-[36px] rounded-xl border border-slate-200 bg-white px-2.5 font-mono"
+                    className="w-full min-h-[36px] rounded-xl border border-slate-200 dark:border-slate-700 glass:border-white/75 bg-white dark:bg-slate-900 glass:bg-white/62 glass:backdrop-blur-xl px-2.5 font-mono"
                   />
                 </div>
                 <div>
-                  <label className="block text-slate-600 mb-1">Izin</label>
+                  <label className="block text-slate-600 dark:text-slate-300 mb-1">Izin</label>
                   <input
                     type="number"
                     min={0}
                     value={siswaIzin}
                     onChange={(e) => setSiswaIzin(Number(e.target.value) || 0)}
-                    className="w-full min-h-[36px] rounded-xl border border-slate-200 bg-white px-2.5 font-mono"
+                    className="w-full min-h-[36px] rounded-xl border border-slate-200 dark:border-slate-700 glass:border-white/75 bg-white dark:bg-slate-900 glass:bg-white/62 glass:backdrop-blur-xl px-2.5 font-mono"
                   />
                 </div>
                 <div>
-                  <label className="block text-slate-600 mb-1">Alpa</label>
+                  <label className="block text-slate-600 dark:text-slate-300 mb-1">Alpa</label>
                   <input
                     type="number"
                     min={0}
                     value={siswaAlpa}
                     onChange={(e) => setSiswaAlpa(Number(e.target.value) || 0)}
-                    className="w-full min-h-[36px] rounded-xl border border-slate-200 bg-white px-2.5 font-mono"
+                    className="w-full min-h-[36px] rounded-xl border border-slate-200 dark:border-slate-700 glass:border-white/75 bg-white dark:bg-slate-900 glass:bg-white/62 glass:backdrop-blur-xl px-2.5 font-mono"
                   />
                 </div>
               </div>
             </div>
 
-            <div className="px-6 py-4 bg-slate-50 border-t border-slate-200 flex justify-end gap-2">
+            <div className="px-6 py-4 bg-slate-50 dark:bg-slate-800/80 glass:bg-white/45 border-t border-slate-200 dark:border-slate-700 glass:border-white/75 flex justify-end gap-2">
               <button
                 type="button"
                 onClick={() => setRowModalOpen(false)}
-                className="min-h-[42px] px-4 rounded-xl border border-slate-200 bg-white text-xs font-semibold"
+                className="min-h-[42px] px-4 rounded-xl border border-slate-200 dark:border-slate-700 glass:border-white/75 bg-white dark:bg-slate-900 glass:bg-white/62 glass:backdrop-blur-xl text-xs font-semibold"
               >
                 Batal
               </button>

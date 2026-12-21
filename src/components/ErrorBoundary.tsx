@@ -47,18 +47,18 @@ export class ErrorBoundary extends React.Component<
 
     return (
       <div className="min-h-screen bg-[#F6F8F7] flex items-center justify-center p-6">
-        <div className="max-w-md w-full rounded-3xl bg-white border border-rose-200 p-6 shadow-sm space-y-4 text-center">
-          <div className="w-12 h-12 rounded-2xl bg-rose-50 text-rose-700 flex items-center justify-center mx-auto">
+        <div className="max-w-md w-full rounded-3xl bg-white dark:bg-slate-900 glass:bg-white/62 glass:backdrop-blur-xl border border-rose-200 dark:border-rose-800/70 glass:border-rose-200/80 p-6 shadow-sm space-y-4 text-center">
+          <div className="w-12 h-12 rounded-2xl bg-rose-50 dark:bg-rose-950/50 glass:bg-rose-50/65 text-rose-700 dark:text-rose-300 flex items-center justify-center mx-auto">
             <AlertTriangle className="w-6 h-6" />
           </div>
           <div className="space-y-1.5">
-            <h1 className="text-lg font-bold text-slate-900">
+            <h1 className="text-lg font-bold text-slate-900 dark:text-slate-100">
               Terjadi Gangguan Koneksi / Data
             </h1>
-            <p className="text-xs text-slate-600 leading-relaxed">
+            <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
               Data lokal di perangkat Anda tetap aman. Silakan muat ulang aplikasi untuk melanjutkan.
             </p>
-            <p className="text-[11px] font-mono text-rose-700 bg-rose-50 border border-rose-200/80 rounded-xl p-2.5 break-all">
+            <p className="text-[11px] font-mono text-rose-700 dark:text-rose-300 bg-rose-50 dark:bg-rose-950/50 glass:bg-rose-50/65 border border-rose-200/80 dark:border-rose-800/65 rounded-xl p-2.5 break-all">
               {parsedSummary}
             </p>
           </div>

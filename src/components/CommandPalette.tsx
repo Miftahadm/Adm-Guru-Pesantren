@@ -15,15 +15,19 @@ import {
   HardDriveDownload,
   HeartHandshake,
   Home,
+  Layers,
+  Moon,
   PlayCircle,
   RefreshCw,
   Search,
   Sparkles,
+  Sun,
   UserCog,
   Users,
   X,
 } from 'lucide-react';
 import { AppDatabase, NavTab } from '../types';
+import { UiThemeMode } from '../utils/uiTheme';
 
 interface CommandPaletteProps {
   open: boolean;
@@ -33,6 +37,8 @@ interface CommandPaletteProps {
   onOpenProfile: () => void;
   onSyncCloud?: () => void;
   canSyncCloud?: boolean;
+  uiTheme?: UiThemeMode;
+  onChangeUiTheme?: (mode: UiThemeMode) => void;
 }
 
 interface PaletteItem {
@@ -53,6 +59,8 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
   onOpenProfile,
   onSyncCloud,
   canSyncCloud = false,
+  uiTheme,
+  onChangeUiTheme,
 }) => {
   const [query, setQuery] = useState('');
   const [activeIndex, setActiveIndex] = useState(0);
@@ -106,6 +114,47 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
           onClose();
         },
       });
+    }
+
+    if (onChangeUiTheme) {
+      list.push(
+        {
+          id: 'act_theme_default',
+          group: 'Aksi Cepat',
+          title: 'Gaya Tampilan: Default (Terang)',
+          subtitle: uiTheme === 'default' ? 'Sedang aktif' : 'Gunakan tema putih-emerald standar',
+          icon: Sun,
+          keywords: 'tema theme terang light default gaya',
+          action: () => {
+            onChangeUiTheme('default');
+            onClose();
+          },
+        },
+        {
+          id: 'act_theme_dark',
+          group: 'Aksi Cepat',
+          title: 'Gaya Tampilan: Dark Mode',
+          subtitle: uiTheme === 'dark' ? 'Sedang aktif' : 'Gunakan latar gelap malam',
+          icon: Moon,
+          keywords: 'tema theme gelap dark malam gaya',
+          action: () => {
+            onChangeUiTheme('dark');
+            onClose();
+          },
+        },
+        {
+          id: 'act_theme_glass',
+          group: 'Aksi Cepat',
+          title: 'Gaya Tampilan: Glassmorphism',
+          subtitle: uiTheme === 'glass' ? 'Sedang aktif' : 'Gunakan efek kaca buram transparan',
+          icon: Layers,
+          keywords: 'tema theme kaca glass glassmorphism buram gaya',
+          action: () => {
+            onChangeUiTheme('glass');
+            onClose();
+          },
+        }
+      );
     }
 
     list.push(
@@ -265,7 +314,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
     );
 
     return list;
-  }, [db, onNavigate, onOpenProfile, onClose, onSyncCloud, canSyncCloud]);
+  }, [db, onNavigate, onOpenProfile, onClose, onSyncCloud, canSyncCloud, uiTheme, onChangeUiTheme]);
 
   const filteredItems = useMemo<PaletteItem[]>(() => {
     const q = query.trim().toLowerCase();
@@ -349,24 +398,24 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
       aria-label="Pencarian cepat menu dan santri"
     >
       <div
-        className="w-full max-w-lg rounded-2xl bg-white border border-slate-200 shadow-2xl overflow-hidden"
+        className="w-full max-w-lg rounded-2xl bg-white dark:bg-slate-900 glass:bg-white/75 glass:backdrop-blur-2xl border border-slate-200 dark:border-slate-700 glass:border-white/85 shadow-2xl overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-center gap-3 px-4 py-3 border-b border-slate-200/80">
-          <Search className="w-4 h-4 text-slate-400 shrink-0" />
+        <div className="flex items-center gap-3 px-4 py-3 border-b border-slate-200/80 dark:border-slate-800 glass:border-white/70">
+          <Search className="w-4 h-4 text-slate-400 dark:text-slate-500 shrink-0" />
           <input
             ref={inputRef}
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Cari fitur, menu, atau nama santri..."
-            className="flex-1 bg-transparent text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none"
+            placeholder="Cari fitur, menu, tema, atau nama santri..."
+            className="flex-1 bg-transparent text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none"
           />
           {query && (
             <button
               type="button"
               onClick={() => setQuery('')}
-              className="w-7 h-7 rounded-lg hover:bg-slate-100 text-slate-400 flex items-center justify-center"
+              className="w-7 h-7 rounded-lg hover:bg-slate-100 glass:hover:bg-white/70 dark:hover:bg-slate-800 text-slate-400 dark:text-slate-500 flex items-center justify-center"
               aria-label="Bersihkan pencarian"
             >
               <X className="w-3.5 h-3.5" />
@@ -375,7 +424,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
           <button
             type="button"
             onClick={onClose}
-            className="px-2 py-1 rounded-md border border-slate-200 text-[11px] font-medium text-slate-500 hover:bg-slate-50"
+            className="px-2 py-1 rounded-md border border-slate-200 glass:border-white/75 dark:border-slate-700 text-[11px] font-medium text-slate-500 dark:text-slate-400 hover:bg-slate-50 glass:hover:bg-white/65 dark:hover:bg-slate-800"
           >
             Esc
           </button>
@@ -384,9 +433,9 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
         <div className="max-h-[60vh] overflow-y-auto py-2">
           {filteredItems.length === 0 ? (
             <div className="py-10 px-4 text-center">
-              <p className="text-sm font-semibold text-slate-700">Tidak ditemukan</p>
-              <p className="text-xs text-slate-500 mt-1">
-                Coba kata kunci lain seperti &ldquo;absensi&rdquo;, &ldquo;nilai&rdquo;, atau nama santri.
+              <p className="text-sm font-semibold text-slate-700 dark:text-slate-200">Tidak ditemukan</p>
+              <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
+                Coba kata kunci lain seperti &ldquo;absensi&rdquo;, &ldquo;nilai&rdquo;, &ldquo;dark mode&rdquo;, atau nama santri.
               </p>
             </div>
           ) : (
@@ -395,7 +444,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
               if (items.length === 0) return null;
               return (
                 <div key={groupName} className="mb-1 last:mb-0">
-                  <p className="px-4 py-1.5 text-[11px] font-semibold text-slate-400">
+                  <p className="px-4 py-1.5 text-[11px] font-semibold text-slate-400 dark:text-slate-500">
                     {groupName}
                   </p>
                   {items.map((item) => {
@@ -410,27 +459,29 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
                         onMouseEnter={() => setActiveIndex(idx)}
                         onClick={item.action}
                         className={`w-full px-4 py-2.5 flex items-center justify-between gap-3 text-left transition-colors ${
-                          isActive ? 'bg-emerald-50 text-emerald-950' : 'text-slate-700 hover:bg-slate-50'
+                          isActive
+                            ? 'bg-emerald-50 text-emerald-950 dark:bg-emerald-950/60 dark:text-emerald-100 glass:bg-white/80 glass:text-emerald-950'
+                            : 'text-slate-700 dark:text-slate-200 hover:bg-slate-50 glass:hover:bg-white/65 dark:hover:bg-slate-800/70'
                         }`}
                       >
                         <div className="flex items-center gap-3 min-w-0">
                           <div
                             className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 ${
                               isActive
-                                ? 'bg-emerald-800 text-white'
-                                : 'bg-slate-100 text-slate-600'
+                                ? 'bg-emerald-800 text-white dark:bg-emerald-600'
+                                : 'bg-slate-100 glass:bg-white/52 text-slate-600 dark:bg-slate-800 dark:text-slate-300'
                             }`}
                           >
                             <Icon className="w-4 h-4" />
                           </div>
                           <div className="min-w-0">
                             <p className="text-sm font-semibold truncate">{item.title}</p>
-                            <p className="text-xs text-slate-500 truncate">{item.subtitle}</p>
+                            <p className="text-xs text-slate-500 dark:text-slate-400 truncate">{item.subtitle}</p>
                           </div>
                         </div>
                         <ChevronRight
                           className={`w-4 h-4 shrink-0 ${
-                            isActive ? 'text-emerald-700' : 'text-slate-300'
+                            isActive ? 'text-emerald-700 dark:text-emerald-400' : 'text-slate-300 dark:text-slate-600'
                           }`}
                         />
                       </button>

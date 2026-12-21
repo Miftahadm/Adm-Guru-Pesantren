@@ -401,9 +401,11 @@ function buildPersonalizedDatabaseForNewTeacher(
   const googleName = (user.displayName || '').trim();
   const defaultFullName = 'Miftahur Rosyidin, S.Sy, S.H.I';
 
-  // If signing up fresh (no legacy device edits) or name is still default template, adapt to Google user
+  // If signing up fresh (no legacy device edits) or name is still blank/default template, adapt to Google user
   const shouldAdaptName =
-    !legacyDb || (base.profile.fullName === defaultFullName && googleName && !googleName.toLowerCase().includes('miftah'));
+    !legacyDb ||
+    (!base.profile.fullName.trim() && Boolean(googleName)) ||
+    (base.profile.fullName === defaultFullName && Boolean(googleName) && !googleName.toLowerCase().includes('miftah'));
 
   if (!shouldAdaptName) {
     return base;

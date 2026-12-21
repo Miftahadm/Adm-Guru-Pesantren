@@ -43,6 +43,7 @@ export interface TeacherProfile {
   alarmVolume: number; // 0 to 1
   voiceRate: number; // 0.7 to 1.3
   notificationPermission: 'default' | 'granted' | 'denied';
+  uiTheme?: 'default' | 'dark' | 'glass';
 }
 
 export interface ClassRoom {
