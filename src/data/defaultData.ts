@@ -777,7 +777,7 @@ export function createInitialDatabase(): AppDatabase {
       },
     ],
     branding: {
-      appName: 'Adm Guru Pesantren Trubus Iman',
+      appName: 'Administrasi Ngajar',
       logoDataUrl: null,
       thumbnailDataUrl: null,
       foundationName: 'YAYASAN SOSIAL DAN PENDIDIKAN ISLAM TRUBUS IMAN',
@@ -790,7 +790,7 @@ export function createInitialDatabase(): AppDatabase {
       principalNip: 'NIY. 2011.01.001',
       city: 'Tanah Grogot',
       apkDownloadUrl: null,
-      apkFileName: 'Adm_Guru_Pesantren_Trubus_Iman.apk',
+      apkFileName: 'Administrasi_Ngajar.apk',
       apkUploadedAt: null,
       apkFileSize: null,
       updatedAt: nowIso,
