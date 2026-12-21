@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useMemo, useState } from 'react';
 import {
   AlertCircle,
   Award,
@@ -16,14 +16,13 @@ import {
   CloudOff,
   FileCheck2,
   FileSpreadsheet,
-  HardDrive,
+  HardDriveDownload,
   HeartHandshake,
   LogIn,
-  LogOut,
   Megaphone,
+  PlayCircle,
   RefreshCw,
   Share2,
-  Shield,
   Sparkles,
   Users,
   Volume2,
@@ -61,10 +60,10 @@ interface DashboardPageProps {
 
 function getTimeGreeting(): string {
   const hour = new Date().getHours();
-  if (hour < 11) return 'Selamat pagi,';
-  if (hour < 15) return 'Selamat siang,';
-  if (hour < 18) return 'Selamat sore,';
-  return 'Selamat malam,';
+  if (hour < 11) return 'Selamat pagi';
+  if (hour < 15) return 'Selamat siang';
+  if (hour < 18) return 'Selamat sore';
+  return 'Selamat malam';
 }
 
 function getIsoDateDayOfWeek(isoDate: string): number | null {
@@ -92,43 +91,52 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
   isNewAccountCreated,
   onDismissNewAccount,
   onSyncCloud,
-  onSwitchAccount,
   onLoginGoogle,
 }) => {
-  const [shareModalOpen, setShareModalOpen] = React.useState(false);
+  const [shareModalOpen, setShareModalOpen] = useState(false);
+
   const todayDow = getTodayDayOfWeek();
   const todayISO = formatLocalDateISO();
-  const now = new Date();
-  const nowMinutes = now.getHours() * 60 + now.getMinutes();
+  const nowMinutes = new Date().getHours() * 60 + new Date().getMinutes();
 
-  const todaySchedules = db.schedules
-    .filter((s) => s.dayOfWeek === todayDow && s.active)
-    .sort((a, b) => a.startTime.localeCompare(b.startTime));
-
-  const nextSchedule =
-    todaySchedules.find((s) => {
-      const [h, m] = s.startTime.split(':').map(Number);
-      return h * 60 + m >= nowMinutes;
-    }) || todaySchedules[0];
-
-  // Check if any class has missing attendance today
-  const classMissingAttendance = db.classes.find(
-    (cls) => !db.attendances.some((att) => att.classId === cls.id && att.date === todayISO)
+  const todaySchedules = useMemo(
+    () =>
+      db.schedules
+        .filter((s) => s.dayOfWeek === todayDow && s.active)
+        .sort((a, b) => a.startTime.localeCompare(b.startTime)),
+    [db.schedules, todayDow]
   );
 
-  const exactTodayJournals = db.journals
-    .filter((j) => j.date === todayISO)
-    .sort((a, b) => (a.startTime || '').localeCompare(b.startTime || ''));
+  const nextSchedule = useMemo(
+    () =>
+      todaySchedules.find((s) => {
+        const [h, m] = s.startTime.split(':').map(Number);
+        return h * 60 + m >= nowMinutes;
+      }) || todaySchedules[0],
+    [todaySchedules, nowMinutes]
+  );
 
-  // If no journal is dated exact todayISO, fall back to journal activities recorded on the same day of week (e.g. Hari Kamis)
-  const sameWeekdayJournals = React.useMemo(() => {
+  const classMissingAttendance = useMemo(
+    () =>
+      db.classes.find(
+        (cls) => !db.attendances.some((att) => att.classId === cls.id && att.date === todayISO)
+      ),
+    [db.classes, db.attendances, todayISO]
+  );
+
+  const exactTodayJournals = useMemo(
+    () =>
+      db.journals
+        .filter((j) => j.date === todayISO)
+        .sort((a, b) => (a.startTime || '').localeCompare(b.startTime || '')),
+    [db.journals, todayISO]
+  );
+
+  const sameWeekdayJournals = useMemo(() => {
     if (exactTodayJournals.length > 0) return exactTodayJournals;
     const matching = db.journals.filter((j) => getIsoDateDayOfWeek(j.date) === todayDow);
     if (matching.length === 0) return [];
-    const latestDate = matching.reduce(
-      (max, j) => (j.date > max ? j.date : max),
-      matching[0].date
-    );
+    const latestDate = matching.reduce((max, j) => (j.date > max ? j.date : max), matching[0].date);
     return matching
       .filter((j) => j.date === latestDate)
       .sort((a, b) => (a.startTime || '').localeCompare(b.startTime || ''));
@@ -138,48 +146,160 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
     exactTodayJournals.length > 0 ? exactTodayJournals : sameWeekdayJournals;
   const isExactTodayJournal = exactTodayJournals.length > 0;
 
-  const nextJournalActivity =
-    activeDayJournals.find((j) => {
-      const [h, m] = (j.startTime || '07:30').split(':').map(Number);
-      return (h || 0) * 60 + (m || 0) >= nowMinutes;
-    }) || activeDayJournals[0];
+  const nextJournalActivity = useMemo(
+    () =>
+      activeDayJournals.find((j) => {
+        const [h, m] = (j.startTime || '07:30').split(':').map(Number);
+        return (h || 0) * 60 + (m || 0) >= nowMinutes;
+      }) || activeDayJournals[0],
+    [activeDayJournals, nowMinutes]
+  );
 
   const teachingTodayCount =
     todaySchedules.filter((s) => s.type === 'mengajar').length ||
     activeDayJournals.filter((j) => j.category === 'in_class').length;
 
-  const todayJournals = activeDayJournals;
   const inClassCount = db.journals.filter((j) => j.category === 'in_class').length;
   const nonClassCount = db.journals.filter((j) => j.category === 'non_class').length;
-
-  const backupSummary = db.lastBackupAt
-    ? `Cadangan terakhir ${new Date(db.lastBackupAt).toLocaleDateString('id-ID')}`
-    : 'Data di perangkat · belum dicadangkan';
-
   const todayKaldik = isKaldikHolidayDate(db.academicCalendar, todayISO);
   const upcomingKaldik = getUpcomingKaldikEvents(db.academicCalendar, todayISO, 3);
+  const sup = useMemo(() => evaluateSupervisionReadiness(db), [db]);
+
+  const backupLabel = db.lastBackupAt
+    ? `Cadangan ${new Date(db.lastBackupAt).toLocaleDateString('id-ID')}`
+    : 'Belum dicadangkan';
+
+  const coreModules: Array<{
+    id: NavTab;
+    title: string;
+    meta: string;
+    icon: React.ComponentType<{ className?: string }>;
+    tone: string;
+  }> = [
+    {
+      id: 'schedule',
+      title: 'Jadwal',
+      meta: `${teachingTodayCount} sesi hari ini`,
+      icon: CalendarDays,
+      tone: 'bg-emerald-50 text-emerald-800',
+    },
+    {
+      id: 'attendance',
+      title: 'Absensi',
+      meta: classMissingAttendance ? `${classMissingAttendance.name} belum diisi` : 'Hadir, sakit, izin, alpa',
+      icon: CheckSquare,
+      tone: 'bg-sky-50 text-sky-800',
+    },
+    {
+      id: 'grades',
+      title: 'Daftar Nilai',
+      meta: `${db.gradeSheets.length} lembar penilaian`,
+      icon: Award,
+      tone: 'bg-amber-50 text-amber-800',
+    },
+    {
+      id: 'journal',
+      title: 'Jurnal',
+      meta: `${inClassCount} kelas · ${nonClassCount} non kelas`,
+      icon: BookOpen,
+      tone: 'bg-teal-50 text-teal-800',
+    },
+  ];
+
+  const secondaryModules: Array<{
+    id: NavTab;
+    title: string;
+    meta: string;
+    icon: React.ComponentType<{ className?: string }>;
+  }> = [
+    {
+      id: 'perangkat',
+      title: 'Perangkat Ajar',
+      meta: `${(db.perangkatAjar || []).length} dokumen`,
+      icon: BookMarked,
+    },
+    {
+      id: 'banksoal',
+      title: 'Bank Soal',
+      meta: `${(db.questionBank || []).length} butir soal`,
+      icon: FileCheck2,
+    },
+    {
+      id: 'labu',
+      title: 'Laporan Bulanan',
+      meta: `${(db.labuEntries || []).length} baris rekap`,
+      icon: ClipboardList,
+    },
+    {
+      id: 'konseling',
+      title: 'Konseling & Adab',
+      meta: `${(db.counselingRecords || []).length} catatan`,
+      icon: HeartHandshake,
+    },
+    {
+      id: 'students',
+      title: 'Data Santri',
+      meta: `${db.students.length} santri`,
+      icon: Users,
+    },
+    {
+      id: 'kalender',
+      title: 'Kaldik Pondok',
+      meta: `${(db.academicCalendar || []).length} agenda`,
+      icon: Calendar,
+    },
+    {
+      id: 'extracurricular',
+      title: 'Ekskul & Les',
+      meta: `${db.extracurriculars.length} program`,
+      icon: Sparkles,
+    },
+    {
+      id: 'reminders',
+      title: 'Pengingat',
+      meta: `${db.reminders.filter((r) => r.active).length} aktif`,
+      icon: Bell,
+    },
+    {
+      id: 'supervisi',
+      title: 'Supervisi & SK',
+      meta: `${(db.teacherArchives || []).length} arsip SK`,
+      icon: ClipboardCheck,
+    },
+    {
+      id: 'reports',
+      title: 'Rekap & Portofolio',
+      meta: 'Ekspor PDF & Excel',
+      icon: FileSpreadsheet,
+    },
+    {
+      id: 'backup',
+      title: 'Cadangan & Sync',
+      meta: backupLabel,
+      icon: HardDriveDownload,
+    },
+    {
+      id: 'guide',
+      title: 'Petunjuk Pakai',
+      meta: 'Panduan audio-visual',
+      icon: PlayCircle,
+    },
+  ];
 
   return (
-    <div className="space-y-6">
-      {/* Hero Greeting Card (Pesantren Trubus Iman Emerald Header) */}
-      <section className="rounded-3xl bg-gradient-to-br from-[#064E3B] via-[#065F46] to-[#047857] text-white p-6 sm:p-7 shadow-sm">
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-          <div className="flex items-start gap-4">
+    <div className="space-y-5">
+      {/* Focused Hero Header */}
+      <section className="rounded-3xl bg-gradient-to-br from-[#064E3B] via-[#065F46] to-[#047857] text-white p-5 sm:p-6">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="flex items-center gap-4 min-w-0">
             {db.profile.photoDataUrl ? (
-              <div className="flex flex-col items-center gap-2 shrink-0">
-                <BrandLogo
-                  logoDataUrl={db.branding.logoDataUrl}
-                  size="md"
-                  className="ring-2 ring-white/25 shadow-xs"
-                  onClick={() => onNavigate('admin')}
-                  title="Buka Panel Admin"
-                />
-                <img
-                  src={db.profile.photoDataUrl}
-                  alt={db.profile.fullName}
-                  className="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl object-cover ring-2 ring-white/30 shadow-sm bg-white"
-                />
-              </div>
+              <img
+                src={db.profile.photoDataUrl}
+                alt={db.profile.fullName}
+                className="w-14 h-14 rounded-2xl object-cover ring-2 ring-white/25 bg-white shrink-0"
+                onClick={() => onNavigate('admin')}
+                title="Klik logo untuk Panel Admin"
+              />
             ) : (
               <BrandLogo
                 logoDataUrl={db.branding.logoDataUrl}
@@ -189,66 +309,64 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
                 title="Buka Panel Admin"
               />
             )}
-            <div>
-              <div className="flex items-center gap-2 text-xs text-emerald-200">
-                <HardDrive className="w-3.5 h-3.5 shrink-0" />
-                <span>{backupSummary}</span>
-              </div>
-              <p className="mt-2 text-sm text-emerald-100">{getTimeGreeting()}</p>
-              <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-white">
-                {db.profile.nickName || db.profile.fullName}
+            <div className="min-w-0">
+              <p className="text-xs text-emerald-100/90 tabular-nums truncate">
+                {DAY_NAMES[todayDow]}, {formatTodayIndonesian()} · {backupLabel}
+              </p>
+              <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-white mt-0.5 truncate">
+                {getTimeGreeting()}, {db.profile.nickName || db.profile.fullName}
               </h1>
-              <p className="mt-1 text-xs sm:text-sm text-emerald-100/90">
-                {db.profile.schoolName} · {DAY_NAMES[todayDow]}, {formatTodayIndonesian()}
+              <p className="text-xs text-emerald-100/80 truncate mt-0.5">
+                {db.profile.schoolName}
               </p>
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2 shrink-0">
             <button
               type="button"
               onClick={() => setShareModalOpen(true)}
-              className="min-h-[42px] px-4 rounded-xl bg-white/15 hover:bg-white/25 border border-white/20 text-xs sm:text-sm font-semibold text-white inline-flex items-center gap-1.5 transition-colors whitespace-nowrap"
+              className="min-h-[38px] px-3.5 rounded-xl bg-white/15 hover:bg-white/25 border border-white/15 text-xs font-semibold text-white inline-flex items-center gap-1.5 whitespace-nowrap transition-colors"
             >
-              <Share2 className="w-4 h-4 text-amber-300" />
-              Share APK (WA)
+              <Share2 className="w-3.5 h-3.5 text-amber-300" />
+              Share APK
             </button>
             <button
               type="button"
               onClick={onOpenProfile}
-              className="min-h-[42px] px-4 rounded-xl bg-white/15 hover:bg-white/25 border border-white/15 text-xs sm:text-sm font-medium text-white transition-colors whitespace-nowrap"
+              className="min-h-[38px] px-3.5 rounded-xl bg-white/15 hover:bg-white/25 border border-white/15 text-xs font-medium text-white whitespace-nowrap transition-colors"
             >
-              Edit Biodata
+              Biodata
             </button>
             <button
               type="button"
               onClick={() => onNavigate('reports')}
-              className="min-h-[42px] px-4 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs sm:text-sm font-semibold transition-colors whitespace-nowrap"
+              className="min-h-[38px] px-4 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-bold whitespace-nowrap transition-colors"
             >
               Rekap Resmi
             </button>
           </div>
         </div>
 
-        {/* Next Schedule Highlight inside Hero (with automatic Journal fallback when no active schedule exists for today) */}
+        {/* Integrated Next Schedule / Journal Highlight */}
         {nextSchedule ? (
-          <div className="mt-6 rounded-2xl bg-white text-slate-900 p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-sm">
-            <div className="flex items-center gap-4">
-              <div className="rounded-xl bg-emerald-50 border border-emerald-200/80 px-3.5 py-2.5 text-center shrink-0 min-w-[74px]">
-                <p className="text-[10px] font-semibold text-emerald-800">Nanti</p>
-                <p className="font-mono text-lg font-bold text-emerald-950 tabular-nums leading-tight">
+          <div className="mt-5 rounded-2xl bg-white text-slate-900 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="flex items-center gap-3.5 min-w-0">
+              <div className="rounded-xl bg-emerald-50 px-3 py-2 text-center shrink-0 min-w-[68px]">
+                <p className="text-[10px] font-semibold text-emerald-800">Berikutnya</p>
+                <p className="font-mono text-base font-bold text-emerald-950 tabular-nums leading-tight">
                   {nextSchedule.startTime}
                 </p>
               </div>
               <div className="min-w-0">
-                <p className="text-base font-bold text-slate-900 truncate">
+                <p className="text-sm sm:text-base font-bold text-slate-900 truncate">
                   {nextSchedule.type === 'mengajar'
                     ? `${nextSchedule.className} · ${nextSchedule.subject}`
                     : nextSchedule.type === 'istirahat'
                       ? 'Waktu Istirahat'
                       : 'Waktu Pulang'}
                 </p>
-                <p className="text-xs text-slate-500 mt-0.5">
+                <p className="text-xs text-slate-500 mt-0.5 tabular-nums">
                   {nextSchedule.startTime}–{nextSchedule.endTime} ·{' '}
                   {nextSchedule.alarmLeadMinutes === 0
                     ? 'Alarm tepat waktu'
@@ -256,163 +374,106 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
                 </p>
               </div>
             </div>
-
             <div className="flex items-center gap-2 shrink-0">
               <button
                 type="button"
                 onClick={() => onTriggerAlarmPreview(nextSchedule)}
-                className="min-h-[42px] px-3.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-900 text-xs font-semibold inline-flex items-center gap-1.5 transition-colors whitespace-nowrap"
+                className="min-h-[38px] px-3 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-900 text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap transition-colors"
               >
-                <Volume2 className="w-4 h-4" />
-                Uji Alarm Suara
+                <Volume2 className="w-3.5 h-3.5" />
+                Uji Alarm
               </button>
               <button
                 type="button"
                 onClick={() => onNavigate('schedule')}
-                className="min-h-[42px] px-3 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-medium inline-flex items-center gap-1 whitespace-nowrap"
+                className="min-h-[38px] px-3 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-medium inline-flex items-center gap-1 whitespace-nowrap transition-colors"
               >
-                Semua Jadwal
-                <ChevronRight className="w-4 h-4" />
+                Jadwal
+                <ChevronRight className="w-3.5 h-3.5" />
               </button>
             </div>
           </div>
         ) : nextJournalActivity ? (
-          <div className="mt-6 rounded-2xl bg-white text-slate-900 p-4 sm:p-5 space-y-3.5 shadow-sm">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-              <div className="flex items-start sm:items-center gap-4 min-w-0">
-                <div className="rounded-xl bg-teal-50 border border-teal-200/80 px-3.5 py-2.5 text-center shrink-0 min-w-[74px]">
-                  <p className="text-[10px] font-semibold text-teal-800">
-                    {nextJournalActivity.jamKe
-                      ? `Jam Ke-${nextJournalActivity.jamKe}`
-                      : 'Jurnal'}
-                  </p>
-                  <p className="font-mono text-lg font-bold text-teal-950 tabular-nums leading-tight">
-                    {nextJournalActivity.startTime || '07:30'}
-                  </p>
-                </div>
-                <div className="min-w-0">
-                  <div className="flex flex-wrap items-center gap-1.5 mb-1">
-                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-emerald-50 border border-emerald-200 text-emerald-800 text-[10px] font-bold">
-                      <BookOpen className="w-3 h-3" />
-                      {isExactTodayJournal
-                        ? `Kegiatan Jurnal Hari Ini (${activeDayJournals.length} Sesi)`
-                        : `Otomatis dari Jurnal Hari ${DAY_NAMES[todayDow]} (${activeDayJournals.length} Sesi)`}
-                    </span>
-                    <span className="px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 text-[10px] font-semibold">
-                      {nextJournalActivity.category === 'in_class' ? 'Di Kelas' : 'Non Kelas'}
-                    </span>
-                  </div>
-                  <p className="text-base font-bold text-slate-900 truncate">
-                    {nextJournalActivity.category === 'in_class'
-                      ? `${nextJournalActivity.className || 'Kelas'} · ${nextJournalActivity.subject || 'Mata Pelajaran'}`
-                      : nextJournalActivity.nonClassType || 'Kegiatan Guru Non Kelas'}
-                  </p>
-                  <p className="text-xs text-slate-600 mt-0.5 line-clamp-2">
-                    {nextJournalActivity.startTime || '07:30'}–{nextJournalActivity.endTime || '08:50'}
-                    {nextJournalActivity.activity || nextJournalActivity.material
-                      ? ` · ${nextJournalActivity.activity || nextJournalActivity.material}`
-                      : ''}
-                  </p>
-                </div>
+          <div className="mt-5 rounded-2xl bg-white text-slate-900 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="flex items-center gap-3.5 min-w-0">
+              <div className="rounded-xl bg-teal-50 px-3 py-2 text-center shrink-0 min-w-[68px]">
+                <p className="text-[10px] font-semibold text-teal-800">
+                  {nextJournalActivity.jamKe ? `Jam ${nextJournalActivity.jamKe}` : 'Jurnal'}
+                </p>
+                <p className="font-mono text-base font-bold text-teal-950 tabular-nums leading-tight">
+                  {nextJournalActivity.startTime || '07:30'}
+                </p>
               </div>
-
-              <div className="flex flex-wrap items-center gap-2 shrink-0">
-                <button
-                  type="button"
-                  onClick={() =>
-                    onTriggerAlarmPreview({
-                      id: `jrn_preview_${nextJournalActivity.id}`,
-                      dayOfWeek: todayDow,
-                      type: 'mengajar',
-                      startTime: nextJournalActivity.startTime || '07:30',
-                      endTime: nextJournalActivity.endTime || '08:50',
-                      classId: nextJournalActivity.classId,
-                      className:
-                        nextJournalActivity.category === 'in_class'
-                          ? nextJournalActivity.className || 'Kelas'
-                          : nextJournalActivity.location || 'Pesantren',
-                      subject:
-                        nextJournalActivity.category === 'in_class'
-                          ? nextJournalActivity.subject || 'Mata Pelajaran'
-                          : nextJournalActivity.nonClassType || 'Kegiatan Non Kelas',
-                      alarmLeadMinutes: 5,
-                      active: true,
-                      notes: nextJournalActivity.activity,
-                    })
-                  }
-                  className="min-h-[40px] px-3.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-900 text-xs font-semibold inline-flex items-center gap-1.5 transition-colors whitespace-nowrap"
-                >
-                  <Volume2 className="w-4 h-4" />
-                  Uji Alarm Suara
-                </button>
-                <button
-                  type="button"
-                  onClick={() => onNavigate('journal')}
-                  className="min-h-[40px] px-3 rounded-xl bg-teal-50 hover:bg-teal-100 text-teal-900 text-xs font-semibold inline-flex items-center gap-1 whitespace-nowrap"
-                >
-                  Buka Jurnal
-                  <ChevronRight className="w-4 h-4" />
-                </button>
-                <button
-                  type="button"
-                  onClick={() => onNavigate('schedule')}
-                  className="min-h-[40px] px-3 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-medium inline-flex items-center gap-1 whitespace-nowrap"
-                >
-                  Atur Jadwal
-                </button>
+              <div className="min-w-0">
+                <p className="text-[11px] font-semibold text-emerald-800 truncate">
+                  {isExactTodayJournal
+                    ? `Jurnal hari ini · ${activeDayJournals.length} sesi`
+                    : `Rujukan jurnal ${DAY_NAMES[todayDow]} · ${activeDayJournals.length} sesi`}
+                </p>
+                <p className="text-sm sm:text-base font-bold text-slate-900 truncate">
+                  {nextJournalActivity.category === 'in_class'
+                    ? `${nextJournalActivity.className || 'Kelas'} · ${nextJournalActivity.subject || 'Mapel'}`
+                    : nextJournalActivity.nonClassType || 'Kegiatan Non Kelas'}
+                </p>
               </div>
             </div>
-
-            {activeDayJournals.length > 1 && (
-              <div className="pt-2.5 border-t border-slate-100 flex items-center gap-2 overflow-x-auto pb-1">
-                {activeDayJournals.map((j) => {
-                  const isCurrent = j.id === nextJournalActivity.id;
-                  return (
-                    <button
-                      key={j.id}
-                      type="button"
-                      onClick={() => onNavigate('journal')}
-                      className={`px-3 py-1.5 rounded-xl text-left text-xs shrink-0 border transition-colors ${
-                        isCurrent
-                          ? 'bg-emerald-50/90 border-emerald-300 text-emerald-950 font-semibold'
-                          : 'bg-slate-50 border-slate-200/80 text-slate-700 hover:bg-slate-100'
-                      }`}
-                    >
-                      <span className="font-mono font-bold text-emerald-800">
-                        {j.startTime}–{j.endTime}
-                      </span>{' '}
-                      ·{' '}
-                      <span>
-                        {j.category === 'in_class'
-                          ? `${j.className} (${j.subject})`
-                          : j.nonClassType}
-                      </span>
-                    </button>
-                  );
-                })}
-              </div>
-            )}
+            <div className="flex items-center gap-2 shrink-0">
+              <button
+                type="button"
+                onClick={() =>
+                  onTriggerAlarmPreview({
+                    id: `jrn_preview_${nextJournalActivity.id}`,
+                    dayOfWeek: todayDow,
+                    type: 'mengajar',
+                    startTime: nextJournalActivity.startTime || '07:30',
+                    endTime: nextJournalActivity.endTime || '08:50',
+                    classId: nextJournalActivity.classId,
+                    className:
+                      nextJournalActivity.category === 'in_class'
+                        ? nextJournalActivity.className || 'Kelas'
+                        : nextJournalActivity.location || 'Pesantren',
+                    subject:
+                      nextJournalActivity.category === 'in_class'
+                        ? nextJournalActivity.subject || 'Mata Pelajaran'
+                        : nextJournalActivity.nonClassType || 'Kegiatan Non Kelas',
+                    alarmLeadMinutes: 5,
+                    active: true,
+                    notes: nextJournalActivity.activity,
+                  })
+                }
+                className="min-h-[38px] px-3 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-900 text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap"
+              >
+                <Volume2 className="w-3.5 h-3.5" />
+                Uji Alarm
+              </button>
+              <button
+                type="button"
+                onClick={() => onNavigate('journal')}
+                className="min-h-[38px] px-3 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-medium inline-flex items-center gap-1 whitespace-nowrap"
+              >
+                Buka Jurnal
+                <ChevronRight className="w-3.5 h-3.5" />
+              </button>
+            </div>
           </div>
         ) : (
-          <div className="mt-6 rounded-2xl bg-white/10 border border-white/15 p-4 flex items-center justify-between gap-4">
-            <div className="flex items-center gap-3">
-              <Clock className="w-5 h-5 text-emerald-200 shrink-0" />
-              <p className="text-sm text-emerald-50">
-                Belum ada jadwal aktif maupun kegiatan jurnal untuk hari {DAY_NAMES[todayDow]}.
-              </p>
+          <div className="mt-5 rounded-2xl bg-white/10 border border-white/15 px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+            <div className="flex items-center gap-2.5 text-xs sm:text-sm text-emerald-50">
+              <Clock className="w-4 h-4 text-emerald-200 shrink-0" />
+              <span>Belum ada jadwal atau jurnal untuk hari {DAY_NAMES[todayDow]}.</span>
             </div>
             <div className="flex items-center gap-2 shrink-0">
               <button
                 type="button"
                 onClick={() => onNavigate('journal')}
-                className="min-h-[40px] px-3.5 rounded-xl bg-white/20 hover:bg-white/30 text-white text-xs font-semibold whitespace-nowrap"
+                className="min-h-[34px] px-3 rounded-lg bg-white/20 hover:bg-white/30 text-white text-xs font-semibold whitespace-nowrap"
               >
                 Isi Jurnal
               </button>
               <button
                 type="button"
                 onClick={() => onNavigate('schedule')}
-                className="min-h-[40px] px-3.5 rounded-xl bg-white text-emerald-950 text-xs font-semibold whitespace-nowrap"
+                className="min-h-[34px] px-3 rounded-lg bg-white text-emerald-950 text-xs font-semibold whitespace-nowrap"
               >
                 Atur Jadwal
               </button>
@@ -421,492 +482,167 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
         )}
       </section>
 
-      {/* Akun Google Guru & Sinkronisasi Cloud Lintas Perangkat */}
-      {authUser ? (
-        <section className="rounded-2xl bg-white border border-emerald-200/90 p-4 sm:p-5 space-y-3">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div className="flex items-center gap-3 min-w-0">
-              {authUser.photoURL ? (
-                <img
-                  src={authUser.photoURL}
-                  alt={authUser.displayName || authUser.email || 'Guru'}
-                  referrerPolicy="no-referrer"
-                  className="w-10 h-10 rounded-full object-cover border border-emerald-300 shrink-0"
-                />
-              ) : (
-                <div className="w-10 h-10 rounded-full bg-emerald-800 text-white font-bold text-sm flex items-center justify-center shrink-0">
-                  {(authUser.displayName || authUser.email || 'G')[0].toUpperCase()}
-                </div>
-              )}
-              <div className="min-w-0">
-                <div className="flex flex-wrap items-center gap-2">
-                  <p className="text-sm font-bold text-slate-900 truncate">
-                    Akun Guru: {authUser.email}
-                  </p>
-                  <span
-                    className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-semibold ${
-                      cloudSyncStatus === 'syncing'
-                        ? 'bg-sky-50 border border-sky-200 text-sky-800'
-                        : cloudSyncStatus === 'offline'
-                          ? 'bg-amber-50 border border-amber-200 text-amber-800'
-                          : cloudSyncStatus === 'error'
-                            ? 'bg-rose-50 border border-rose-200 text-rose-800'
-                            : 'bg-emerald-50 border border-emerald-200 text-emerald-800'
-                    }`}
-                  >
-                    {cloudSyncStatus === 'syncing' ? (
-                      <>
-                        <RefreshCw className="w-3 h-3 animate-spin" /> Menyinkronkan Cloud...
-                      </>
-                    ) : cloudSyncStatus === 'offline' ? (
-                      <>
-                        <CloudOff className="w-3 h-3" /> Offline · Disimpan Lokal
-                      </>
-                    ) : cloudSyncStatus === 'error' ? (
-                      <>
-                        <CloudOff className="w-3 h-3" /> Gangguan Sync Cloud
-                      </>
-                    ) : (
-                      <>
-                        <Cloud className="w-3 h-3" /> Tersinkron Lintas Perangkat
-                      </>
-                    )}
-                  </span>
-                </div>
-                <p className="text-xs text-slate-500 mt-0.5">
-                  Buka aplikasi ini di HP, Tablet, atau Laptop manapun dengan email Google ini untuk
-                  mengakses data administrasi Anda yang sama.
-                  {lastCloudSyncAt && (
-                    <span className="text-slate-400 tabular-nums">
-                      {' · '}Sinkron: {new Date(lastCloudSyncAt).toLocaleTimeString('id-ID')}
-                    </span>
-                  )}
-                </p>
-              </div>
-            </div>
-
-            <div className="flex items-center gap-2 shrink-0">
-              {onSyncCloud && (
-                <button
-                  type="button"
-                  onClick={onSyncCloud}
-                  disabled={cloudSyncStatus === 'syncing'}
-                  className="min-h-[38px] px-3 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-900 text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap"
-                >
-                  <RefreshCw
-                    className={`w-3.5 h-3.5 ${cloudSyncStatus === 'syncing' ? 'animate-spin' : ''}`}
-                  />
-                  Sinkron Cloud
-                </button>
-              )}
-              {onSwitchAccount && (
-                <button
-                  type="button"
-                  onClick={onSwitchAccount}
-                  className="min-h-[38px] px-3 rounded-xl border border-slate-200 hover:bg-rose-50 hover:border-rose-200 hover:text-rose-700 text-slate-700 text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap"
-                >
-                  <LogOut className="w-3.5 h-3.5" />
-                  Ganti Akun
-                </button>
-              )}
-            </div>
-          </div>
-
-          {isNewAccountCreated && (
-            <div className="rounded-xl bg-emerald-50 border border-emerald-200 px-3.5 py-2.5 flex items-center justify-between gap-3 text-xs text-emerald-950">
-              <span>
-                Selamat datang! Akun Google Anda berhasil didaftarkan sebagai ruang data pribadi guru
-                Pesantren Trubus Iman. Silakan lengkapi biodata Anda melalui tombol Edit Biodata.
-              </span>
-              {onDismissNewAccount && (
-                <button
-                  type="button"
-                  onClick={onDismissNewAccount}
-                  className="text-emerald-800 font-semibold hover:underline shrink-0"
-                >
-                  Tutup
-                </button>
-              )}
-            </div>
-          )}
-
-          {cloudSyncError && (
-            <p className="text-xs text-rose-700 bg-rose-50 border border-rose-200 rounded-xl px-3 py-2">
-              {cloudSyncError}
-            </p>
-          )}
-        </section>
-      ) : (
-        offlineGuestMode &&
-        onLoginGoogle && (
-          <section className="rounded-2xl bg-amber-50/90 border border-amber-200/90 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div className="flex items-start gap-3">
-              <div className="w-9 h-9 rounded-xl bg-amber-100 text-amber-800 flex items-center justify-center shrink-0">
-                <Cloud className="w-5 h-5" />
-              </div>
-              <div>
-                <p className="text-sm font-bold text-amber-950">
-                  Mode Offline Perangkat (Belum Masuk Akun Google)
-                </p>
-                <p className="text-xs text-amber-900/80 mt-0.5">
-                  Masuk dengan akun Google masing-masing guru agar seluruh data otomatis tersinkron
-                  dan bisa dibuka di perangkat manapun.
-                </p>
-              </div>
-            </div>
+      {/* Actionable Notice Strip (only shown when something requires action) */}
+      {isNewAccountCreated && (
+        <div className="rounded-2xl bg-emerald-50 border border-emerald-200 px-4 py-3 flex items-center justify-between gap-3 text-xs text-emerald-950">
+          <span>
+            Akun Google berhasil terdaftar. Lengkapi biodata Anda melalui tombol <strong>Biodata</strong> di atas.
+          </span>
+          {onDismissNewAccount && (
             <button
               type="button"
-              onClick={onLoginGoogle}
-              className="min-h-[40px] px-4 rounded-xl bg-emerald-800 hover:bg-emerald-900 text-white text-xs font-semibold inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0"
+              onClick={onDismissNewAccount}
+              className="font-semibold text-emerald-800 hover:underline shrink-0"
             >
-              <LogIn className="w-4 h-4" />
-              Masuk Akun Google
+              Tutup
             </button>
-          </section>
-        )
+          )}
+        </div>
       )}
 
-      {/* Dual Mode Bar: Offline (Perangkat/APK) vs Online (Sinkronisasi GitHub) */}
-      <section className="rounded-2xl bg-white border border-slate-200/90 p-4 sm:p-5 space-y-3">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div className="min-w-0">
-            <div className="flex flex-wrap items-center gap-2">
-              <h2 className="text-sm font-bold text-slate-900">
-                Mode Operasi:{' '}
-                <span className={db.syncConfig.mode === 'online' ? 'text-emerald-800' : 'text-slate-700'}>
-                  {db.syncConfig.mode === 'online'
-                    ? 'Online (Sinkronisasi GitHub)'
-                    : 'Offline (Penyimpanan Perangkat)'}
-                </span>
-              </h2>
-              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-emerald-50 border border-emerald-200 text-emerald-800 text-[11px] font-semibold">
-                Aman: Data Versi Sebelumnya 100% Dipertahankan
-              </span>
-            </div>
-            <p className="text-xs text-slate-500 mt-1 leading-relaxed">
-              {db.syncConfig.mode === 'online'
-                ? 'Terhubung ke pusat GitHub: sistem & seluruh fitur aplikasi otomatis diperbarui tanpa menghapus data yang sudah ada di perangkat dari versi sebelumnya.'
-                : 'Berjalan 100% lokal di perangkat Anda. Klik Online kapan saja untuk memperbarui sistem & fitur terbaru dari GitHub sambil tetap mempertahankan seluruh data perangkat versi sebelumnya.'}
-            </p>
-          </div>
-
-          <div className="flex items-center gap-2 shrink-0">
-            <div className="inline-flex items-center p-1 rounded-xl bg-slate-100 border border-slate-200">
-              <button
-                type="button"
-                onClick={() => onSelectMode('offline')}
-                className={`min-h-[40px] px-3.5 rounded-lg text-xs font-semibold inline-flex items-center gap-1.5 transition-colors whitespace-nowrap ${
-                  db.syncConfig.mode === 'offline'
-                    ? 'bg-white text-slate-900 shadow-xs'
-                    : 'text-slate-600 hover:text-slate-900'
-                }`}
-              >
-                <HardDrive className="w-4 h-4 shrink-0" />
-                Offline
-              </button>
-              <button
-                type="button"
-                onClick={() => onSelectMode('online')}
-                disabled={isSyncing}
-                className={`min-h-[40px] px-3.5 rounded-lg text-xs font-semibold inline-flex items-center gap-1.5 transition-colors whitespace-nowrap ${
-                  db.syncConfig.mode === 'online'
-                    ? 'bg-emerald-800 text-white shadow-xs'
-                    : 'text-slate-600 hover:text-slate-900'
-                }`}
-              >
-                {isSyncing ? (
-                  <RefreshCw className="w-4 h-4 shrink-0 animate-spin" />
-                ) : (
-                  <Cloud className="w-4 h-4 shrink-0" />
-                )}
-                {isSyncing ? 'Memperbarui...' : 'Online'}
-              </button>
-            </div>
-
-            {db.syncConfig.mode === 'online' && (
-              <button
-                type="button"
-                onClick={onSyncNow}
-                disabled={isSyncing}
-                className="min-h-[42px] px-3 rounded-xl border border-emerald-200 bg-emerald-50 hover:bg-emerald-100 text-emerald-900 text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap"
-                title="Perbarui sistem & fitur dari GitHub sekarang (data perangkat tetap aman)"
-              >
-                <RefreshCw className={`w-3.5 h-3.5 ${isSyncing ? 'animate-spin' : ''}`} />
-                <span className="hidden sm:inline">Sinkron Ulang</span>
-              </button>
-            )}
-          </div>
-        </div>
-
-        {/* Sync Feedback Line */}
-        {(db.syncConfig.lastSyncMessage || db.syncConfig.lastSyncAt || swUpdateReady) && (
-          <div className="pt-2.5 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
-            <p
-              className={
-                db.syncConfig.lastSyncStatus === 'error'
-                  ? 'text-rose-700 font-medium'
-                  : 'text-slate-600'
-              }
-            >
-              {db.syncConfig.lastSyncMessage || 'Belum pernah disinkronkan dengan GitHub.'}
-              {db.syncConfig.lastSyncAt && (
-                <span className="text-slate-400 tabular-nums">
-                  {' · '}
-                  Terakhir: {new Date(db.syncConfig.lastSyncAt).toLocaleString('id-ID')}
-                </span>
-              )}
-            </p>
-            {swUpdateReady && (
-              <button
-                type="button"
-                onClick={() => window.location.reload()}
-                className="min-h-[34px] px-3 rounded-lg bg-emerald-800 text-white text-xs font-semibold whitespace-nowrap self-start sm:self-auto"
-              >
-                Terapkan Sistem Baru (Data Aman)
-              </button>
-            )}
-          </div>
-        )}
-      </section>
-
-      {/* Kaldik Pondok Global Reference Strip */}
-      <section className="rounded-2xl bg-white border border-slate-200/90 p-4 flex flex-col md:flex-row md:items-center justify-between gap-3">
-        <div className="flex items-start gap-3 min-w-0">
-          <div
-            className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${
-              todayKaldik.isHoliday
-                ? 'bg-rose-100 text-rose-800'
-                : todayKaldik.allEvents.length > 0
-                  ? 'bg-emerald-100 text-emerald-800'
-                  : 'bg-slate-100 text-slate-700'
-            }`}
-          >
-            <Calendar className="w-5 h-5" />
-          </div>
-          <div className="min-w-0">
-            <div className="flex flex-wrap items-center gap-2">
-              <p className="text-xs font-extrabold text-slate-900">
-                Rujukan Kaldik Pondok Hari Ini
-              </p>
-              <span
-                className={`px-2 py-0.5 rounded-md text-[10px] font-bold ${
-                  todayKaldik.isHoliday
-                    ? 'bg-rose-100 text-rose-800'
-                    : todayKaldik.allEvents.length > 0
-                      ? 'bg-emerald-100 text-emerald-800'
-                      : 'bg-slate-100 text-slate-600'
-                }`}
-              >
-                {todayKaldik.isHoliday
-                  ? 'Libur KBM (Kaldik Pondok)'
-                  : todayKaldik.allEvents.length > 0
-                    ? 'Ada Agenda Kaldik'
-                    : 'Hari KBM Aktif'}
-              </span>
-            </div>
-            {todayKaldik.allEvents.length > 0 ? (
-              <p className="text-xs text-slate-700 mt-0.5 font-semibold">
-                {todayKaldik.allEvents.map((e) => e.title).join(' · ')}
-              </p>
-            ) : upcomingKaldik.length > 0 ? (
-              <p className="text-xs text-slate-500 mt-0.5 truncate">
-                Agenda terdekat: <strong className="text-slate-700">{upcomingKaldik[0].startDate}</strong> — {upcomingKaldik[0].title}
-              </p>
-            ) : (
-              <p className="text-xs text-slate-500 mt-0.5">
-                Belum ada agenda Kaldik Pondok terdekat. Impor PDF/Excel di menu Kaldik Pondok.
-              </p>
-            )}
-          </div>
-        </div>
-        <button
-          type="button"
-          onClick={() => onNavigate('kalender')}
-          className="min-h-[36px] px-3.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-900 text-xs font-bold whitespace-nowrap self-start md:self-auto"
-        >
-          Kelola Kaldik Pondok ({(db.academicCalendar || []).length})
-        </button>
-      </section>
-
-      {/* Missing Attendance Alert Banner */}
       {classMissingAttendance && (
-        <div className="rounded-2xl bg-amber-50 border border-amber-200/90 px-4 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div className="flex items-center gap-3">
-            <AlertCircle className="w-5 h-5 text-amber-700 shrink-0" />
-            <p className="text-sm text-amber-950">
+        <div className="rounded-2xl bg-amber-50 border border-amber-200 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="flex items-center gap-2.5 text-xs sm:text-sm text-amber-950">
+            <AlertCircle className="w-4 h-4 text-amber-700 shrink-0" />
+            <span>
               Absensi <strong>{classMissingAttendance.name}</strong> hari ini belum diisi.
-            </p>
+            </span>
           </div>
           <button
             type="button"
             onClick={() => onNavigate('attendance')}
-            className="min-h-[40px] px-4 rounded-xl bg-amber-700 hover:bg-amber-800 text-white text-xs font-semibold transition-colors whitespace-nowrap self-start sm:self-auto"
+            className="min-h-[36px] px-4 rounded-xl bg-amber-700 hover:bg-amber-800 text-white text-xs font-semibold whitespace-nowrap self-start sm:self-auto"
           >
-            Isi sekarang
+            Isi Sekarang
           </button>
         </div>
       )}
 
-      {/* Main Content Two-Column Desktop Split */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        {/* Left: Kegiatan Belajar Mengajar */}
-        <div className="lg:col-span-8 space-y-6">
+      {swUpdateReady && (
+        <div className="rounded-2xl bg-sky-50 border border-sky-200 px-4 py-3 flex items-center justify-between gap-3 text-xs text-sky-950">
+          <span>Versi baru aplikasi siap diterapkan tanpa menghapus data perangkat.</span>
+          <button
+            type="button"
+            onClick={() => window.location.reload()}
+            className="min-h-[34px] px-3 rounded-lg bg-sky-800 text-white font-semibold whitespace-nowrap shrink-0"
+          >
+            Terapkan Baru
+          </button>
+        </div>
+      )}
+
+      {/* 4-Column Live KPI Row */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+        <button
+          type="button"
+          onClick={() => onNavigate('schedule')}
+          className="text-left rounded-2xl bg-white border border-slate-200/90 p-4 hover:border-emerald-300 transition-colors"
+        >
+          <p className="text-xs font-medium text-slate-500">Mengajar Hari Ini</p>
+          <p className="mt-1.5 font-mono text-2xl font-bold text-slate-900 tabular-nums">
+            {teachingTodayCount}
+          </p>
+          <p className="mt-0.5 text-[11px] text-slate-500">sesi terjadwal</p>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => onNavigate('students')}
+          className="text-left rounded-2xl bg-white border border-slate-200/90 p-4 hover:border-emerald-300 transition-colors"
+        >
+          <p className="text-xs font-medium text-slate-500">Total Santri</p>
+          <p className="mt-1.5 font-mono text-2xl font-bold text-slate-900 tabular-nums">
+            {db.students.length}
+          </p>
+          <p className="mt-0.5 text-[11px] text-slate-500 tabular-nums">
+            {db.classes.length} kelas aktif
+          </p>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => onNavigate('journal')}
+          className="text-left rounded-2xl bg-white border border-slate-200/90 p-4 hover:border-emerald-300 transition-colors"
+        >
+          <p className="text-xs font-medium text-slate-500">Jurnal Tercatat</p>
+          <p className="mt-1.5 font-mono text-2xl font-bold text-slate-900 tabular-nums">
+            {db.journals.length}
+          </p>
+          <p className="mt-0.5 text-[11px] text-slate-500 tabular-nums">
+            {inClassCount} kelas · {nonClassCount} non kelas
+          </p>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => onNavigate('supervisi')}
+          className="text-left rounded-2xl bg-white border border-slate-200/90 p-4 hover:border-emerald-300 transition-colors"
+        >
+          <p className="text-xs font-medium text-slate-500">Kesiapan PKG</p>
+          <p className="mt-1.5 font-mono text-2xl font-bold text-emerald-900 tabular-nums">
+            {sup.readinessPct}%
+          </p>
+          <p className="mt-0.5 text-[11px] text-slate-500 tabular-nums">
+            {sup.completedCount}/10 · {sup.predikat}
+          </p>
+        </button>
+      </div>
+
+      {/* Main 2-Column Workspace */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        {/* Left: Primary & Secondary Modules */}
+        <div className="lg:col-span-8 space-y-5">
           <div>
-            <h2 className="text-sm font-semibold text-slate-500 mb-3">
-              Kegiatan Belajar Mengajar
+            <h2 className="text-xs font-semibold text-slate-500 mb-2.5 px-0.5">
+              Kegiatan Utama
             </h2>
-            <div className="grid grid-cols-2 gap-3.5 sm:gap-4">
-              <button
-                type="button"
-                onClick={() => onNavigate('schedule')}
-                className="text-left rounded-2xl bg-white border border-slate-200/90 p-4 sm:p-5 hover:border-emerald-300 hover:shadow-xs transition-all group"
-              >
-                <div className="w-11 h-11 rounded-xl bg-emerald-50 text-emerald-800 flex items-center justify-center">
-                  <CalendarDays className="w-5 h-5" />
-                </div>
-                <h3 className="mt-3.5 text-base font-bold text-slate-900 group-hover:text-emerald-900">
-                  Jadwal
-                </h3>
-                <p className="mt-1 text-xs text-slate-500 tabular-nums">
-                  {teachingTodayCount} jam mengajar hari ini
-                </p>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => onNavigate('attendance')}
-                className="text-left rounded-2xl bg-white border border-slate-200/90 p-4 sm:p-5 hover:border-emerald-300 hover:shadow-xs transition-all group"
-              >
-                <div className="w-11 h-11 rounded-xl bg-sky-50 text-sky-800 flex items-center justify-center">
-                  <CheckSquare className="w-5 h-5" />
-                </div>
-                <h3 className="mt-3.5 text-base font-bold text-slate-900 group-hover:text-emerald-900">
-                  Absensi
-                </h3>
-                <p className="mt-1 text-xs text-slate-500">
-                  Hadir, sakit, izin, alpa
-                </p>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => onNavigate('grades')}
-                className="text-left rounded-2xl bg-white border border-slate-200/90 p-4 sm:p-5 hover:border-emerald-300 hover:shadow-xs transition-all group"
-              >
-                <div className="w-11 h-11 rounded-xl bg-amber-50 text-amber-800 flex items-center justify-center">
-                  <Award className="w-5 h-5" />
-                </div>
-                <h3 className="mt-3.5 text-base font-bold text-slate-900 group-hover:text-emerald-900">
-                  Daftar Nilai
-                </h3>
-                <p className="mt-1 text-xs text-slate-500">
-                  Tugas, PH, UTS &amp; UAS
-                </p>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => onNavigate('journal')}
-                className="text-left rounded-2xl bg-white border border-slate-200/90 p-4 sm:p-5 hover:border-emerald-300 hover:shadow-xs transition-all group"
-              >
-                <div className="w-11 h-11 rounded-xl bg-teal-50 text-teal-800 flex items-center justify-center">
-                  <BookOpen className="w-5 h-5" />
-                </div>
-                <h3 className="mt-3.5 text-base font-bold text-slate-900 group-hover:text-emerald-900">
-                  Jurnal Mengajar
-                </h3>
-                <p className="mt-1 text-xs text-slate-500 tabular-nums">
-                  {inClassCount} Di Kelas · {nonClassCount} Non Kelas
-                </p>
-              </button>
-            </div>
-          </div>
-
-          <div>
-            <h2 className="text-sm font-semibold text-slate-500 mb-3">
-              Di Luar Mengajar &amp; Administrasi
-            </h2>
-            <div className="rounded-2xl bg-white border border-slate-200/90 divide-y divide-slate-100">
-              {[
-                {
-                  id: 'perangkat' as NavTab,
-                  title: 'Perangkat Ajar (Prota, Promes & RPP 1 Halaman)',
-                  desc: `${(db.perangkatAjar || []).length} dokumen kurikulum · Tersinkron ke materi Jurnal`,
-                  icon: BookMarked,
-                },
-                {
-                  id: 'banksoal' as NavTab,
-                  title: 'Bank Soal, Kisi-Kisi & Kartu Soal Ujian (C1–C6 HOTS)',
-                  desc: `${(db.questionBank || []).length} butir soal (UH/PTS/PAS) · Tarik 1-Klik dari RPP & cetak Kartu Soal PDF`,
-                  icon: FileCheck2,
-                },
-                {
-                  id: 'supervisi' as NavTab,
-                  title: 'Supervisi PKG Mandiri (10 Komponen) & Arsip SK / Sertifikat Guru',
-                  desc: `${(db.teacherArchives || []).length} dokumen SK/Sertifikat · Checklist kesiapan supervisi akademik`,
-                  icon: ClipboardCheck,
-                },
-                {
-                  id: 'labu' as NavTab,
-                  title: 'Labu (Laporan Bulanan)',
-                  desc: `${(db.labuEntries || []).length} baris rekap bulanan · Impor & Terusan`,
-                  icon: ClipboardList,
-                },
-                {
-                  id: 'konseling' as NavTab,
-                  title: 'Buku Konseling, Adab, Prestasi & Tahfidz Santri',
-                  desc: `${(db.counselingRecords || []).length} catatan santri · Kirim WA Wali Santri 1-Klik`,
-                  icon: HeartHandshake,
-                },
-                {
-                  id: 'kalender' as NavTab,
-                  title: 'Kaldik Pondok (Kalender Rujukan PDF / Excel)',
-                  desc: `${(db.academicCalendar || []).length} agenda · Impor PDF/Excel, rujukan semua data & Terusan`,
-                  icon: Calendar,
-                },
-                {
-                  id: 'students' as NavTab,
-                  title: 'Data Santri / Siswa',
-                  desc: `${db.students.length} santri di ${db.classes.length} kelas · Impor Excel`,
-                  icon: Users,
-                },
-                {
-                  id: 'extracurricular' as NavTab,
-                  title: 'Ekstrakurikuler & Les',
-                  desc: `${db.extracurriculars.length} program aktif · Absensi & jurnal`,
-                  icon: Sparkles,
-                },
-                {
-                  id: 'reminders' as NavTab,
-                  title: 'Catatan & Pengingat',
-                  desc: `${db.reminders.filter((r) => r.active).length} pengingat aktif`,
-                  icon: Bell,
-                },
-                {
-                  id: 'reports' as NavTab,
-                  title: 'Rekap & Cetak Bundel Portofolio Lengkap (1-Klik · 11 Bagian)',
-                  desc: 'Ekspor Bundel Portofolio 11 Bagian PDF / Excel Multi-Sheet siap supervisi',
-                  icon: FileSpreadsheet,
-                },
-              ].map((item) => {
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+              {coreModules.map((item) => {
                 const Icon = item.icon;
                 return (
                   <button
                     key={item.id}
                     type="button"
                     onClick={() => onNavigate(item.id)}
-                    className="w-full px-4 sm:px-5 py-3.5 flex items-center justify-between gap-4 hover:bg-slate-50 transition-colors text-left"
+                    className="text-left rounded-2xl bg-white border border-slate-200/90 p-4 hover:border-emerald-300 transition-colors group"
                   >
-                    <div className="flex items-center gap-3.5 min-w-0">
-                      <div className="w-10 h-10 rounded-xl bg-slate-100 text-slate-700 flex items-center justify-center shrink-0">
-                        <Icon className="w-5 h-5" />
+                    <div className={`w-10 h-10 rounded-xl flex items-center justify-center ${item.tone}`}>
+                      <Icon className="w-5 h-5" />
+                    </div>
+                    <h3 className="mt-3 text-sm font-bold text-slate-900 group-hover:text-emerald-900">
+                      {item.title}
+                    </h3>
+                    <p className="mt-0.5 text-[11px] text-slate-500 line-clamp-1">{item.meta}</p>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          <div>
+            <h2 className="text-xs font-semibold text-slate-500 mb-2.5 px-0.5">
+              Modul Administrasi &amp; Pembinaan
+            </h2>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              {secondaryModules.map((item) => {
+                const Icon = item.icon;
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => onNavigate(item.id)}
+                    className="rounded-xl bg-white border border-slate-200/90 px-3.5 py-3 flex items-center justify-between gap-3 hover:border-emerald-300 text-left transition-colors"
+                  >
+                    <div className="flex items-center gap-3 min-w-0">
+                      <div className="w-9 h-9 rounded-lg bg-slate-100 text-slate-700 flex items-center justify-center shrink-0">
+                        <Icon className="w-4 h-4" />
                       </div>
                       <div className="min-w-0">
                         <p className="text-sm font-semibold text-slate-900 truncate">{item.title}</p>
-                        <p className="text-xs text-slate-500 truncate mt-0.5">{item.desc}</p>
+                        <p className="text-[11px] text-slate-500 truncate">{item.meta}</p>
                       </div>
                     </div>
-                    <ChevronRight className="w-4 h-4 text-slate-400 shrink-0" />
+                    <ChevronRight className="w-4 h-4 text-slate-300 shrink-0" />
                   </button>
                 );
               })}
@@ -914,58 +650,138 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
           </div>
         </div>
 
-        {/* Right Summary Panel */}
-        <div className="lg:col-span-4 space-y-5">
-          {/* Skor Kesiapan Supervisi Akademik & PKG Mandiri */}
-          {(() => {
-            const sup = evaluateSupervisionReadiness(db);
-            return (
-              <div className="rounded-2xl bg-gradient-to-br from-emerald-900 to-teal-900 text-white p-5 space-y-3 shadow-xs">
-                <div className="flex items-center justify-between gap-2">
-                  <div className="flex items-center gap-2">
-                    <ClipboardCheck className="w-4 h-4 text-amber-300 shrink-0" />
-                    <h3 className="text-xs font-extrabold uppercase tracking-wider text-emerald-100">
-                      Skor Kesiapan Supervisi PKG
-                    </h3>
-                  </div>
-                  <span className="px-2 py-0.5 rounded-md bg-amber-400 text-slate-950 text-[10px] font-extrabold">
-                    {sup.predikat}
-                  </span>
-                </div>
-                <div className="flex items-end justify-between gap-2">
-                  <div>
-                    <p className="text-3xl font-extrabold font-mono text-white">
-                      {sup.readinessPct}%
-                    </p>
-                    <p className="text-xs text-emerald-200 mt-0.5">
-                      {sup.completedCount}/10 komponen lengkap · {(db.teacherArchives || []).length} Arsip SK
-                    </p>
-                  </div>
+        {/* Right: Clean Summary Sidebar */}
+        <div className="lg:col-span-4 space-y-4">
+          {/* Cloud / Offline Account Status */}
+          <div className="rounded-2xl bg-white border border-slate-200/90 p-4 space-y-3">
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2 min-w-0">
+                {cloudSyncStatus === 'offline' || cloudSyncStatus === 'error' ? (
+                  <CloudOff className="w-4 h-4 text-amber-700 shrink-0" />
+                ) : (
+                  <Cloud className="w-4 h-4 text-emerald-700 shrink-0" />
+                )}
+                <h3 className="text-sm font-bold text-slate-900 truncate">
+                  {authUser ? 'Sinkronisasi Cloud' : 'Mode Perangkat'}
+                </h3>
+              </div>
+              <span className="text-[11px] font-medium text-slate-500 whitespace-nowrap">
+                {authUser
+                  ? cloudSyncStatus === 'syncing'
+                    ? 'Menyinkronkan'
+                    : cloudSyncStatus === 'offline'
+                      ? 'Offline'
+                      : cloudSyncStatus === 'error'
+                        ? 'Gangguan'
+                        : 'Aktif'
+                  : 'Lokal'}
+              </span>
+            </div>
+
+            {authUser ? (
+              <>
+                <p className="text-xs text-slate-600 truncate">
+                  {authUser.email}
+                  {lastCloudSyncAt && (
+                    <span className="text-slate-400 tabular-nums">
+                      {' · '}
+                      {new Date(lastCloudSyncAt).toLocaleTimeString('id-ID', {
+                        hour: '2-digit',
+                        minute: '2-digit',
+                      })}
+                    </span>
+                  )}
+                </p>
+                {cloudSyncError && (
+                  <p className="text-[11px] text-rose-700 leading-snug">{cloudSyncError}</p>
+                )}
+                <div className="flex items-center gap-2">
+                  {onSyncCloud && (
+                    <button
+                      type="button"
+                      onClick={onSyncCloud}
+                      disabled={cloudSyncStatus === 'syncing'}
+                      className="flex-1 min-h-[36px] px-3 rounded-lg bg-emerald-800 hover:bg-emerald-900 disabled:opacity-60 text-white text-xs font-semibold inline-flex items-center justify-center gap-1.5"
+                    >
+                      <RefreshCw
+                        className={`w-3.5 h-3.5 ${cloudSyncStatus === 'syncing' ? 'animate-spin' : ''}`}
+                      />
+                      Sinkron
+                    </button>
+                  )}
                   <button
                     type="button"
-                    onClick={() => onNavigate('supervisi')}
-                    className="h-9 px-3 rounded-xl bg-white/15 hover:bg-white/25 border border-white/20 text-xs font-bold text-white inline-flex items-center gap-1"
+                    onClick={onSyncNow}
+                    disabled={isSyncing}
+                    className="min-h-[36px] px-3 rounded-lg border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-medium whitespace-nowrap"
                   >
-                    Buka PKG
-                    <ChevronRight className="w-3.5 h-3.5" />
+                    {isSyncing ? 'Cek...' : 'Cek Update'}
                   </button>
                 </div>
-                <div className="w-full h-2 rounded-full bg-emerald-950/70 overflow-hidden">
-                  <div
-                    className="h-full bg-amber-400 rounded-full transition-all"
-                    style={{ width: `${sup.readinessPct}%` }}
-                  />
+              </>
+            ) : (
+              offlineGuestMode &&
+              onLoginGoogle && (
+                <div className="space-y-2.5">
+                  <p className="text-xs text-slate-600 leading-relaxed">
+                    Masuk dengan akun Google agar data otomatis tersinkron di semua perangkat.
+                  </p>
+                  <button
+                    type="button"
+                    onClick={onLoginGoogle}
+                    className="w-full min-h-[38px] px-3 rounded-lg bg-emerald-800 hover:bg-emerald-900 text-white text-xs font-semibold inline-flex items-center justify-center gap-1.5"
+                  >
+                    <LogIn className="w-3.5 h-3.5" />
+                    Masuk Akun Google
+                  </button>
                 </div>
-              </div>
-            );
-          })()}
+              )
+            )}
+          </div>
 
-          {/* Pengumuman & Info Pusat Pesantren (Synced from GitHub) */}
-          <div className="rounded-2xl bg-white border border-slate-200/90 p-5">
+          {/* Kaldik Pondok Summary */}
+          <div className="rounded-2xl bg-white border border-slate-200/90 p-4 space-y-2">
             <div className="flex items-center justify-between gap-2">
-              <div className="flex items-center gap-2">
+              <h3 className="text-sm font-bold text-slate-900">Kaldik Pondok</h3>
+              <button
+                type="button"
+                onClick={() => onNavigate('kalender')}
+                className="text-xs font-semibold text-emerald-800 hover:text-emerald-950"
+              >
+                Kelola
+              </button>
+            </div>
+            {todayKaldik.allEvents.length > 0 ? (
+              <div className="text-xs">
+                <p className={todayKaldik.isHoliday ? 'font-semibold text-rose-700' : 'font-semibold text-emerald-800'}>
+                  {todayKaldik.isHoliday ? 'Libur KBM Hari Ini' : 'Agenda Hari Ini'}
+                </p>
+                <p className="text-slate-700 mt-0.5 leading-relaxed">
+                  {todayKaldik.allEvents.map((e) => e.title).join(' · ')}
+                </p>
+              </div>
+            ) : upcomingKaldik.length > 0 ? (
+              <div className="space-y-2">
+                {upcomingKaldik.slice(0, 2).map((ev) => (
+                  <div key={ev.id} className="text-xs">
+                    <p className="text-slate-400 tabular-nums">{formatIndonesianDate(ev.startDate)}</p>
+                    <p className="text-slate-800 font-medium truncate">{ev.title}</p>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <p className="text-xs text-slate-500">
+                Belum ada agenda Kaldik. Impor PDF atau Excel di menu Kaldik Pondok.
+              </p>
+            )}
+          </div>
+
+          {/* Pengumuman Pusat */}
+          <div className="rounded-2xl bg-white border border-slate-200/90 p-4 space-y-3">
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-1.5">
                 <Megaphone className="w-4 h-4 text-emerald-800 shrink-0" />
-                <h3 className="text-sm font-bold text-slate-900">Info &amp; Pengumuman Pusat</h3>
+                <h3 className="text-sm font-bold text-slate-900">Pengumuman Pusat</h3>
               </div>
               <button
                 type="button"
@@ -977,11 +793,9 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
               </button>
             </div>
             {db.announcements.length === 0 ? (
-              <p className="mt-3 text-xs text-slate-500">
-                Belum ada pengumuman pusat. Aktifkan mode Online untuk mengambil pengumuman dari GitHub.
-              </p>
+              <p className="text-xs text-slate-500">Belum ada pengumuman pusat.</p>
             ) : (
-              <div className="mt-3 space-y-3">
+              <div className="space-y-3">
                 {db.announcements.slice(0, 3).map((ann) => (
                   <div
                     key={ann.id}
@@ -995,7 +809,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
                             : 'font-semibold text-emerald-800'
                         }
                       >
-                        {ann.priority === 'penting' ? 'Penting' : 'Info Pusat'}
+                        {ann.priority === 'penting' ? 'Penting' : 'Info'}
                       </span>
                       {' · '}
                       {formatIndonesianDate(ann.date)}
@@ -1003,87 +817,56 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
                     <p className="text-sm font-semibold text-slate-900 mt-0.5 leading-snug">
                       {ann.title}
                     </p>
-                    <p className="text-xs text-slate-600 mt-1 leading-relaxed">{ann.body}</p>
-                    <p className="text-[11px] text-slate-400 mt-1">{ann.author}</p>
+                    <p className="text-xs text-slate-600 mt-1 line-clamp-2 leading-relaxed">
+                      {ann.body}
+                    </p>
                   </div>
                 ))}
               </div>
             )}
           </div>
 
-          {/* Ringkasan Jurnal Hari Ini */}
-          <div className="rounded-2xl bg-white border border-slate-200/90 p-5">
+          {/* Ringkasan Jurnal */}
+          <div className="rounded-2xl bg-white border border-slate-200/90 p-4 space-y-3">
             <div className="flex items-center justify-between gap-2">
               <h3 className="text-sm font-bold text-slate-900">
-                {isExactTodayJournal
-                  ? 'Jurnal Hari Ini'
-                  : `Kegiatan Jurnal Hari ${DAY_NAMES[todayDow]}`}
+                {isExactTodayJournal ? 'Jurnal Hari Ini' : `Jurnal Hari ${DAY_NAMES[todayDow]}`}
               </h3>
               <button
                 type="button"
                 onClick={() => onNavigate('journal')}
                 className="text-xs font-semibold text-emerald-800 hover:text-emerald-950"
               >
-                Buka Jurnal
+                Lihat
               </button>
             </div>
-            {todayJournals.length === 0 ? (
-              <p className="mt-3 text-xs text-slate-500 leading-relaxed">
-                Belum ada catatan jurnal untuk hari ini. Anda dapat mencatat kegiatan mengajar Di Kelas maupun kegiatan guru Non Kelas.
+            {activeDayJournals.length === 0 ? (
+              <p className="text-xs text-slate-500">
+                Belum ada catatan jurnal untuk hari ini.
               </p>
             ) : (
-              <div className="mt-3 space-y-3">
-                {todayJournals.slice(0, 3).map((j) => (
+              <div className="space-y-2.5">
+                {activeDayJournals.slice(0, 3).map((j) => (
                   <div
                     key={j.id}
-                    className="pb-3 last:pb-0 border-b last:border-b-0 border-slate-100"
+                    className="pb-2.5 last:pb-0 border-b last:border-b-0 border-slate-100"
                   >
-                    <p className="text-xs text-slate-500 tabular-nums">
+                    <p className="text-[11px] text-slate-500 tabular-nums">
                       {j.category === 'in_class' ? 'Di Kelas' : 'Non Kelas'} · {j.startTime}–{j.endTime}
                     </p>
-                    <p className="text-sm font-semibold text-slate-900 mt-0.5">
+                    <p className="text-xs font-semibold text-slate-900 mt-0.5 truncate">
                       {j.category === 'in_class'
                         ? `${j.className} · ${j.subject}`
                         : j.nonClassType}
                     </p>
-                    <p className="text-xs text-slate-600 mt-0.5 line-clamp-2">{j.activity}</p>
                   </div>
                 ))}
               </div>
             )}
           </div>
-
-          {/* Info Versi & Panel Admin */}
-          <div className="rounded-2xl bg-white border border-slate-200/90 p-5 space-y-3">
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold text-slate-500">Status Aplikasi</span>
-              <span className="font-mono text-xs font-semibold text-emerald-800">
-                v{db.installedAppVersion}
-              </span>
-            </div>
-            <p className="text-xs text-slate-600 leading-relaxed">
-              Seluruh perubahan versi dicatat otomatis dari masa ke masa. Pengaturan logo, thumbnail online, dan kop surat dikelola melalui Panel Admin.
-            </p>
-            <div className="grid grid-cols-2 gap-2 pt-1">
-              <button
-                type="button"
-                onClick={() => onNavigate('admin')}
-                className="min-h-[40px] px-3 rounded-xl border border-slate-200 hover:bg-slate-50 text-xs font-semibold text-slate-800 inline-flex items-center justify-center gap-1.5"
-              >
-                <Shield className="w-3.5 h-3.5 text-emerald-800" />
-                Panel Admin
-              </button>
-              <button
-                type="button"
-                onClick={() => onNavigate('versions')}
-                className="min-h-[40px] px-3 rounded-xl border border-slate-200 hover:bg-slate-50 text-xs font-semibold text-slate-800"
-              >
-                Riwayat Versi
-              </button>
-            </div>
-          </div>
         </div>
       </div>
+
       <ShareApkModal
         open={shareModalOpen}
         db={db}
