@@ -24,6 +24,12 @@ service cloud.firestore {
       return isSignedIn() && request.auth.token.email_verified == true;
     }
 
+    function isAdmin() {
+      return isVerifiedUser()
+        && request.auth.token.email is string
+        && request.auth.token.email == 'kaizura01@gmail.com';
+    }
+
     function isOwner(userId) {
       return isVerifiedUser() && request.auth.uid == userId;
     }
@@ -94,6 +100,37 @@ service cloud.firestore {
         && data.schemaVersion is int && data.schemaVersion >= 1
         && data.clientUpdatedAt is string && data.clientUpdatedAt.size() >= 1 && data.clientUpdatedAt.size() <= 64
         && data.data is map
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidGlobalMasterConfig(data, configId) {
+      return configId == 'master'
+        && data.keys().hasAll(['configKey', 'revision', 'appName', 'branding', 'updatedBy', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['configKey', 'revision', 'appName', 'branding', 'announcements', 'versionHistory', 'syncMeta', 'updatedBy', 'createdAt', 'updatedAt'])
+        && data.configKey is string && data.configKey == 'master' && data.configKey.size() <= 32
+        && data.revision is int && data.revision >= 1
+        && data.appName is string && data.appName.size() >= 1 && data.appName.size() <= 160
+        && data.branding is map
+        && (!data.keys().hasAny(['announcements']) || (data.announcements is list && data.announcements.size() <= 50 && (data.announcements.size() == 0 || data.announcements[0] is map)))
+        && (!data.keys().hasAny(['versionHistory']) || (data.versionHistory is list && data.versionHistory.size() <= 50 && (data.versionHistory.size() == 0 || data.versionHistory[0] is map)))
+        && (!data.keys().hasAny(['syncMeta']) || data.syncMeta is map)
+        && data.updatedBy is string && data.updatedBy.size() >= 3 && data.updatedBy.size() <= 200
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidGlobalMasterRoster(data, configId) {
+      return configId == 'master_roster'
+        && data.keys().hasAll(['configKey', 'revision', 'autoApply', 'classes', 'students', 'updatedBy', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['configKey', 'revision', 'autoApply', 'classes', 'students', 'bsiInfo', 'updatedBy', 'createdAt', 'updatedAt'])
+        && data.configKey is string && data.configKey == 'master_roster' && data.configKey.size() <= 32
+        && data.revision is int && data.revision >= 1
+        && data.autoApply is bool
+        && data.classes is list && data.classes.size() <= 200 && (data.classes.size() == 0 || data.classes[0] is map)
+        && data.students is list && data.students.size() <= 2500 && (data.students.size() == 0 || data.students[0] is map)
+        && (!data.keys().hasAny(['bsiInfo']) || data.bsiInfo is map)
+        && data.updatedBy is string && data.updatedBy.size() >= 3 && data.updatedBy.size() <= 200
         && data.createdAt is timestamp
         && data.updatedAt is timestamp;
     }
@@ -184,6 +221,56 @@ service cloud.firestore {
           && isValidId(moduleId)
           && isOwner(userId);
       }
+    }
+
+    // Central Admin-controlled global configuration
+    match /global_config/{configId} {
+      // 'master' holds non-PII branding/announcements/version notes so all devices display live Admin updates
+      // 'master_roster' holds student PII (names, NIS, BSI), restricted strictly to verified signed-in accounts
+      allow get: if isValidId(configId) && (
+        configId == 'master' || (configId == 'master_roster' && isVerifiedUser())
+      );
+      allow list: if false;
+      allow create: if isValidId(configId)
+        && isAdmin()
+        && (isValidGlobalMasterConfig(incoming(), configId) || isValidGlobalMasterRoster(incoming(), configId))
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(configId)
+        && isAdmin()
+        && (
+          (
+            isValidGlobalMasterConfig(incoming(), configId)
+            && incoming().configKey == existing().configKey
+            && incoming().createdAt == existing().createdAt
+            && incoming().updatedAt == request.time
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'revision',
+              'appName',
+              'branding',
+              'announcements',
+              'versionHistory',
+              'syncMeta',
+              'updatedBy',
+              'updatedAt'
+            ])
+          ) || (
+            isValidGlobalMasterRoster(incoming(), configId)
+            && incoming().configKey == existing().configKey
+            && incoming().createdAt == existing().createdAt
+            && incoming().updatedAt == request.time
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'revision',
+              'autoApply',
+              'classes',
+              'students',
+              'bsiInfo',
+              'updatedBy',
+              'updatedAt'
+            ])
+          )
+        );
+      allow delete: if false;
     }
   }
 }

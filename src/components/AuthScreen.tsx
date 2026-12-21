@@ -15,6 +15,7 @@ import { BrandLogo } from './BrandLogo';
 interface AuthScreenProps {
   loading: boolean;
   error: string | null;
+  appName?: string;
   logoDataUrl?: string | null;
   onGoogleLogin: () => void;
   onEnterOfflineMode: () => void;
@@ -24,6 +25,7 @@ interface AuthScreenProps {
 export const AuthScreen: React.FC<AuthScreenProps> = ({
   loading,
   error,
+  appName = 'Adm. Ngajar',
   logoDataUrl = null,
   onGoogleLogin,
   onEnterOfflineMode,
@@ -44,7 +46,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
               />
             </div>
             <h1 className="text-xl font-bold tracking-tight text-white">
-              Adm Guru Pesantren Trubus Iman
+              {appName}
             </h1>
             <p className="mt-1 text-xs text-emerald-100/90 leading-relaxed">
               Portal Administrasi Guru Terpadu · Daftar &amp; Masuk dengan Akun Google Pribadi

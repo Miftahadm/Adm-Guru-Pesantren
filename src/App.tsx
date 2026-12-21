@@ -110,7 +110,14 @@ export default function App() {
     cloudSyncError,
     lastCloudSyncAt,
     isNewAccountCreated,
+    isCloudAdmin,
+    globalMasterInfo,
+    globalRosterInfo,
+    globalPublishStatus,
+    globalPublishError,
     syncNowWithCloud,
+    publishMasterConfigToCloud,
+    publishMasterRosterToCloud,
     updateDb,
     replaceDb,
     dismissUpgradeNotice,
@@ -274,6 +281,18 @@ export default function App() {
                 onUpdateDatabase={updateDb}
                 onSyncNow={handleSyncNow}
                 isSyncing={isSyncing}
+                authUser={user}
+                isCloudAdmin={isCloudAdmin}
+                cloudSyncStatus={cloudSyncStatus}
+                globalMasterInfo={globalMasterInfo}
+                globalRosterInfo={globalRosterInfo}
+                globalPublishStatus={globalPublishStatus}
+                globalPublishError={globalPublishError}
+                onPublishMasterConfig={publishMasterConfigToCloud}
+                onPublishMasterRoster={publishMasterRosterToCloud}
+                onLoginAdminGoogle={() => {
+                  void loginWithGoogle();
+                }}
               />
             </Suspense>
           </main>
@@ -285,6 +304,7 @@ export default function App() {
       <AuthScreen
         loading={authLoading}
         error={authError}
+        appName={db.branding.appName}
         logoDataUrl={db.branding.logoDataUrl}
         onGoogleLogin={() => {
           setPreLoginAdminOpen(false);
@@ -641,6 +661,18 @@ export default function App() {
             onUpdateDatabase={updateDb}
             onSyncNow={handleSyncNow}
             isSyncing={isSyncing}
+            authUser={user}
+            isCloudAdmin={isCloudAdmin}
+            cloudSyncStatus={cloudSyncStatus}
+            globalMasterInfo={globalMasterInfo}
+            globalRosterInfo={globalRosterInfo}
+            globalPublishStatus={globalPublishStatus}
+            globalPublishError={globalPublishError}
+            onPublishMasterConfig={publishMasterConfigToCloud}
+            onPublishMasterRoster={publishMasterRosterToCloud}
+            onLoginAdminGoogle={() => {
+              void loginWithGoogle();
+            }}
           />
         )}
 

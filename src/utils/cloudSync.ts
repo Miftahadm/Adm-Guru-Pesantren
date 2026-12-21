@@ -12,14 +12,30 @@ import {
   updateDoc,
   where,
 } from 'firebase/firestore';
-import { AppDatabase } from '../types';
+import {
+  AdminBranding,
+  AppDatabase,
+  CentralAnnouncement,
+  ClassRoom,
+  Student,
+  StudentBsiInfo,
+  VersionRecord,
+} from '../types';
 import { createInitialDatabase } from '../data/defaultData';
 import { firestoreDb, handleFirestoreError, OperationType } from '../firebase';
+import { refreshLabuCountsFromStudentsAndAttendance } from './labuUtils';
 import {
   normalizeAndReconcileDatabase,
   readRawDatabaseForScope,
   saveDatabase,
 } from './storage';
+
+export const ADMIN_EMAIL = 'kaizura01@gmail.com';
+
+export function isAdminAccount(user: User | null | undefined): boolean {
+  if (!user || !user.email || !user.emailVerified) return false;
+  return user.email.trim().toLowerCase() === ADMIN_EMAIL.toLowerCase();
+}
 
 export const MODULE_KEYS = [
   'profile_config',
@@ -640,19 +656,27 @@ export async function pushChangedModulesToCloud(params: {
     };
     try {
       await updateDoc(modRef, updatePayload);
-    } catch {
-      try {
-        await setDoc(modRef, {
-          uid,
-          moduleKey: key,
-          schemaVersion: nextDb.schemaVersion,
-          clientUpdatedAt: nowIso,
-          data: nextModules[key],
-          createdAt: serverTimestamp(),
-          updatedAt: serverTimestamp(),
-        });
-      } catch (err) {
-        handleFirestoreError(err, OperationType.WRITE, `users/${uid}/modules/${key}`);
+    } catch (updateErr) {
+      const code =
+        updateErr && typeof updateErr === 'object' && 'code' in updateErr
+          ? String((updateErr as { code: string }).code)
+          : '';
+      if (code === 'not-found' || code === 'NOT_FOUND') {
+        try {
+          await setDoc(modRef, {
+            uid,
+            moduleKey: key,
+            schemaVersion: nextDb.schemaVersion,
+            clientUpdatedAt: nowIso,
+            data: nextModules[key],
+            createdAt: serverTimestamp(),
+            updatedAt: serverTimestamp(),
+          });
+        } catch (err) {
+          handleFirestoreError(err, OperationType.WRITE, `users/${uid}/modules/${key}`);
+        }
+      } else {
+        handleFirestoreError(updateErr, OperationType.UPDATE, `users/${uid}/modules/${key}`);
       }
     }
   }
@@ -702,7 +726,8 @@ export async function pushChangedModulesToCloud(params: {
 
 export function subscribeToWorkspaceRevision(
   uid: string,
-  onRemoteRevision: (remoteRevision: number) => void
+  onRemoteRevision: (remoteRevision: number) => void,
+  onError?: (error: Error) => void
 ): () => void {
   const path = `users/${uid}`;
   const wsRef = doc(firestoreDb, 'users', uid);
@@ -716,7 +741,386 @@ export function subscribeToWorkspaceRevision(
       }
     },
     (error) => {
-      handleFirestoreError(error, OperationType.GET, path);
+      console.error('Firestore listener error:', path, error);
+      onError?.(error instanceof Error ? error : new Error(String(error)));
     }
   );
+}
+
+// ============================================================================
+// Central Admin-Controlled Global Cloud Config (/global_config/*)
+// Synced live across ALL devices (branding/announcements/versions & roster).
+// ============================================================================
+
+export interface GlobalMasterConfigDoc {
+  configKey: 'master';
+  revision: number;
+  appName: string;
+  branding: Partial<AdminBranding>;
+  announcements?: CentralAnnouncement[];
+  versionHistory?: VersionRecord[];
+  syncMeta?: {
+    repoOwner?: string;
+    repoName?: string;
+    branch?: string;
+    manifestPath?: string;
+    customSyncUrl?: string | null;
+  };
+  updatedBy: string;
+  updatedAtIso?: string;
+}
+
+export interface GlobalMasterRosterDoc {
+  configKey: 'master_roster';
+  revision: number;
+  autoApply: boolean;
+  classes: ClassRoom[];
+  students: Student[];
+  bsiInfo?: StudentBsiInfo | null;
+  updatedBy: string;
+  updatedAtIso?: string;
+}
+
+const GLOBAL_MASTER_REV_KEY = 'agti_global_master_rev';
+const GLOBAL_ROSTER_REV_KEY = 'agti_global_roster_rev';
+
+export function getLastAppliedGlobalMasterRev(): number {
+  try {
+    return Number(localStorage.getItem(GLOBAL_MASTER_REV_KEY) || '0') || 0;
+  } catch {
+    return 0;
+  }
+}
+
+export function setLastAppliedGlobalMasterRev(rev: number): void {
+  try {
+    localStorage.setItem(GLOBAL_MASTER_REV_KEY, String(Math.max(0, Math.floor(rev))));
+  } catch {
+    // ignore
+  }
+}
+
+export function getLastAppliedGlobalRosterRev(uid?: string): number {
+  try {
+    const key = uid ? `${GLOBAL_ROSTER_REV_KEY}_${uid}` : GLOBAL_ROSTER_REV_KEY;
+    return Number(localStorage.getItem(key) || '0') || 0;
+  } catch {
+    return 0;
+  }
+}
+
+export function setLastAppliedGlobalRosterRev(rev: number, uid?: string): void {
+  try {
+    const key = uid ? `${GLOBAL_ROSTER_REV_KEY}_${uid}` : GLOBAL_ROSTER_REV_KEY;
+    localStorage.setItem(key, String(Math.max(0, Math.floor(rev))));
+  } catch {
+    // ignore
+  }
+}
+
+function timestampToIso(ts: unknown): string | undefined {
+  if (!ts) return undefined;
+  if (typeof ts === 'string') return ts;
+  if (typeof ts === 'object' && 'toDate' in ts && typeof (ts as { toDate: () => Date }).toDate === 'function') {
+    try {
+      return (ts as { toDate: () => Date }).toDate().toISOString();
+    } catch {
+      return undefined;
+    }
+  }
+  return undefined;
+}
+
+export function subscribeToGlobalMasterConfig(
+  onData: (docData: GlobalMasterConfigDoc) => void,
+  onError?: (error: Error) => void
+): () => void {
+  const ref = doc(firestoreDb, 'global_config', 'master');
+  return onSnapshot(
+    ref,
+    (snap) => {
+      if (!snap.exists()) return;
+      const raw = snap.data();
+      if (!raw || typeof raw !== 'object' || typeof raw.revision !== 'number') return;
+      onData({
+        configKey: 'master',
+        revision: raw.revision,
+        appName: typeof raw.appName === 'string' ? raw.appName : 'Adm. Ngajar',
+        branding: raw.branding && typeof raw.branding === 'object' ? (raw.branding as Partial<AdminBranding>) : {},
+        announcements: Array.isArray(raw.announcements) ? (raw.announcements as CentralAnnouncement[]) : undefined,
+        versionHistory: Array.isArray(raw.versionHistory) ? (raw.versionHistory as VersionRecord[]) : undefined,
+        syncMeta: raw.syncMeta && typeof raw.syncMeta === 'object' ? (raw.syncMeta as GlobalMasterConfigDoc['syncMeta']) : undefined,
+        updatedBy: typeof raw.updatedBy === 'string' ? raw.updatedBy : 'admin',
+        updatedAtIso: timestampToIso(raw.updatedAt),
+      });
+    },
+    (err) => {
+      console.error('Global master config listener error:', err);
+      onError?.(err instanceof Error ? err : new Error(String(err)));
+    }
+  );
+}
+
+export function subscribeToGlobalMasterRoster(
+  onData: (docData: GlobalMasterRosterDoc) => void,
+  onError?: (error: Error) => void
+): () => void {
+  const ref = doc(firestoreDb, 'global_config', 'master_roster');
+  return onSnapshot(
+    ref,
+    (snap) => {
+      if (!snap.exists()) return;
+      const raw = snap.data();
+      if (!raw || typeof raw !== 'object' || typeof raw.revision !== 'number') return;
+      onData({
+        configKey: 'master_roster',
+        revision: raw.revision,
+        autoApply: Boolean(raw.autoApply),
+        classes: Array.isArray(raw.classes) ? (raw.classes as ClassRoom[]) : [],
+        students: Array.isArray(raw.students) ? (raw.students as Student[]) : [],
+        bsiInfo: raw.bsiInfo && typeof raw.bsiInfo === 'object' ? (raw.bsiInfo as StudentBsiInfo) : null,
+        updatedBy: typeof raw.updatedBy === 'string' ? raw.updatedBy : 'admin',
+        updatedAtIso: timestampToIso(raw.updatedAt),
+      });
+    },
+    (err) => {
+      console.error('Global master roster listener error:', err);
+      onError?.(err instanceof Error ? err : new Error(String(err)));
+    }
+  );
+}
+
+export async function publishGlobalMasterConfig(params: {
+  user: User;
+  db: AppDatabase;
+  currentRevision?: number;
+}): Promise<{ revision: number; updatedAtIso: string }> {
+  const { user, db, currentRevision = 0 } = params;
+  if (!isAdminAccount(user)) {
+    throw new Error(`Hanya akun Admin resmi (${ADMIN_EMAIL}) yang dapat menerbitkan konfigurasi pusat ke semua perangkat.`);
+  }
+
+  const ref = doc(firestoreDb, 'global_config', 'master');
+  let exists = false;
+  let remoteRev = currentRevision;
+  try {
+    const snap = await getDoc(ref);
+    if (snap.exists()) {
+      exists = true;
+      const rawRev = snap.data()?.revision;
+      if (typeof rawRev === 'number' && rawRev > remoteRev) {
+        remoteRev = rawRev;
+      }
+    }
+  } catch (err) {
+    handleFirestoreError(err, OperationType.GET, 'global_config/master');
+  }
+
+  const nextRevision = Math.max(1, Math.floor(remoteRev) + 1);
+  const appName = (db.branding.appName || 'Adm. Ngajar').trim().slice(0, 160) || 'Adm. Ngajar';
+  const safeSyncMeta = {
+    repoOwner: (db.syncConfig.repoOwner || '').trim(),
+    repoName: (db.syncConfig.repoName || '').trim(),
+    branch: (db.syncConfig.branch || 'main').trim() || 'main',
+    manifestPath: (db.syncConfig.manifestPath || 'public/sync/central-data.json').trim(),
+    customSyncUrl: db.syncConfig.customSyncUrl || null,
+  };
+
+  // Strip oversized inline data URLs if payload exceeds Firestore document limit
+  const safeBody = fitModulePayloadWithinLimit({
+    branding: {
+      ...db.branding,
+      appName,
+    },
+    announcements: (db.announcements || []).slice(0, 50),
+    versionHistory: (db.versionHistory || []).slice(0, 50),
+    syncMeta: safeSyncMeta,
+  });
+
+  const updatedBy = (user.email || ADMIN_EMAIL).trim().slice(0, 200);
+
+  try {
+    if (!exists) {
+      await setDoc(ref, {
+        configKey: 'master',
+        revision: nextRevision,
+        appName,
+        branding: safeBody.branding,
+        announcements: safeBody.announcements,
+        versionHistory: safeBody.versionHistory,
+        syncMeta: safeBody.syncMeta,
+        updatedBy,
+        createdAt: serverTimestamp(),
+        updatedAt: serverTimestamp(),
+      });
+    } else {
+      await updateDoc(ref, {
+        revision: nextRevision,
+        appName,
+        branding: safeBody.branding,
+        announcements: safeBody.announcements,
+        versionHistory: safeBody.versionHistory,
+        syncMeta: safeBody.syncMeta,
+        updatedBy,
+        updatedAt: serverTimestamp(),
+      });
+    }
+  } catch (err) {
+    handleFirestoreError(err, exists ? OperationType.UPDATE : OperationType.CREATE, 'global_config/master');
+  }
+
+  const updatedAtIso = new Date().toISOString();
+  setLastAppliedGlobalMasterRev(nextRevision);
+  return { revision: nextRevision, updatedAtIso };
+}
+
+export async function publishGlobalMasterRoster(params: {
+  user: User;
+  classes: ClassRoom[];
+  students: Student[];
+  bsiInfo?: StudentBsiInfo | null;
+  autoApply: boolean;
+  currentRevision?: number;
+}): Promise<{ revision: number; updatedAtIso: string; studentCount: number; classCount: number }> {
+  const { user, classes, students, bsiInfo, autoApply, currentRevision = 0 } = params;
+  if (!isAdminAccount(user)) {
+    throw new Error(`Hanya akun Admin resmi (${ADMIN_EMAIL}) yang dapat menerbitkan Data Siswa, Kelas & BSI ke semua perangkat.`);
+  }
+
+  const ref = doc(firestoreDb, 'global_config', 'master_roster');
+  let exists = false;
+  let remoteRev = currentRevision;
+  try {
+    const snap = await getDoc(ref);
+    if (snap.exists()) {
+      exists = true;
+      const rawRev = snap.data()?.revision;
+      if (typeof rawRev === 'number' && rawRev > remoteRev) {
+        remoteRev = rawRev;
+      }
+    }
+  } catch (err) {
+    handleFirestoreError(err, OperationType.GET, 'global_config/master_roster');
+  }
+
+  const nextRevision = Math.max(1, Math.floor(remoteRev) + 1);
+  const boundedClasses = classes.slice(0, 200);
+  const boundedStudents = students.slice(0, 2500);
+  const safeData = fitModulePayloadWithinLimit({
+    classes: boundedClasses,
+    students: boundedStudents,
+    ...(bsiInfo && typeof bsiInfo === 'object' ? { bsiInfo } : {}),
+  });
+
+  const updatedBy = (user.email || ADMIN_EMAIL).trim().slice(0, 200);
+
+  const payload: Record<string, unknown> = {
+    revision: nextRevision,
+    autoApply: Boolean(autoApply),
+    classes: safeData.classes,
+    students: safeData.students,
+    updatedBy,
+    updatedAt: serverTimestamp(),
+  };
+  if (safeData.bsiInfo && typeof safeData.bsiInfo === 'object') {
+    payload.bsiInfo = safeData.bsiInfo;
+  }
+
+  try {
+    if (!exists) {
+      await setDoc(ref, {
+        configKey: 'master_roster',
+        ...payload,
+        createdAt: serverTimestamp(),
+      });
+    } else {
+      await updateDoc(ref, payload);
+    }
+  } catch (err) {
+    handleFirestoreError(
+      err,
+      exists ? OperationType.UPDATE : OperationType.CREATE,
+      'global_config/master_roster'
+    );
+  }
+
+  const updatedAtIso = new Date().toISOString();
+  setLastAppliedGlobalRosterRev(nextRevision, user.uid);
+  return {
+    revision: nextRevision,
+    updatedAtIso,
+    studentCount: boundedStudents.length,
+    classCount: boundedClasses.length,
+  };
+}
+
+export function applyGlobalMasterToDb(
+  prev: AppDatabase,
+  master: GlobalMasterConfigDoc
+): AppDatabase {
+  const nextBranding: AdminBranding = {
+    ...prev.branding,
+    ...master.branding,
+    appName: master.appName || master.branding.appName || prev.branding.appName,
+  };
+
+  // Merge announcements cleanly (Admin announcements keep newest priority)
+  const annMap = new Map<string, CentralAnnouncement>();
+  if (Array.isArray(master.announcements)) {
+    for (const a of master.announcements) {
+      if (a?.id) annMap.set(a.id, a);
+    }
+  } else {
+    for (const a of prev.announcements) {
+      if (a?.id) annMap.set(a.id, a);
+    }
+  }
+
+  const nextSyncConfig = {
+    ...prev.syncConfig,
+    ...(master.syncMeta
+      ? {
+          repoOwner: master.syncMeta.repoOwner ?? prev.syncConfig.repoOwner,
+          repoName: master.syncMeta.repoName ?? prev.syncConfig.repoName,
+          branch: master.syncMeta.branch ?? prev.syncConfig.branch,
+          manifestPath: master.syncMeta.manifestPath ?? prev.syncConfig.manifestPath,
+          customSyncUrl:
+            master.syncMeta.customSyncUrl !== undefined
+              ? master.syncMeta.customSyncUrl
+              : prev.syncConfig.customSyncUrl,
+        }
+      : {}),
+  };
+
+  return {
+    ...prev,
+    branding: nextBranding,
+    announcements: Array.from(annMap.values()).sort((a, b) => (b.date || '').localeCompare(a.date || '')),
+    versionHistory:
+      Array.isArray(master.versionHistory) && master.versionHistory.length > 0
+        ? master.versionHistory
+        : prev.versionHistory,
+    syncConfig: nextSyncConfig,
+  };
+}
+
+export function applyGlobalMasterRosterToDb(
+  prev: AppDatabase,
+  roster: GlobalMasterRosterDoc
+): AppDatabase {
+  const nextClasses = roster.classes;
+  const nextStudents = roster.students;
+  const nextBsiInfo = roster.bsiInfo !== undefined ? roster.bsiInfo : prev.bsiInfo;
+  return {
+    ...prev,
+    classes: nextClasses,
+    students: nextStudents,
+    bsiInfo: nextBsiInfo,
+    labuEntries: refreshLabuCountsFromStudentsAndAttendance({
+      labuEntries: prev.labuEntries || [],
+      classes: nextClasses,
+      students: nextStudents,
+      attendances: prev.attendances,
+    }),
+  };
 }

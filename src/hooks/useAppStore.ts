@@ -9,16 +9,46 @@ import {
   saveDatabase,
 } from '../utils/storage';
 import {
+  applyGlobalMasterRosterToDb,
+  applyGlobalMasterToDb,
   applyModulesToDb,
   CloudSyncState,
+  getLastAppliedGlobalMasterRev,
+  getLastAppliedGlobalRosterRev,
+  GlobalMasterConfigDoc,
+  GlobalMasterRosterDoc,
   hasPendingCloudSync,
+  isAdminAccount,
   loadOrRegisterTeacherWorkspace,
+  publishGlobalMasterConfig,
+  publishGlobalMasterRoster,
   pullAllModulesFromCloud,
   pushChangedModulesToCloud,
   seedCloudModuleHashes,
+  setLastAppliedGlobalMasterRev,
+  setLastAppliedGlobalRosterRev,
   setPendingCloudSync,
+  subscribeToGlobalMasterConfig,
+  subscribeToGlobalMasterRoster,
   subscribeToWorkspaceRevision,
 } from '../utils/cloudSync';
+
+export interface GlobalMasterInfo {
+  revision: number;
+  updatedAtIso?: string;
+  updatedBy?: string;
+}
+
+export interface GlobalRosterInfo {
+  revision: number;
+  autoApply: boolean;
+  studentCount: number;
+  classCount: number;
+  updatedAtIso?: string;
+  updatedBy?: string;
+}
+
+export type GlobalPublishStatus = 'idle' | 'publishing' | 'published' | 'error';
 
 interface UseAppStoreOptions {
   authReady: boolean;
@@ -35,6 +65,10 @@ export function useAppStore(options?: Partial<UseAppStoreOptions>) {
   const [cloudSyncError, setCloudSyncError] = useState<string | null>(null);
   const [lastCloudSyncAt, setLastCloudSyncAt] = useState<string | null>(null);
   const [isNewAccountCreated, setIsNewAccountCreated] = useState(false);
+  const [globalMasterInfo, setGlobalMasterInfo] = useState<GlobalMasterInfo | null>(null);
+  const [globalRosterInfo, setGlobalRosterInfo] = useState<GlobalRosterInfo | null>(null);
+  const [globalPublishStatus, setGlobalPublishStatus] = useState<GlobalPublishStatus>('idle');
+  const [globalPublishError, setGlobalPublishError] = useState<string | null>(null);
 
   const dbRef = useRef<AppDatabase>(db);
   const lastPushedDbRef = useRef<AppDatabase | null>(null);
@@ -43,10 +77,15 @@ export function useAppStore(options?: Partial<UseAppStoreOptions>) {
   const localSaveTimerRef = useRef<number | null>(null);
   const pendingLocalSaveRef = useRef<{ data: AppDatabase; scope?: string } | null>(null);
   const isPushingRef = useRef(false);
+  const dirtyDuringPushRef = useRef(false);
+  const latestGlobalMasterRef = useRef<GlobalMasterConfigDoc | null>(null);
+  const latestGlobalRosterRef = useRef<GlobalMasterRosterDoc | null>(null);
+  const lastVisibilitySyncAtRef = useRef<number>(0);
 
   dbRef.current = db;
 
   const activeUid = user?.uid || null;
+  const isCloudAdmin = isAdminAccount(user);
 
   const flushLocalSave = useCallback(() => {
     if (localSaveTimerRef.current) {
@@ -81,9 +120,13 @@ export function useAppStore(options?: Partial<UseAppStoreOptions>) {
         setCloudSyncStatus('offline');
         return;
       }
-      if (isPushingRef.current) return;
+      if (isPushingRef.current) {
+        dirtyDuringPushRef.current = true;
+        return;
+      }
 
       isPushingRef.current = true;
+      dirtyDuringPushRef.current = false;
       setCloudSyncStatus('syncing');
       setCloudSyncError(null);
       try {
@@ -110,6 +153,15 @@ export function useAppStore(options?: Partial<UseAppStoreOptions>) {
         }
       } finally {
         isPushingRef.current = false;
+        if (dirtyDuringPushRef.current) {
+          dirtyDuringPushRef.current = false;
+          if (pushTimerRef.current) {
+            window.clearTimeout(pushTimerRef.current);
+          }
+          pushTimerRef.current = window.setTimeout(() => {
+            void flushCloudPush(false);
+          }, 500);
+        }
       }
     },
     [user]
@@ -124,6 +176,7 @@ export function useAppStore(options?: Partial<UseAppStoreOptions>) {
       window.clearTimeout(pushTimerRef.current);
       pushTimerRef.current = null;
     }
+    dirtyDuringPushRef.current = false;
     flushLocalSave();
 
     if (!user && !offlineGuestMode) {
@@ -131,24 +184,33 @@ export function useAppStore(options?: Partial<UseAppStoreOptions>) {
         .then((localRaw) => {
           if (!active) return;
           if (localRaw && typeof localRaw === 'object' && localRaw.profile) {
-            setDb((prev) => ({
-              ...prev,
-              ...localRaw,
-              branding: { ...prev.branding, ...(localRaw.branding || {}) },
-              syncConfig: { ...prev.syncConfig, ...(localRaw.syncConfig || {}) },
-              announcements: Array.isArray(localRaw.announcements)
-                ? localRaw.announcements
-                : prev.announcements,
-              versionHistory: Array.isArray(localRaw.versionHistory)
-                ? localRaw.versionHistory
-                : prev.versionHistory,
-            }));
-            if (localRaw.branding) {
-              applyBrandingToDocument({
-                ...dbRef.current.branding,
-                ...localRaw.branding,
-              });
-            }
+            setDb((prev) => {
+              const mergedLocal: AppDatabase = {
+                ...prev,
+                ...localRaw,
+                branding: { ...prev.branding, ...(localRaw.branding || {}) },
+                syncConfig: { ...prev.syncConfig, ...(localRaw.syncConfig || {}) },
+                announcements: Array.isArray(localRaw.announcements)
+                  ? localRaw.announcements
+                  : prev.announcements,
+                versionHistory: Array.isArray(localRaw.versionHistory)
+                  ? localRaw.versionHistory
+                  : prev.versionHistory,
+              };
+              const pendingMaster = latestGlobalMasterRef.current;
+              const finalDb = pendingMaster
+                ? applyGlobalMasterToDb(mergedLocal, pendingMaster)
+                : mergedLocal;
+              applyBrandingToDocument(finalDb.branding);
+              return finalDb;
+            });
+          } else if (latestGlobalMasterRef.current) {
+            const pendingMaster = latestGlobalMasterRef.current;
+            setDb((prev) => {
+              const next = applyGlobalMasterToDb(prev, pendingMaster);
+              applyBrandingToDocument(next.branding);
+              return next;
+            });
           }
           setLoaded(true);
           setCloudSyncStatus('idle');
@@ -178,23 +240,38 @@ export function useAppStore(options?: Partial<UseAppStoreOptions>) {
           if (!active) return;
           syncRevisionRef.current = syncRevision;
           lastPushedDbRef.current = database;
-          setDb(database);
+
+          let nextDb = database;
+          const pendingMaster = latestGlobalMasterRef.current;
+          if (pendingMaster && pendingMaster.revision > getLastAppliedGlobalMasterRev()) {
+            nextDb = applyGlobalMasterToDb(nextDb, pendingMaster);
+            setLastAppliedGlobalMasterRev(pendingMaster.revision);
+            void saveDatabase(nextDb, user.uid);
+          }
+
+          setDb(nextDb);
           setUpgradedFrom(prev);
           setIsNewAccountCreated(isNewUser);
           setLastCloudSyncAt(new Date().toISOString());
           setCloudSyncStatus('synced');
           setLoaded(true);
-          applyBrandingToDocument(database.branding);
+          applyBrandingToDocument(nextDb.branding);
         })
         .catch(async (err) => {
           // Offline or transient Firestore error: gracefully fall back to UID-scoped local cache
           const localCached = await loadDatabase(user.uid);
           if (!active) return;
+          let nextDb = localCached.database;
+          const pendingMaster = latestGlobalMasterRef.current;
+          if (pendingMaster && pendingMaster.revision > getLastAppliedGlobalMasterRev()) {
+            nextDb = applyGlobalMasterToDb(nextDb, pendingMaster);
+            setLastAppliedGlobalMasterRev(pendingMaster.revision);
+          }
           lastPushedDbRef.current = localCached.database;
-          setDb(localCached.database);
+          setDb(nextDb);
           setUpgradedFrom(localCached.upgradedFrom);
           setLoaded(true);
-          applyBrandingToDocument(localCached.database.branding);
+          applyBrandingToDocument(nextDb.branding);
           if (typeof navigator !== 'undefined' && !navigator.onLine) {
             setCloudSyncStatus('offline');
           } else {
@@ -210,52 +287,160 @@ export function useAppStore(options?: Partial<UseAppStoreOptions>) {
       // Offline guest mode (device local scope)
       loadDatabase().then(({ database, upgradedFrom: prev }) => {
         if (!active) return;
+        let nextDb = database;
+        const pendingMaster = latestGlobalMasterRef.current;
+        if (pendingMaster && pendingMaster.revision > getLastAppliedGlobalMasterRev()) {
+          nextDb = applyGlobalMasterToDb(nextDb, pendingMaster);
+          setLastAppliedGlobalMasterRev(pendingMaster.revision);
+        }
         lastPushedDbRef.current = database;
-        setDb(database);
+        setDb(nextDb);
         setUpgradedFrom(prev);
         setCloudSyncStatus('offline');
         setLoaded(true);
-        applyBrandingToDocument(database.branding);
+        applyBrandingToDocument(nextDb.branding);
       });
     }
 
     return () => {
       active = false;
     };
-  }, [authReady, user, offlineGuestMode]);
+  }, [authReady, user, offlineGuestMode, flushLocalSave]);
+
+  // Live listener on /global_config/master (works even before login so all devices share Admin branding)
+  useEffect(() => {
+    if (!authReady) return;
+    let active = true;
+
+    const unsubscribe = subscribeToGlobalMasterConfig(
+      (master) => {
+        if (!active) return;
+        latestGlobalMasterRef.current = master;
+        setGlobalMasterInfo({
+          revision: master.revision,
+          updatedAtIso: master.updatedAtIso,
+          updatedBy: master.updatedBy,
+        });
+
+        const shouldApply =
+          master.revision > getLastAppliedGlobalMasterRev() || (!user && !offlineGuestMode);
+        if (!shouldApply) return;
+
+        setDb((prev) => {
+          const next = applyGlobalMasterToDb(prev, master);
+          applyBrandingToDocument(next.branding);
+          if (loaded) {
+            void saveDatabase(next, activeUid || undefined);
+          }
+          return next;
+        });
+        if (loaded && master.revision > getLastAppliedGlobalMasterRev()) {
+          setLastAppliedGlobalMasterRev(master.revision);
+        }
+      },
+      () => {
+        // Non-fatal: keep cached/default branding when offline or before config exists
+      }
+    );
+
+    return () => {
+      active = false;
+      unsubscribe();
+    };
+  }, [authReady, user, offlineGuestMode, loaded, activeUid]);
+
+  // Live listener on /global_config/master_roster (verified signed-in users only)
+  useEffect(() => {
+    if (!user || !loaded) return;
+    let active = true;
+
+    const unsubscribe = subscribeToGlobalMasterRoster(
+      (roster) => {
+        if (!active) return;
+        latestGlobalRosterRef.current = roster;
+        setGlobalRosterInfo({
+          revision: roster.revision,
+          autoApply: roster.autoApply,
+          studentCount: roster.students.length,
+          classCount: roster.classes.length,
+          updatedAtIso: roster.updatedAtIso,
+          updatedBy: roster.updatedBy,
+        });
+
+        const canAutoApply =
+          roster.autoApply &&
+          roster.revision > getLastAppliedGlobalRosterRev(user.uid) &&
+          (!isAdminAccount(user) || !hasPendingCloudSync(user.uid));
+
+        if (!canAutoApply) return;
+
+        setDb((prev) => {
+          const next = applyGlobalMasterRosterToDb(prev, roster);
+          void saveDatabase(next, user.uid);
+          return next;
+        });
+        setLastAppliedGlobalRosterRev(roster.revision, user.uid);
+      },
+      () => {
+        // Non-fatal if offline or no master roster published yet
+      }
+    );
+
+    return () => {
+      active = false;
+      unsubscribe();
+    };
+  }, [user, loaded]);
 
   // Live cross-device listener on /users/{uid}.syncRevision
   useEffect(() => {
     if (!user || !loaded) return;
     let active = true;
 
-    const unsubscribe = subscribeToWorkspaceRevision(user.uid, (remoteRevision) => {
-      if (!active) return;
-      if (remoteRevision <= syncRevisionRef.current) return;
-      if (isPushingRef.current || hasPendingCloudSync(user.uid)) return;
+    const unsubscribe = subscribeToWorkspaceRevision(
+      user.uid,
+      (remoteRevision) => {
+        if (!active) return;
+        if (remoteRevision <= syncRevisionRef.current) return;
+        if (isPushingRef.current || hasPendingCloudSync(user.uid)) return;
 
-      setCloudSyncStatus('syncing');
-      pullAllModulesFromCloud(user.uid)
-        .then(async (remoteModules) => {
-          if (!active) return;
-          if (Object.keys(remoteModules).length === 0) return;
-          const localCache = await readRawDatabaseForScope(user.uid);
-          if (!active) return;
-          const merged = applyModulesToDb(dbRef.current, remoteModules, localCache);
-          syncRevisionRef.current = remoteRevision;
-          lastPushedDbRef.current = merged;
-          seedCloudModuleHashes(user.uid, merged);
-          setDb(merged);
-          await saveDatabase(merged, user.uid);
-          if (!active) return;
-          applyBrandingToDocument(merged.branding);
-          setLastCloudSyncAt(new Date().toISOString());
-          setCloudSyncStatus('synced');
-        })
-        .catch(() => {
-          // Non-fatal on listener pull failure
-        });
-    });
+        setCloudSyncStatus('syncing');
+        pullAllModulesFromCloud(user.uid)
+          .then(async (remoteModules) => {
+            if (!active) return;
+            if (Object.keys(remoteModules).length === 0) return;
+            const localCache = await readRawDatabaseForScope(user.uid);
+            if (!active) return;
+            const merged = applyModulesToDb(dbRef.current, remoteModules, localCache);
+            syncRevisionRef.current = remoteRevision;
+            lastPushedDbRef.current = merged;
+            seedCloudModuleHashes(user.uid, merged);
+            setDb(merged);
+            await saveDatabase(merged, user.uid);
+            if (!active) return;
+            applyBrandingToDocument(merged.branding);
+            setLastCloudSyncAt(new Date().toISOString());
+            setCloudSyncStatus('synced');
+          })
+          .catch((err) => {
+            if (!active) return;
+            setCloudSyncStatus(
+              typeof navigator !== 'undefined' && !navigator.onLine ? 'offline' : 'error'
+            );
+            setCloudSyncError(
+              err instanceof Error ? err.message : 'Gagal menarik perubahan terbaru dari cloud.'
+            );
+          });
+      },
+      (err) => {
+        if (!active) return;
+        const offline = typeof navigator !== 'undefined' && !navigator.onLine;
+        setCloudSyncStatus(offline ? 'offline' : 'error');
+        if (!offline) {
+          setCloudSyncError(err.message || 'Koneksi sinkronisasi cloud terputus sementara.');
+        }
+      }
+    );
 
     return () => {
       active = false;
@@ -289,11 +474,51 @@ export function useAppStore(options?: Partial<UseAppStoreOptions>) {
     applyBrandingToDocument(db.branding);
   }, [db.branding, loaded]);
 
-  // Flush any debounced local write before page hides, closes, or unmounts
+  // Flush debounced local writes on hide/close, and check cloud sync when returning to tab
   useEffect(() => {
     const handleVisibilityChange = () => {
       if (document.visibilityState === 'hidden') {
         flushLocalSave();
+        return;
+      }
+      if (
+        document.visibilityState === 'visible' &&
+        user &&
+        loaded &&
+        typeof navigator !== 'undefined' &&
+        navigator.onLine
+      ) {
+        if (hasPendingCloudSync(user.uid)) {
+          void flushCloudPush(false);
+        } else {
+          const now = Date.now();
+          if (now - lastVisibilitySyncAtRef.current > 30_000) {
+            lastVisibilitySyncAtRef.current = now;
+            setCloudSyncStatus('syncing');
+            pullAllModulesFromCloud(user.uid)
+              .then(async (remoteModules) => {
+                if (Object.keys(remoteModules).length === 0) {
+                  setCloudSyncStatus('synced');
+                  return;
+                }
+                if (isPushingRef.current || hasPendingCloudSync(user.uid)) return;
+                const localCache = await readRawDatabaseForScope(user.uid);
+                const merged = applyModulesToDb(dbRef.current, remoteModules, localCache);
+                lastPushedDbRef.current = merged;
+                seedCloudModuleHashes(user.uid, merged);
+                setDb(merged);
+                await saveDatabase(merged, user.uid);
+                applyBrandingToDocument(merged.branding);
+                setLastCloudSyncAt(new Date().toISOString());
+                setCloudSyncStatus('synced');
+              })
+              .catch(() => {
+                setCloudSyncStatus(
+                  typeof navigator !== 'undefined' && !navigator.onLine ? 'offline' : 'error'
+                );
+              });
+          }
+        }
       }
     };
     const handlePageHide = () => {
@@ -311,7 +536,7 @@ export function useAppStore(options?: Partial<UseAppStoreOptions>) {
       }
       flushLocalSave();
     };
-  }, [flushLocalSave]);
+  }, [flushLocalSave, flushCloudPush, user, loaded]);
 
   const scheduleCloudPush = useCallback(
     (uid: string) => {
@@ -379,8 +604,15 @@ export function useAppStore(options?: Partial<UseAppStoreOptions>) {
       const result = await loadOrRegisterTeacherWorkspace(user);
       syncRevisionRef.current = result.syncRevision;
       lastPushedDbRef.current = result.database;
-      setDb(result.database);
-      applyBrandingToDocument(result.database.branding);
+      let nextDb = result.database;
+      const pendingMaster = latestGlobalMasterRef.current;
+      if (pendingMaster && pendingMaster.revision > getLastAppliedGlobalMasterRev()) {
+        nextDb = applyGlobalMasterToDb(nextDb, pendingMaster);
+        setLastAppliedGlobalMasterRev(pendingMaster.revision);
+        void saveDatabase(nextDb, user.uid);
+      }
+      setDb(nextDb);
+      applyBrandingToDocument(nextDb.branding);
       setLastCloudSyncAt(new Date().toISOString());
       setCloudSyncStatus('synced');
     } catch (err) {
@@ -388,6 +620,116 @@ export function useAppStore(options?: Partial<UseAppStoreOptions>) {
       setCloudSyncError(err instanceof Error ? err.message : 'Gagal sinkron dengan Cloud Akun.');
     }
   }, [user, flushCloudPush]);
+
+  const publishMasterConfigToCloud = useCallback(
+    async (overrideDb?: AppDatabase): Promise<{ ok: boolean; message: string }> => {
+      if (!user || !isAdminAccount(user)) {
+        const message = 'Silakan masuk menggunakan akun Admin Google untuk menerbitkan ke semua perangkat.';
+        setGlobalPublishStatus('error');
+        setGlobalPublishError(message);
+        return { ok: false, message };
+      }
+      if (typeof navigator !== 'undefined' && !navigator.onLine) {
+        const message = 'Tidak ada koneksi internet. Sambungkan perangkat untuk menerbitkan konfigurasi pusat.';
+        setGlobalPublishStatus('error');
+        setGlobalPublishError(message);
+        return { ok: false, message };
+      }
+
+      setGlobalPublishStatus('publishing');
+      setGlobalPublishError(null);
+      try {
+        const res = await publishGlobalMasterConfig({
+          user,
+          db: overrideDb || dbRef.current,
+          currentRevision: globalMasterInfo?.revision || 0,
+        });
+        setGlobalMasterInfo({
+          revision: res.revision,
+          updatedAtIso: res.updatedAtIso,
+          updatedBy: user.email || undefined,
+        });
+        setGlobalPublishStatus('published');
+        return {
+          ok: true,
+          message: `Konfigurasi pusat (Revisi #${res.revision}) berhasil diterbitkan ke semua perangkat secara real-time.`,
+        };
+      } catch (err) {
+        const message =
+          err instanceof Error ? err.message : 'Gagal menerbitkan konfigurasi pusat ke cloud.';
+        setGlobalPublishStatus('error');
+        setGlobalPublishError(message);
+        return { ok: false, message };
+      }
+    },
+    [user, globalMasterInfo?.revision]
+  );
+
+  const publishMasterRosterToCloud = useCallback(
+    async (autoApply: boolean): Promise<{ ok: boolean; message: string }> => {
+      if (!user || !isAdminAccount(user)) {
+        const message = 'Silakan masuk menggunakan akun Admin Google untuk menerbitkan Data Siswa, Kelas & BSI.';
+        setGlobalPublishStatus('error');
+        setGlobalPublishError(message);
+        return { ok: false, message };
+      }
+      if (typeof navigator !== 'undefined' && !navigator.onLine) {
+        const message = 'Tidak ada koneksi internet. Sambungkan perangkat untuk menerbitkan data master.';
+        setGlobalPublishStatus('error');
+        setGlobalPublishError(message);
+        return { ok: false, message };
+      }
+
+      setGlobalPublishStatus('publishing');
+      setGlobalPublishError(null);
+      try {
+        const current = dbRef.current;
+        const res = await publishGlobalMasterRoster({
+          user,
+          classes: current.classes,
+          students: current.students,
+          bsiInfo: current.bsiInfo,
+          autoApply,
+          currentRevision: globalRosterInfo?.revision || 0,
+        });
+        setGlobalRosterInfo({
+          revision: res.revision,
+          autoApply,
+          studentCount: res.studentCount,
+          classCount: res.classCount,
+          updatedAtIso: res.updatedAtIso,
+          updatedBy: user.email || undefined,
+        });
+        setGlobalPublishStatus('published');
+        return {
+          ok: true,
+          message: `Master Data Siswa (${res.studentCount} siswa, ${res.classCount} kelas) Revisi #${res.revision} berhasil diterbitkan ke cloud.`,
+        };
+      } catch (err) {
+        const message =
+          err instanceof Error ? err.message : 'Gagal menerbitkan Data Siswa, Kelas & BSI ke cloud.';
+        setGlobalPublishStatus('error');
+        setGlobalPublishError(message);
+        return { ok: false, message };
+      }
+    },
+    [user, globalRosterInfo?.revision]
+  );
+
+  const applyMasterRosterNow = useCallback(() => {
+    const roster = latestGlobalRosterRef.current;
+    if (!roster) return false;
+    setDb((prev) => {
+      const next = applyGlobalMasterRosterToDb(prev, roster);
+      void saveDatabase(next, activeUid || undefined);
+      if (activeUid) {
+        scheduleCloudPush(activeUid);
+      }
+      return next;
+    });
+    setLastAppliedGlobalRosterRev(roster.revision, activeUid || undefined);
+    return true;
+  }, [activeUid, scheduleCloudPush]);
 
   const dismissUpgradeNotice = useCallback(() => {
     setUpgradedFrom(null);
@@ -405,7 +747,15 @@ export function useAppStore(options?: Partial<UseAppStoreOptions>) {
     cloudSyncError,
     lastCloudSyncAt,
     isNewAccountCreated,
+    isCloudAdmin,
+    globalMasterInfo,
+    globalRosterInfo,
+    globalPublishStatus,
+    globalPublishError,
     syncNowWithCloud,
+    publishMasterConfigToCloud,
+    publishMasterRosterToCloud,
+    applyMasterRosterNow,
     updateDb,
     replaceDb,
     dismissUpgradeNotice,

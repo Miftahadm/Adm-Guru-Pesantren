@@ -1,5 +1,7 @@
 import React, { useRef, useState } from 'react';
+import { User } from 'firebase/auth';
 import {
+  AlertCircle,
   CheckCircle2,
   Cloud,
   Download,
@@ -8,10 +10,12 @@ import {
   FileCode2,
   Globe,
   Image as ImageIcon,
+  Loader2,
   Lock,
   LogOut,
   Megaphone,
   Plus,
+  Radio,
   RefreshCw,
   RotateCcw,
   Save,
@@ -20,6 +24,7 @@ import {
   Sparkles,
   Trash2,
   Upload,
+  Users,
 } from 'lucide-react';
 import {
   AdminBranding,
@@ -32,6 +37,12 @@ import {
 import { appendAutomatedVersionRecord } from '../utils/versioning';
 import { deleteApkBlob, downloadTwaManifest, loadApkBlob, saveApkBlob } from '../utils/storage';
 import { downloadCentralSyncJson, resolveSyncEndpoint } from '../utils/githubSync';
+import { ADMIN_EMAIL, CloudSyncState } from '../utils/cloudSync';
+import {
+  GlobalMasterInfo,
+  GlobalPublishStatus,
+  GlobalRosterInfo,
+} from '../hooks/useAppStore';
 import { BrandLogo } from '../components/BrandLogo';
 
 interface AdminPanelPageProps {
@@ -39,6 +50,16 @@ interface AdminPanelPageProps {
   onUpdateDatabase: (updater: (prev: AppDatabase) => AppDatabase) => void;
   onSyncNow: () => void;
   isSyncing: boolean;
+  authUser?: User | null;
+  isCloudAdmin?: boolean;
+  cloudSyncStatus?: CloudSyncState;
+  globalMasterInfo?: GlobalMasterInfo | null;
+  globalRosterInfo?: GlobalRosterInfo | null;
+  globalPublishStatus?: GlobalPublishStatus;
+  globalPublishError?: string | null;
+  onPublishMasterConfig?: (overrideDb?: AppDatabase) => Promise<{ ok: boolean; message: string }>;
+  onPublishMasterRoster?: (autoApply: boolean) => Promise<{ ok: boolean; message: string }>;
+  onLoginAdminGoogle?: () => void;
 }
 
 const ADMIN_PASSCODE = '2011';
@@ -86,6 +107,16 @@ export const AdminPanelPage: React.FC<AdminPanelPageProps> = ({
   onUpdateDatabase,
   onSyncNow,
   isSyncing,
+  authUser = null,
+  isCloudAdmin = false,
+  cloudSyncStatus = 'idle',
+  globalMasterInfo = null,
+  globalRosterInfo = null,
+  globalPublishStatus = 'idle',
+  globalPublishError = null,
+  onPublishMasterConfig,
+  onPublishMasterRoster,
+  onLoginAdminGoogle,
 }) => {
   const [authenticated, setAuthenticated] = useState(false);
   const [passwordInput, setPasswordInput] = useState('');
@@ -102,6 +133,10 @@ export const AdminPanelPage: React.FC<AdminPanelPageProps> = ({
   const [thumbUrlInput, setThumbUrlInput] = useState('');
   const [hasLocalApkBlob, setHasLocalApkBlob] = useState(false);
   const [feedback, setFeedback] = useState('');
+  const [autoApplyRoster, setAutoApplyRoster] = useState<boolean>(
+    globalRosterInfo?.autoApply ?? true
+  );
+  const [cloudActionMsg, setCloudActionMsg] = useState<{ ok: boolean; text: string } | null>(null);
 
   // Manual Admin Release Note builder (auto-increments SemVer)
   const [bumpType, setBumpType] = useState<'patch' | 'minor' | 'major'>('patch');
@@ -118,6 +153,31 @@ export const AdminPanelPage: React.FC<AdminPanelPageProps> = ({
     if (!authenticated) return;
     loadApkBlob().then((b) => setHasLocalApkBlob(Boolean(b)));
   }, [authenticated]);
+
+  React.useEffect(() => {
+    if (globalRosterInfo && typeof globalRosterInfo.autoApply === 'boolean') {
+      setAutoApplyRoster(globalRosterInfo.autoApply);
+    }
+  }, [globalRosterInfo]);
+
+  const formatTimestamp = (iso?: string) => {
+    if (!iso) return 'Belum pernah diterbitkan';
+    try {
+      return new Intl.DateTimeFormat('id-ID', {
+        dateStyle: 'medium',
+        timeStyle: 'short',
+      }).format(new Date(iso));
+    } catch {
+      return iso;
+    }
+  };
+
+  const triggerAutoPublish = (nextDb: AppDatabase) => {
+    if (!isCloudAdmin || !onPublishMasterConfig) return;
+    void onPublishMasterConfig(nextDb).then((res) => {
+      setCloudActionMsg({ ok: res.ok, text: res.message });
+    });
+  };
 
   const handleLogin = (e: React.FormEvent) => {
     e.preventDefault();
@@ -173,7 +233,7 @@ export const AdminPanelPage: React.FC<AdminPanelPageProps> = ({
       };
       setDraft(updatedBranding);
       setHasLocalApkBlob(true);
-      onUpdateDatabase((prev) =>
+      const applyApkVersion = (prev: AppDatabase) =>
         appendAutomatedVersionRecord(
           { ...prev, branding: updatedBranding },
           {
@@ -190,8 +250,9 @@ export const AdminPanelPage: React.FC<AdminPanelPageProps> = ({
               },
             ],
           }
-        )
-      );
+        );
+      onUpdateDatabase(applyApkVersion);
+      triggerAutoPublish(applyApkVersion(db));
       setFeedback(`File APK "${updatedBranding.apkFileName}" berhasil disimpan di perangkat dan siap diunduh otomatis dari tombol Share APK (WA) di Beranda.`);
     } else {
       setFeedback('Gagal menyimpan file APK ke penyimpanan perangkat (IndexedDB).');
@@ -210,7 +271,9 @@ export const AdminPanelPage: React.FC<AdminPanelPageProps> = ({
       updatedAt: new Date().toISOString(),
     };
     setDraft(updatedBranding);
+    const nextDb: AppDatabase = { ...db, branding: updatedBranding };
     onUpdateDatabase((prev) => ({ ...prev, branding: updatedBranding }));
+    triggerAutoPublish(nextDb);
     setFeedback('File/tautan APK Android berhasil dihapus dari konfigurasi Admin.');
   };
 
@@ -259,28 +322,45 @@ export const AdminPanelPage: React.FC<AdminPanelPageProps> = ({
       updatedAt: new Date().toISOString(),
     };
 
+    const updatedBase = { ...db, branding: finalBranding };
+    const nextDb =
+      changes.length > 0
+        ? appendAutomatedVersionRecord(updatedBase, {
+            bump: 'patch',
+            title: 'Pembaruan Branding & Konfigurasi Admin',
+            source: 'admin_update',
+            changes,
+          })
+        : updatedBase;
+
     onUpdateDatabase((prev) => {
-      const updatedDb = { ...prev, branding: finalBranding };
+      const merged = { ...prev, branding: finalBranding };
       if (changes.length > 0) {
-        return appendAutomatedVersionRecord(updatedDb, {
+        return appendAutomatedVersionRecord(merged, {
           bump: 'patch',
           title: 'Pembaruan Branding & Konfigurasi Admin',
           source: 'admin_update',
           changes,
         });
       }
-      return updatedDb;
+      return merged;
     });
+
+    triggerAutoPublish(nextDb);
 
     setFeedback(
       changes.length > 0
-        ? 'Perubahan branding berhasil disimpan dan otomatis dicatat ke Riwayat Versi Aplikasi.'
-        : 'Konfigurasi berhasil disimpan.'
+        ? isCloudAdmin
+          ? 'Perubahan branding disimpan, dicatat ke Riwayat Versi, dan sedang diterbitkan ke semua perangkat.'
+          : 'Perubahan branding berhasil disimpan dan otomatis dicatat ke Riwayat Versi Aplikasi.'
+        : isCloudAdmin
+          ? 'Konfigurasi disimpan dan sedang disinkronkan ke semua perangkat.'
+          : 'Konfigurasi berhasil disimpan.'
     );
   };
 
   const handleSaveGitHubConfig = () => {
-    onUpdateDatabase((prev) =>
+    const patchSync = (prev: AppDatabase) =>
       appendAutomatedVersionRecord(
         {
           ...prev,
@@ -306,9 +386,15 @@ export const AdminPanelPage: React.FC<AdminPanelPageProps> = ({
             },
           ],
         }
-      )
+      );
+
+    onUpdateDatabase(patchSync);
+    triggerAutoPublish(patchSync(db));
+    setFeedback(
+      isCloudAdmin
+        ? 'Konfigurasi sinkronisasi disimpan dan otomatis diterbitkan ke semua perangkat.'
+        : 'Konfigurasi Repository GitHub untuk Mode Online berhasil disimpan.'
     );
-    setFeedback('Konfigurasi Repository GitHub untuk Mode Online berhasil disimpan.');
   };
 
   const handleAddAnnouncement = (e: React.FormEvent) => {
@@ -322,20 +408,34 @@ export const AdminPanelPage: React.FC<AdminPanelPageProps> = ({
       priority: annPriority,
       author: `Admin ${draft.institutionName || 'Pesantren Trubus Iman'}`,
     };
+    const nextDb: AppDatabase = {
+      ...db,
+      announcements: [created, ...db.announcements],
+    };
     onUpdateDatabase((prev) => ({
       ...prev,
       announcements: [created, ...prev.announcements],
     }));
+    triggerAutoPublish(nextDb);
     setAnnTitle('');
     setAnnBody('');
-    setFeedback('Pengumuman pusat ditambahkan. Unduh central-data.json untuk diunggah ke GitHub agar diterima semua guru.');
+    setFeedback(
+      isCloudAdmin
+        ? 'Pengumuman pusat ditambahkan dan otomatis diterbitkan ke semua perangkat.'
+        : 'Pengumuman pusat ditambahkan. Masuk akun Admin Google untuk terbit real-time atau unduh central-data.json.'
+    );
   };
 
   const handleDeleteAnnouncement = (id: string) => {
+    const nextDb: AppDatabase = {
+      ...db,
+      announcements: db.announcements.filter((a) => a.id !== id),
+    };
     onUpdateDatabase((prev) => ({
       ...prev,
       announcements: prev.announcements.filter((a) => a.id !== id),
     }));
+    triggerAutoPublish(nextDb);
   };
 
   const handleAddPendingChange = () => {
@@ -347,17 +447,22 @@ export const AdminPanelPage: React.FC<AdminPanelPageProps> = ({
   const handlePublishCustomRelease = (e: React.FormEvent) => {
     e.preventDefault();
     if (!releaseTitle.trim() || pendingChanges.length === 0) return;
-    onUpdateDatabase((prev) =>
+    const applyRelease = (prev: AppDatabase) =>
       appendAutomatedVersionRecord(prev, {
         bump: bumpType,
         title: releaseTitle.trim(),
         source: 'admin_update',
         changes: pendingChanges,
-      })
-    );
+      });
+    onUpdateDatabase(applyRelease);
+    triggerAutoPublish(applyRelease(db));
     setReleaseTitle('');
     setPendingChanges([]);
-    setFeedback('Versi pembaruan baru berhasil dicatat otomatis ke Riwayat Versi Aplikasi.');
+    setFeedback(
+      isCloudAdmin
+        ? 'Versi pembaruan baru dicatat dan otomatis diterbitkan ke semua perangkat.'
+        : 'Versi pembaruan baru berhasil dicatat otomatis ke Riwayat Versi Aplikasi.'
+    );
   };
 
   if (!authenticated) {
@@ -451,6 +556,186 @@ export const AdminPanelPage: React.FC<AdminPanelPageProps> = ({
           <span>{feedback}</span>
         </div>
       )}
+
+      {/* 0. Pusat Kontrol Cloud Real-Time (Semua Perangkat) */}
+      <section className="rounded-2xl bg-gradient-to-br from-[#064E3B] via-[#065F46] to-[#047857] text-white p-5 sm:p-6 shadow-sm space-y-4">
+        <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+          <div className="flex items-start gap-3">
+            <div className="w-10 h-10 rounded-xl bg-white/15 ring-1 ring-white/20 flex items-center justify-center shrink-0">
+              <Radio className="w-5 h-5 text-amber-300" />
+            </div>
+            <div>
+              <h2 className="text-base font-bold text-white">
+                Pusat Kontrol Cloud Real-Time (Semua Perangkat)
+              </h2>
+              <p className="text-xs text-emerald-100/90 mt-0.5 leading-relaxed">
+                Terbitkan branding, logo, pengumuman pusat, dan Master Data Siswa/Kelas/BSI agar
+                otomatis diterima online oleh semua perangkat guru secara langsung.
+              </p>
+            </div>
+          </div>
+
+          <span
+            className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[11px] font-semibold shrink-0 self-start ${
+              isCloudAdmin
+                ? 'bg-emerald-400/20 text-emerald-100 ring-1 ring-emerald-300/40'
+                : 'bg-amber-400/20 text-amber-100 ring-1 ring-amber-300/40'
+            }`}
+          >
+            <Cloud className="w-3.5 h-3.5" />
+            {isCloudAdmin
+              ? 'Cloud Admin Aktif'
+              : authUser
+                ? 'Bukan Akun Admin Pusat'
+                : 'Belum Masuk Akun Admin'}
+          </span>
+        </div>
+
+        {!isCloudAdmin && (
+          <div className="rounded-xl bg-white/10 border border-white/20 p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <p className="text-xs text-emerald-50 leading-relaxed">
+              Untuk menerbitkan perubahan ke semua perangkat secara real-time, masuk dengan akun
+              Google Admin resmi (<strong className="text-white">{ADMIN_EMAIL}</strong>).
+              {authUser?.email ? ` Saat ini masuk sebagai ${authUser.email}.` : ''}
+            </p>
+            {onLoginAdminGoogle && (
+              <button
+                type="button"
+                onClick={onLoginAdminGoogle}
+                className="min-h-[38px] px-4 rounded-xl bg-white text-emerald-950 hover:bg-emerald-50 text-xs font-bold shrink-0 whitespace-nowrap"
+              >
+                Masuk dengan Akun Admin Google
+              </button>
+            )}
+          </div>
+        )}
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+          {/* Card 1: Master Config */}
+          <div className="rounded-xl bg-white/10 border border-white/15 p-4 space-y-3">
+            <div className="flex items-start justify-between gap-2">
+              <div>
+                <p className="text-xs font-bold text-white">Konfigurasi &amp; Pengumuman Pusat</p>
+                <p className="text-[11px] text-emerald-100/80 mt-0.5">
+                  Logo, nama aplikasi, Kop Surat, tautan APK, pengumuman &amp; riwayat versi
+                </p>
+              </div>
+              <span className="text-[11px] font-mono bg-white/15 px-2 py-0.5 rounded-lg text-amber-200 shrink-0">
+                Rev #{globalMasterInfo?.revision ?? 0}
+              </span>
+            </div>
+            <p className="text-[11px] text-emerald-100/80">
+              Terakhir terbit: {formatTimestamp(globalMasterInfo?.updatedAtIso)}
+            </p>
+            <button
+              type="button"
+              disabled={!isCloudAdmin || globalPublishStatus === 'publishing' || !onPublishMasterConfig}
+              onClick={() => {
+                if (!onPublishMasterConfig) return;
+                setCloudActionMsg(null);
+                void onPublishMasterConfig(db).then((res) => {
+                  setCloudActionMsg({ ok: res.ok, text: res.message });
+                });
+              }}
+              className="w-full min-h-[40px] px-4 rounded-xl bg-white text-emerald-950 hover:bg-emerald-50 disabled:opacity-50 disabled:cursor-not-allowed text-xs font-bold inline-flex items-center justify-center gap-2 transition-colors"
+            >
+              {globalPublishStatus === 'publishing' ? (
+                <Loader2 className="w-4 h-4 animate-spin" />
+              ) : (
+                <Cloud className="w-4 h-4" />
+              )}
+              <span>Terbitkan Konfigurasi ke Semua Perangkat</span>
+            </button>
+          </div>
+
+          {/* Card 2: Master Roster */}
+          <div className="rounded-xl bg-white/10 border border-white/15 p-4 space-y-3">
+            <div className="flex items-start justify-between gap-2">
+              <div>
+                <p className="text-xs font-bold text-white inline-flex items-center gap-1.5">
+                  <Users className="w-3.5 h-3.5 text-amber-300" />
+                  Master Data Siswa, Kelas &amp; BSI
+                </p>
+                <p className="text-[11px] text-emerald-100/80 mt-0.5">
+                  Data lokal saat ini: {db.students.length} siswa · {db.classes.length} kelas
+                </p>
+              </div>
+              <span className="text-[11px] font-mono bg-white/15 px-2 py-0.5 rounded-lg text-amber-200 shrink-0">
+                Rev #{globalRosterInfo?.revision ?? 0}
+              </span>
+            </div>
+            <p className="text-[11px] text-emerald-100/80">
+              Terakhir terbit: {formatTimestamp(globalRosterInfo?.updatedAtIso)}
+              {globalRosterInfo
+                ? ` (${globalRosterInfo.studentCount} siswa · ${globalRosterInfo.classCount} kelas)`
+                : ''}
+            </p>
+            <label className="flex items-center gap-2 text-[11px] text-emerald-50 cursor-pointer select-none">
+              <input
+                type="checkbox"
+                checked={autoApplyRoster}
+                onChange={(e) => setAutoApplyRoster(e.target.checked)}
+                className="rounded border-white/40 text-emerald-600 focus:ring-amber-300"
+              />
+              <span>Otomatis terapkan Data Siswa, Kelas &amp; BSI ke semua perangkat guru</span>
+            </label>
+            <button
+              type="button"
+              disabled={!isCloudAdmin || globalPublishStatus === 'publishing' || !onPublishMasterRoster}
+              onClick={() => {
+                if (!onPublishMasterRoster) return;
+                setCloudActionMsg(null);
+                void onPublishMasterRoster(autoApplyRoster).then((res) => {
+                  setCloudActionMsg({ ok: res.ok, text: res.message });
+                });
+              }}
+              className="w-full min-h-[40px] px-4 rounded-xl bg-amber-400 text-emerald-950 hover:bg-amber-300 disabled:opacity-50 disabled:cursor-not-allowed text-xs font-bold inline-flex items-center justify-center gap-2 transition-colors"
+            >
+              {globalPublishStatus === 'publishing' ? (
+                <Loader2 className="w-4 h-4 animate-spin" />
+              ) : (
+                <Users className="w-4 h-4" />
+              )}
+              <span>Terbitkan Data Siswa, Kelas &amp; BSI</span>
+            </button>
+          </div>
+        </div>
+
+        {(cloudActionMsg || (globalPublishStatus === 'error' && globalPublishError)) && (
+          <div
+            className={`rounded-xl px-3.5 py-2.5 text-xs flex items-center gap-2 ${
+              cloudActionMsg?.ok
+                ? 'bg-emerald-950/40 border border-emerald-300/40 text-emerald-50'
+                : 'bg-rose-950/50 border border-rose-300/50 text-rose-100'
+            }`}
+          >
+            {cloudActionMsg?.ok ? (
+              <CheckCircle2 className="w-4 h-4 text-emerald-300 shrink-0" />
+            ) : (
+              <AlertCircle className="w-4 h-4 text-rose-300 shrink-0" />
+            )}
+            <span>{cloudActionMsg?.text || globalPublishError}</span>
+          </div>
+        )}
+
+        <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-emerald-100/80 pt-1">
+          <span>
+            Status koneksi cloud perangkat ini:{' '}
+            <strong className="text-white">
+              {cloudSyncStatus === 'synced'
+                ? 'Tersinkron'
+                : cloudSyncStatus === 'syncing'
+                  ? 'Menyinkronkan...'
+                  : cloudSyncStatus === 'offline'
+                    ? 'Offline'
+                    : cloudSyncStatus === 'error'
+                      ? 'Perlu Sinkron Ulang'
+                      : 'Siaga'}
+            </strong>
+          </span>
+          <span>Perubahan Admin otomatis terbit bila masuk sebagai {ADMIN_EMAIL}.</span>
+        </div>
+      </section>
 
       {/* Visual Branding Grid: Logo + Online OG Thumbnail */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">

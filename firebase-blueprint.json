@@ -131,6 +131,98 @@
         }
       },
       "required": ["uid", "moduleKey", "schemaVersion", "clientUpdatedAt", "data", "createdAt", "updatedAt"]
+    },
+    "GlobalMasterConfig": {
+      "title": "GlobalMasterConfig",
+      "description": "Central non-PII application configuration controlled exclusively by the Admin and synced live to all devices.",
+      "type": "object",
+      "properties": {
+        "configKey": {
+          "type": "string",
+          "enum": ["master"],
+          "maxLength": 32
+        },
+        "revision": {
+          "type": "integer",
+          "description": "Monotonic revision counter for live cross-device updates."
+        },
+        "appName": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "branding": {
+          "type": "object",
+          "description": "Central branding, logo, OG thumbnail, Kop Surat, and APK link."
+        },
+        "announcements": {
+          "type": "array",
+          "description": "Central announcements pushed by Admin (bounded <= 50)."
+        },
+        "versionHistory": {
+          "type": "array",
+          "description": "Application release notes history (bounded <= 50)."
+        },
+        "syncMeta": {
+          "type": "object",
+          "description": "Non-secret repository sync metadata controlled by Admin."
+        },
+        "updatedBy": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["configKey", "revision", "appName", "branding", "updatedBy", "createdAt", "updatedAt"]
+    },
+    "GlobalMasterRoster": {
+      "title": "GlobalMasterRoster",
+      "description": "Central Admin-published Classes, Students, and BSI data synced to verified authenticated teachers.",
+      "type": "object",
+      "properties": {
+        "configKey": {
+          "type": "string",
+          "enum": ["master_roster"],
+          "maxLength": 32
+        },
+        "revision": {
+          "type": "integer"
+        },
+        "autoApply": {
+          "type": "boolean"
+        },
+        "classes": {
+          "type": "array",
+          "description": "Master list of classes (bounded <= 200)."
+        },
+        "students": {
+          "type": "array",
+          "description": "Master list of students (bounded <= 2500)."
+        },
+        "bsiInfo": {
+          "type": "object",
+          "description": "Optional institution-level BSI account metadata."
+        },
+        "updatedBy": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["configKey", "revision", "autoApply", "classes", "students", "updatedBy", "createdAt", "updatedAt"]
     }
   },
   "firestore": {
@@ -145,6 +237,10 @@
     "/users/{userId}/modules/{moduleId}": {
       "schema": { "$ref": "#/entities/TeacherDataModule" },
       "description": "Per-teacher modular administration data (classes, students, schedules, attendance, grades, remedial, journals, labu, perangkat ajar, question bank, kaldik, counseling, archives, supervision)."
+    },
+    "/global_config/{configId}": {
+      "schema": { "$ref": "#/entities/GlobalMasterConfig" },
+      "description": "Admin-controlled global configuration docs: 'master' (non-PII branding, announcements, versions) and 'master_roster' (verified-user-readable shared classes, students, and BSI)."
     }
   }
 }
