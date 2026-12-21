@@ -143,7 +143,11 @@ export default function App() {
   const autoPromptedProfileKeyRef = useRef<string | null>(null);
 
   useEffect(() => {
-    if (!loaded || (!user && !offlineGuestMode)) return;
+    if (!user && !offlineGuestMode) {
+      autoPromptedProfileKeyRef.current = null;
+      return;
+    }
+    if (!loaded) return;
     const sessionKey = user?.uid || 'offline_guest';
     if (
       !db.profile.onboardingCompleted &&

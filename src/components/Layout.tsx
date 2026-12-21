@@ -37,6 +37,7 @@ import { CloudSyncState } from '../utils/cloudSync';
 import { UiThemeMode } from '../utils/uiTheme';
 import { BrandLogo } from './BrandLogo';
 import { CommandPalette } from './CommandPalette';
+import { GlassyNavTabItem, GlassyNavTabs } from './GlassyNavTabs';
 import { OfflineIndicator, PWAInstallButton } from './PWAInstallButton';
 import { ThemeModeSwitcher } from './ThemeModeSwitcher';
 
@@ -128,11 +129,18 @@ const SIDEBAR_GROUPS: Array<{
   },
 ];
 
-const MOBILE_BOTTOM_TABS: Array<{
-  id: NavTab;
-  label: string;
-  icon: React.ComponentType<{ className?: string }>;
-}> = [
+const DESKTOP_GLASS_TABS: GlassyNavTabItem[] = [
+  { id: 'dashboard', label: 'Beranda', icon: Home },
+  { id: 'schedule', label: 'Jadwal', icon: CalendarDays },
+  { id: 'attendance', label: 'Absensi', icon: CheckSquare },
+  { id: 'grades', label: 'Nilai', icon: Award },
+  { id: 'journal', label: 'Jurnal', icon: BookOpen },
+  { id: 'students', label: 'Santri', icon: Users },
+  { id: 'labu', label: 'LA.BU', icon: ClipboardList },
+  { id: 'more', label: 'Lainnya', icon: LayoutGrid },
+];
+
+const MOBILE_BOTTOM_TABS: GlassyNavTabItem[] = [
   { id: 'dashboard', label: 'Beranda', icon: Home },
   { id: 'schedule', label: 'Jadwal', icon: CalendarDays },
   { id: 'attendance', label: 'Absensi', icon: CheckSquare },
@@ -172,6 +180,17 @@ export const Layout: React.FC<LayoutProps> = ({
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, []);
 
+  const isDesktopMoreSection = ![
+    'dashboard',
+    'schedule',
+    'attendance',
+    'grades',
+    'journal',
+    'students',
+    'labu',
+  ].includes(activeTab);
+  const desktopActiveTabId: NavTab = isDesktopMoreSection ? 'more' : activeTab;
+
   const isMoreSection = [
     'more',
     'guide',
@@ -190,6 +209,7 @@ export const Layout: React.FC<LayoutProps> = ({
     'admin',
     'versions',
   ].includes(activeTab);
+  const mobileActiveTabId: NavTab = isMoreSection ? 'more' : activeTab;
 
   const syncLabel =
     cloudSyncStatus === 'syncing'
@@ -272,10 +292,10 @@ export const Layout: React.FC<LayoutProps> = ({
                       key={item.id}
                       type="button"
                       onClick={() => onSelectTab(item.id)}
-                      className={`w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-[13px] font-medium transition-colors whitespace-nowrap ${
+                      className={`w-full flex items-center gap-2.5 px-2.5 py-2 rounded-xl text-[13px] font-medium transition-all duration-200 whitespace-nowrap ${
                         active
-                          ? 'bg-emerald-800 text-white dark:bg-emerald-600 glass:bg-emerald-800/90 glass:text-white glass:shadow-sm'
-                          : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white glass:text-slate-700 glass:hover:bg-white/60 glass:hover:text-slate-950'
+                          ? 'glass-nav-v5-sidebar-active text-white'
+                          : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white glass:text-slate-700 glass:hover:bg-white/60 glass:hover:text-slate-950 border border-transparent'
                       }`}
                     >
                       <Icon className="w-4 h-4 shrink-0" />
@@ -522,41 +542,35 @@ export const Layout: React.FC<LayoutProps> = ({
           </div>
         )}
 
+        {/* Desktop Floating Glassy Navigation Tabs V5 */}
+        <div className="hidden lg:block sticky top-14 z-20 px-6 pt-3 pb-1 pointer-events-none print:hidden">
+          <div className="max-w-6xl mx-auto flex justify-center">
+            <div className="pointer-events-auto max-w-full">
+              <GlassyNavTabs
+                items={DESKTOP_GLASS_TABS}
+                activeId={desktopActiveTabId}
+                onSelect={onSelectTab}
+                variant="desktop"
+                ariaLabel="Navigasi tab utama"
+              />
+            </div>
+          </div>
+        </div>
+
         {/* Primary Content Container */}
-        <main className="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-5 pb-24 lg:pb-10">
+        <main className="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-4 pb-28 lg:pb-10">
           {children}
         </main>
       </div>
 
-      {/* Mobile Fixed Bottom Tab Bar (60px) */}
-      <nav
-        aria-label="Navigasi bawah"
-        className="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 dark:bg-slate-900/92 glass:bg-white/62 glass:border-white/75 backdrop-blur-xl border-t border-slate-200 dark:border-slate-800 pb-safe transition-colors"
-      >
-        <div className="grid grid-cols-5 h-[60px]">
-          {MOBILE_BOTTOM_TABS.map((tab) => {
-            const Icon = tab.icon;
-            const active = tab.id === 'more' ? isMoreSection : activeTab === tab.id;
-            return (
-              <button
-                key={tab.id}
-                type="button"
-                onClick={() => onSelectTab(tab.id)}
-                className={`flex flex-col items-center justify-center gap-0.5 transition-colors ${
-                  active
-                    ? 'text-emerald-800 dark:text-emerald-400'
-                    : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200'
-                }`}
-              >
-                <Icon className={`w-5 h-5 ${active ? 'stroke-[2.2]' : 'stroke-[1.8]'}`} />
-                <span className={`text-[10px] leading-tight ${active ? 'font-bold' : 'font-medium'}`}>
-                  {tab.label}
-                </span>
-              </button>
-            );
-          })}
-        </div>
-      </nav>
+      {/* Mobile Floating Glassy Navigation Tabs V5 Dock */}
+      <GlassyNavTabs
+        items={MOBILE_BOTTOM_TABS}
+        activeId={mobileActiveTabId}
+        onSelect={onSelectTab}
+        variant="mobile"
+        ariaLabel="Navigasi bawah"
+      />
 
       <CommandPalette
         open={paletteOpen}

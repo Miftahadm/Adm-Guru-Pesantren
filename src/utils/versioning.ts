@@ -153,6 +153,70 @@ export function reconcileAppVersion(db: AppDatabase): {
   };
 }
 
+const LEGACY_TEMPLATE_FULL_NAMES = new Set([
+  'miftahur rosyidin, s.sy, s.h.i',
+  'miftahur rosyidin, s.sy., s.h.i',
+  'ustadzah sari wulandari, s.pd.',
+]);
+
+const LEGACY_TEMPLATE_NICK_NAMES = new Set([
+  'ustadz miftah',
+  'bu sari',
+]);
+
+/**
+ * Clears untouched legacy pre-filled biodata templates (e.g. old v1.7.0 Miftah default)
+ * when loading the isolated Offline Guest device account so new users start blank.
+ */
+export function clearLegacyTemplateBiodata(db: AppDatabase): {
+  database: AppDatabase;
+  cleared: boolean;
+} {
+  const fullLower = (db.profile.fullName || '').trim().toLowerCase();
+  const nickLower = (db.profile.nickName || '').trim().toLowerCase();
+  const isLegacyProfile =
+    LEGACY_TEMPLATE_FULL_NAMES.has(fullLower) ||
+    (LEGACY_TEMPLATE_NICK_NAMES.has(nickLower) && (!fullLower || LEGACY_TEMPLATE_FULL_NAMES.has(fullLower)));
+
+  const metaNamaLower = (db.journalReportMeta?.namaGuru || '').trim().toLowerCase();
+  const isLegacyMeta = LEGACY_TEMPLATE_FULL_NAMES.has(metaNamaLower);
+
+  if (!isLegacyProfile && !isLegacyMeta) {
+    return { database: db, cleared: false };
+  }
+
+  return {
+    cleared: true,
+    database: {
+      ...db,
+      profile: isLegacyProfile
+        ? {
+            ...db.profile,
+            fullName: '',
+            nickName: '',
+            nipNiy: '',
+            schoolName: '',
+            photoDataUrl: null,
+            onboardingCompleted: false,
+          }
+        : db.profile,
+      journalReportMeta:
+        db.journalReportMeta && isLegacyMeta
+          ? {
+              ...db.journalReportMeta,
+              namaGuru: '',
+              npk: '',
+              noSertifikasi: '',
+              pangkatGol: '',
+              pendidikan: '',
+              statusGuru: '',
+              pegIdGuru: '',
+            }
+          : db.journalReportMeta,
+    },
+  };
+}
+
 /**
  * Automatically creates and prepends a new version entry whenever Admin
  * updates branding/assets or publishes a custom release record.

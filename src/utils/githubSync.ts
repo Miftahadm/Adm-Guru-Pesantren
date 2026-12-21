@@ -212,15 +212,19 @@ function mergeRemotePayloadIntoDatabase(
   const prev = reconcileAppVersion(prevSnapshot).database;
   let featuresSyncedCount = 0;
 
-  // 1. Profile / Biodata Guru & Lembaga (preserve all existing device profile fields & photo)
-  const isDefaultPlaceholder =
-    !prev.profile.fullName ||
-    prev.profile.fullName === 'Ustadzah Sari Wulandari, S.Pd.' ||
-    prev.profile.nickName === 'Bu Sari';
+  // 1. Profile / Biodata Guru & Lembaga (never overwrite blank local user biodata with legacy template names)
+  const remoteFullName = (payload.profile?.fullName || '').trim();
+  const remoteNickName = (payload.profile?.nickName || '').trim();
+  const isRemoteLegacyTemplate =
+    remoteFullName.toLowerCase() === 'miftahur rosyidin, s.sy, s.h.i' ||
+    remoteFullName.toLowerCase() === 'miftahur rosyidin, s.sy., s.h.i' ||
+    remoteNickName.toLowerCase() === 'ustadz miftah' ||
+    remoteFullName.toLowerCase() === 'ustadzah sari wulandari, s.pd.' ||
+    remoteNickName.toLowerCase() === 'bu sari';
   const nextProfile: TeacherProfile = {
     ...prev.profile,
     photoDataUrl: prev.profile.photoDataUrl || payload.profile?.photoDataUrl || null,
-    ...(payload.profile && isDefaultPlaceholder
+    ...(payload.profile && !prev.profile.fullName.trim() && !isRemoteLegacyTemplate && remoteFullName
       ? {
           fullName: payload.profile.fullName || prev.profile.fullName,
           nickName: payload.profile.nickName || prev.profile.nickName,
@@ -427,6 +431,11 @@ function mergeRemotePayloadIntoDatabase(
   };
 
   // 9. Journal & Labu Report Meta + Page Format Settings (local device settings & signatures take priority!)
+  const remoteMetaGuru = (payload.journalReportMeta?.namaGuru || '').trim();
+  const isRemoteMetaLegacy =
+    remoteMetaGuru.toLowerCase() === 'miftahur rosyidin, s.sy, s.h.i' ||
+    remoteMetaGuru.toLowerCase() === 'miftahur rosyidin, s.sy., s.h.i' ||
+    remoteMetaGuru.toLowerCase() === 'ustadzah sari wulandari, s.pd.';
   const nextReportMeta: JournalReportMeta = {
     ...(payload.journalReportMeta || {}),
     ...(prev.journalReportMeta!),
@@ -434,7 +443,17 @@ function mergeRemotePayloadIntoDatabase(
       prev.journalReportMeta?.namaGuru &&
       prev.journalReportMeta.namaGuru !== 'Ustadzah Sari Wulandari, S.Pd.'
         ? prev.journalReportMeta.namaGuru
-        : payload.journalReportMeta?.namaGuru || nextProfile.fullName,
+        : (!isRemoteMetaLegacy ? remoteMetaGuru : '') || nextProfile.fullName,
+    ...(isRemoteMetaLegacy && !prev.journalReportMeta?.namaGuru
+      ? {
+          npk: prev.journalReportMeta?.npk || '',
+          noSertifikasi: prev.journalReportMeta?.noSertifikasi || '',
+          pangkatGol: prev.journalReportMeta?.pangkatGol || '',
+          pendidikan: prev.journalReportMeta?.pendidikan || '',
+          statusGuru: prev.journalReportMeta?.statusGuru || '',
+          pegIdGuru: prev.journalReportMeta?.pegIdGuru || '',
+        }
+      : {}),
   };
 
   const nextJournalSettings: ReportPageSettings = {

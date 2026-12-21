@@ -863,7 +863,7 @@ export const GuidePage: React.FC<GuidePageProps> = ({
 
   const currentChapter = chapters[activeIndex] || chapters[0];
   const teacherGreetingName =
-    db.profile.nickName?.trim() || db.profile.fullName?.trim() || 'Ustadz Miftah';
+    db.profile.nickName?.trim() || db.profile.fullName?.trim() || 'Bapak/Ibu Guru';
 
   const markChapterCompleted = useCallback((chapterId: string) => {
     setCompletedIds((prev) => (prev.includes(chapterId) ? prev : [...prev, chapterId]));

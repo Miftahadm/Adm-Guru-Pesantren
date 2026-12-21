@@ -8,6 +8,7 @@ import {
   readRawDatabaseForScope,
   saveDatabase,
 } from '../utils/storage';
+import { clearLegacyTemplateBiodata } from '../utils/versioning';
 import {
   applyGlobalMasterRosterToDb,
   applyGlobalMasterToDb,
@@ -32,6 +33,8 @@ import {
   subscribeToGlobalMasterRoster,
   subscribeToWorkspaceRevision,
 } from '../utils/cloudSync';
+
+export const OFFLINE_GUEST_SCOPE = 'offline_guest';
 
 export interface GlobalMasterInfo {
   revision: number;
@@ -85,6 +88,7 @@ export function useAppStore(options?: Partial<UseAppStoreOptions>) {
   dbRef.current = db;
 
   const activeUid = user?.uid || null;
+  const activeScope = activeUid || (offlineGuestMode ? OFFLINE_GUEST_SCOPE : undefined);
   const isCloudAdmin = isAdminAccount(user);
 
   const flushLocalSave = useCallback(() => {
@@ -284,16 +288,20 @@ export function useAppStore(options?: Partial<UseAppStoreOptions>) {
           }
         });
     } else {
-      // Offline guest mode (device local scope)
-      loadDatabase().then(({ database, upgradedFrom: prev }) => {
+      // Offline guest mode uses its own clean isolated local scope so new users start with blank biodata
+      loadDatabase(OFFLINE_GUEST_SCOPE).then(({ database, upgradedFrom: prev }) => {
         if (!active) return;
-        let nextDb = database;
+        const cleaned = clearLegacyTemplateBiodata(database);
+        let nextDb = cleaned.database;
         const pendingMaster = latestGlobalMasterRef.current;
         if (pendingMaster && pendingMaster.revision > getLastAppliedGlobalMasterRev()) {
           nextDb = applyGlobalMasterToDb(nextDb, pendingMaster);
           setLastAppliedGlobalMasterRev(pendingMaster.revision);
         }
-        lastPushedDbRef.current = database;
+        if (cleaned.cleared || nextDb !== database) {
+          void saveDatabase(nextDb, OFFLINE_GUEST_SCOPE);
+        }
+        lastPushedDbRef.current = nextDb;
         setDb(nextDb);
         setUpgradedFrom(prev);
         setCloudSyncStatus('offline');
@@ -330,7 +338,7 @@ export function useAppStore(options?: Partial<UseAppStoreOptions>) {
           const next = applyGlobalMasterToDb(prev, master);
           applyBrandingToDocument(next.branding);
           if (loaded) {
-            void saveDatabase(next, activeUid || undefined);
+            void saveDatabase(next, activeScope);
           }
           return next;
         });
@@ -347,7 +355,7 @@ export function useAppStore(options?: Partial<UseAppStoreOptions>) {
       active = false;
       unsubscribe();
     };
-  }, [authReady, user, offlineGuestMode, loaded, activeUid]);
+  }, [authReady, user, offlineGuestMode, loaded, activeScope]);
 
   // Live listener on /global_config/master_roster (verified signed-in users only)
   useEffect(() => {
@@ -559,14 +567,14 @@ export function useAppStore(options?: Partial<UseAppStoreOptions>) {
     (updater: (prev: AppDatabase) => AppDatabase) => {
       setDb((prev) => {
         const next = updater(prev);
-        scheduleLocalSave(next, activeUid || undefined);
+        scheduleLocalSave(next, activeScope);
         if (activeUid) {
           scheduleCloudPush(activeUid);
         }
         return next;
       });
     },
-    [activeUid, scheduleCloudPush, scheduleLocalSave]
+    [activeUid, activeScope, scheduleCloudPush, scheduleLocalSave]
   );
 
   const replaceDb = useCallback(
@@ -577,13 +585,13 @@ export function useAppStore(options?: Partial<UseAppStoreOptions>) {
       }
       pendingLocalSaveRef.current = null;
       setDb(next);
-      void saveDatabase(next, activeUid || undefined);
+      void saveDatabase(next, activeScope);
       applyBrandingToDocument(next.branding);
       if (activeUid) {
         scheduleCloudPush(activeUid);
       }
     },
-    [activeUid, scheduleCloudPush]
+    [activeUid, activeScope, scheduleCloudPush]
   );
 
   const syncNowWithCloud = useCallback(async () => {
@@ -721,7 +729,7 @@ export function useAppStore(options?: Partial<UseAppStoreOptions>) {
     if (!roster) return false;
     setDb((prev) => {
       const next = applyGlobalMasterRosterToDb(prev, roster);
-      void saveDatabase(next, activeUid || undefined);
+      void saveDatabase(next, activeScope);
       if (activeUid) {
         scheduleCloudPush(activeUid);
       }
@@ -729,7 +737,7 @@ export function useAppStore(options?: Partial<UseAppStoreOptions>) {
     });
     setLastAppliedGlobalRosterRev(roster.revision, activeUid || undefined);
     return true;
-  }, [activeUid, scheduleCloudPush]);
+  }, [activeUid, activeScope, scheduleCloudPush]);
 
   const dismissUpgradeNotice = useCallback(() => {
     setUpgradedFrom(null);
